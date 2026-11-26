@@ -80,7 +80,15 @@
             "cue": "arPhoto",
             "when": "attachment.kind=photo"
           }
-        ]
+        ],
+        "place": {
+          "choice": "float",
+          "textInput": "float",
+          "iconButton:send": "float",
+          "cornerBrackets": "anchor",
+          "breathingBox": "anchor",
+          "arPhoto": "float"
+        }
       }
     }
   ],

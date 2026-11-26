@@ -56,7 +56,15 @@
             "cue": "breathingBox",
             "when": "!target.has_content"
           }
-        ]
+        ],
+        "place": {
+          "floatingText": "anchor",
+          "dialogue": "anchor",
+          "embeddedText": "anchor",
+          "textArrow": "anchor",
+          "cornerBrackets": "anchor",
+          "breathingBox": "anchor"
+        }
       }
     }
   ],

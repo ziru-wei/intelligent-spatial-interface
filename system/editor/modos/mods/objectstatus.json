@@ -42,7 +42,12 @@
             "cue": "pinnedTags",
             "when": "value.type=reading"
           }
-        ]
+        ],
+        "place": {
+          "statusPulse": "anchor",
+          "breathingBox": "anchor",
+          "pinnedTags": "anchor"
+        }
       }
     },
     {
@@ -61,7 +66,11 @@
             "when": "surface.score>=0.5",
             "instead_of": "floatingText"
           }
-        ]
+        ],
+        "place": {
+          "floatingText": "float",
+          "embeddedText": "anchor"
+        }
       }
     }
   ],

@@ -42,7 +42,8 @@
       "ui": {
         "fixed": [
           "ambient:weather"
-        ]
+        ],
+        "place": {}
       }
     },
     {
@@ -62,7 +63,11 @@
             "cue": "playback",
             "when": "data.steps_per_day>1"
           }
-        ]
+        ],
+        "place": {
+          "datePicker": "float",
+          "playback": "float"
+        }
       }
     },
     {
@@ -83,7 +88,11 @@
             "when": "surface.score>=0.5",
             "instead_of": "floatingText"
           }
-        ]
+        ],
+        "place": {
+          "floatingText": "float",
+          "embeddedText": "anchor"
+        }
       }
     }
   ],

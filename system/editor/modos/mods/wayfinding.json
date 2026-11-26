@@ -39,7 +39,11 @@
             "cue": "floorArea",
             "when": "user.in_target"
           }
-        ]
+        ],
+        "place": {
+          "doorwayGlow": "anchor",
+          "floorArea": "anchor"
+        }
       }
     },
     {
@@ -63,7 +67,11 @@
             "cue": "floorPath",
             "when": "target.other_room"
           }
-        ]
+        ],
+        "place": {
+          "arrowAhead": "float",
+          "floorPath": "anchor"
+        }
       }
     },
     {
@@ -76,7 +84,10 @@
       "ui": {
         "fixed": [
           "floatingText"
-        ]
+        ],
+        "place": {
+          "floatingText": "anchor"
+        }
       }
     },
     {
@@ -95,7 +106,11 @@
             "when": "surface.score>=0.5",
             "instead_of": "floatingText"
           }
-        ]
+        ],
+        "place": {
+          "floatingText": "float",
+          "embeddedText": "anchor"
+        }
       }
     }
   ],

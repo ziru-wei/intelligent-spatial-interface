@@ -40,7 +40,12 @@
             "cue": "textArrow",
             "when": "text.apart"
           }
-        ]
+        ],
+        "place": {
+          "floatingText": "float",
+          "embeddedText": "anchor",
+          "textArrow": "anchor"
+        }
       }
     }
   ],

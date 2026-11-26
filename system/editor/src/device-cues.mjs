@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import {viewAnchor,STACK} from './cluster-placement.mjs';
 import * as cues from './spatial-ui/cues.mjs';
 import {currentMeta,modsRevision} from './current-mods.mjs';
-import {holds} from '../modos/ui-rules.mjs';
+import {holds,placeOf} from '../modos/ui-rules.mjs';
 import {createCueSet} from './spatial-ui/cue-set.mjs';
 
 let PRESETS=[];fetch(new URL('../modos/buttons.json',import.meta.url)).then(r=>r.json()).then(j=>{PRESETS=j.presets||[];}).catch(()=>{});
@@ -107,7 +107,9 @@ export function createDeviceCues(){
     setResponse(r,camera,spaceName){
       const ok=r?.control&&r.control.panel!==false&&r.control.inputs,id=ok?r.id:null;
       if(id!==key){key=id;space=spaceName;builtFor='';if(!ok){c=null;set.clear();return;}
-        shownAt=performance.now();camera.updateMatrixWorld(true);seenFrom=camera.position.clone();fixed=!inView(camera,r.control.device.center);   // stays for this answer
+        shownAt=performance.now();camera.updateMatrixWorld(true);seenFrom=camera.position.clone();// the controls stand where their MOD places them: floating, or on the device (out of view when asked: floating, for now)
+        const cm=currentMeta(r.mods?.control||r.mod),cs=Object.values(cm?.ui||{}).find(s=>s.use==='control');
+        fixed=['slider','choice','gauge','iconButton','textButton','progressRail'].some(p=>(cs?.ui?.fixed||[]).concat((cs?.ui?.flexible||[]).map(x=>x.cue)).includes(p)&&placeOf(cs.ui,p)==='float')||!inView(camera,r.control.device.center);   // stays for this answer
         root.position.set(0,0,0);root.quaternion.identity();root.scale.setScalar(1);}
       if(!ok)return;
       const want=JSON.stringify([r.component_key??r.updated_at??r.created,modsRevision()]);if(want===builtFor)return;builtFor=want;

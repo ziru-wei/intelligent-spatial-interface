@@ -1,9 +1,9 @@
 // A message the user sends through a MOD (Send's card slot), composed from the library as the MOD declared it (modos-system-design.md
 // 4.4): a Choice of who it goes to (the best match chosen; the other contacts in its dropdown), the drafted message in a Text Input the
 // user can edit (the MOD's text slot, streaming in), an AR Photo when a photo of the thing goes with it, and the Send preset button. They
-// stand as one column beside the thing, where all of it is in view, turned to the user. With no thing in view to stand by (nothing
-// attached, or the thing out of view when asked) the column is on the view stack (src/cluster-placement.mjs): fixed in the user's view,
-// above the answer's text and the other UI there, for the whole answer. The
+// stand as one column where the MOD places them (its slot's ui.place, modos/ui-rules.mjs placeOf): floating, on the view stack
+// (src/cluster-placement.mjs: fixed in the user's view, above the answer's text and the other UI there, for the whole answer), as Send
+// declares it; or anchored beside the thing, where all of it is in view, turned to the user (no thing in view when asked: floating). The
 // thing that goes with the message is marked with the library's Mark (Corner Brackets on something with content, else Breathing Box).
 // Nothing is sent until Send is pressed (POST /api/modos/actions, mock: the space's outbox). The message is one answer's: new data for
 // it (a revision while typing: a new draft, other recipients) updates the cues that changed (src/spatial-ui/cue-set.mjs); the draft is
@@ -13,7 +13,7 @@ import * as cues from './spatial-ui/cues.mjs';
 import {currentMeta} from './current-mods.mjs';
 import {besidePlacement} from './beside.mjs';
 import {viewAnchor,STACK} from './cluster-placement.mjs';
-import {partsToDraw} from '../modos/ui-rules.mjs';
+import {partsToDraw,placeOf} from '../modos/ui-rules.mjs';
 import {createCueSet} from './spatial-ui/cue-set.mjs';
 
 let SEND={icon:'➤',label:'Send'};
@@ -38,7 +38,7 @@ export function createActionCues(){
   const marks=lights(new THREE.Scene()),col=new THREE.Group();scene.add(col);
   const colSet=createCueSet(col),markSet=createCueSet(marks);
   let a=null,key=null,space=null,cam=null,eye=null,front=null,parts=[],facts={},draft={title:'',body:''},edited=null,status='draft',editing=false,
-    photo=null,photoN=0,photoDue=false,pickOpen=false,picked=false,builtFor='',source=null,onChange=()=>{},input=null,fixed=false,natural=null,placedFor=null;
+    photo=null,photoN=0,photoDue=false,pickOpen=false,picked=false,builtFor='',source=null,onChange=()=>{},input=null,fixed=false,thingSeen=false,natural=null,placedFor=null;
   const inView=(camera,p)=>{const v=new THREE.Vector3(...p).project(camera);return v.z<1&&Math.abs(v.x)<=1&&Math.abs(v.y)<=1;};
   const message=()=>edited||draft,thingOf=()=>a.attachment?.center&&a.capture!=='none'?a.attachment:null;
   // a cue's own size, measured when made (before it is in the column)
@@ -102,11 +102,13 @@ export function createActionCues(){
         camera.updateMatrixWorld(true);cam=camera.clone();eye=camera.position.clone();
         const f=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);f.y=0;f.normalize();
         front={center:eye.clone().addScaledVector(f,.8).toArray(),size:[.01,.01,.01],yaw:0};
-        const thing=thingOf();fixed=!thing||!inView(cam,thing.center);   // stays for this answer
+        const thing=thingOf();thingSeen=!!thing&&inView(cam,thing.center);   // when asked; stays for this answer
         col.position.set(0,0,0);col.quaternion.identity();col.scale.setScalar(1);}
       else if(a&&r.action!==source)a={...r.action,...(picked?{to:a.to}:{})};   // new data; who the user picked stays theirs
       if(!a)return;source=r.action;
       const m=currentMeta(r.mods?.action||r.mod),slot=Object.values(m?.ui||{}).find(s=>s.use==='action-card');
+      // the message stands where its MOD places it: floating in view, or by its thing (no thing in view when asked: floating, for now)
+      fixed=placeOf(slot?.ui,'textInput')==='float'||!thingSeen;
       facts={...(m?.facts||{}),'attachment.kind':a.capture||(a.attachment?'thing':'none'),'target.has_content':!!a.attachment?.has_content};parts=partsToDraw(slot?.ui||DEFAULT_UI,facts);
       if(parts.includes('arPhoto')&&a.attachment?.center&&!photo)photoDue=true;   // taken at the next draw, from the frame with its mark
       // the message is the action's own (modos/text.mjs writeDraft), no heading; the question's text answer, if any, stands apart

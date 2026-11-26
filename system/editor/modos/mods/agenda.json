@@ -31,7 +31,11 @@
             "cue": "datePicker",
             "when": "data.days>1"
           }
-        ]
+        ],
+        "place": {
+          "floatingText": "float",
+          "datePicker": "float"
+        }
       }
     },
     {
@@ -52,7 +56,11 @@
             "when": "surface.score>=0.5",
             "instead_of": "floatingText"
           }
-        ]
+        ],
+        "place": {
+          "floatingText": "float",
+          "embeddedText": "anchor"
+        }
       }
     }
   ],

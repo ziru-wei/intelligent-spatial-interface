@@ -114,3 +114,15 @@ class PartsTest(unittest.TestCase):
             self.assertEqual(set(conv['questions'][0]['mod_parts']), {'weather', 'findmy'})
 
 if __name__ == '__main__': unittest.main()
+
+
+class PlaceTest(unittest.TestCase):
+    def test_each_part_stands_where_its_mod_places_it(self):
+        R = modos_registry; send = json.loads(Path('modos/mods/send.json').read_text())
+        place = send['slots'][0]['ui']['place']
+        self.assertEqual((place['textInput'], place['choice'], place['cornerBrackets']), ('float', 'float', 'anchor'))
+        bad = json.loads(Path('modos/mods/send.json').read_text()); bad['slots'][0]['ui']['place']['cornerBrackets'] = 'float'
+        with self.assertRaises(ValueError): R.validate(bad)
+        bad['slots'][0]['ui']['place'] = {'slider': 'float'}
+        with self.assertRaises(ValueError): R.validate(bad)
+        for f in Path('modos/mods').glob('*.json'): R.validate(json.loads(f.read_text()))

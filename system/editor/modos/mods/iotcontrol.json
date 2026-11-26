@@ -33,7 +33,10 @@
       "ui": {
         "fixed": [
           "footprintRing"
-        ]
+        ],
+        "place": {
+          "footprintRing": "anchor"
+        }
       }
     },
     {
@@ -81,7 +84,18 @@
             "cue": "statusPulse",
             "when": "value.type=alert"
           }
-        ]
+        ],
+        "place": {
+          "gauge": "anchor",
+          "slider": "anchor",
+          "choice": "anchor",
+          "iconButton": "anchor",
+          "textButton": "anchor",
+          "progressRail": "anchor",
+          "cardStack": "anchor",
+          "pinnedTags": "anchor",
+          "statusPulse": "anchor"
+        }
       }
     },
     {
@@ -102,7 +116,11 @@
             "when": "surface.score>=0.5",
             "instead_of": "floatingText"
           }
-        ]
+        ],
+        "place": {
+          "floatingText": "float",
+          "embeddedText": "anchor"
+        }
       }
     }
   ],

@@ -44,6 +44,7 @@ CUES = {'breathingBox', 'cornerBrackets', 'footprintRing', 'floorArea', 'doorway
 # Text forms of the library (not cues): text floating by its anchor, written onto a surface, or spoken by an object.
 TEXT_FORMS = {'floatingText', 'embeddedText', 'dialogue'}
 UI_OWN = ('ambient:', 'asset:')
+ANCHORED = {'breathingBox', 'cornerBrackets', 'footprintRing', 'floorArea', 'doorwayGlow', 'floorPath', 'textArrow'}   # modos/ui-rules.mjs ANCHORED
 WHEN_FACTS = {'target.has_content', 'target.out_of_view', 'target.other_room', 'target.door_in_view', 'user.in_target', 'data.days',
               'data.steps_per_day', 'value.type', 'value.io', 'intent', 'preset.found', 'state.level', 'question.about', 'surface.score', 'target.pointed', 'request.second_person', 'attachment.kind', 'text.apart', 'path.in_view'}
 
@@ -62,6 +63,12 @@ def _check_ui(mid, sid, ui):
         for term in str(f.get('when', '')).split('&'):
             fact = re.split(r'[=!<>]', term.strip().lstrip('!'), maxsplit=1)[0]
             if fact not in WHEN_FACTS: raise ValueError(f'MOD {mid}: slot {sid} decides on unknown fact {fact!r}.')
+    # where each part stands (modos/ui-rules.mjs placeOf): anchored to its thing or floating in view, as this MOD declares it
+    drawn = set(ui.get('fixed', []))|{x.get('cue') for x in ui.get('flexible', [])}
+    for p, where in (ui.get('place') or {}).items():
+        if p not in drawn: raise ValueError(f'MOD {mid}: slot {sid} places {p}, which it does not draw.')
+        if where not in ('anchor', 'float'): raise ValueError(f'MOD {mid}: slot {sid} places {p} {where!r}: anchor or float.')
+        if where == 'float' and p.partition(':')[0] in ANCHORED: raise ValueError(f'MOD {mid}: slot {sid}: {p} stands on its thing (anchor).')
 
 def validate(mod, prims=None):
     """Raise ValueError naming the first problem; return the MOD unchanged when it is sound."""

@@ -45,7 +45,11 @@
             "when": "target.has_content",
             "instead_of": "breathingBox"
           }
-        ]
+        ],
+        "place": {
+          "breathingBox": "anchor",
+          "cornerBrackets": "anchor"
+        }
       }
     },
     {
@@ -69,7 +73,11 @@
             "cue": "floorPath",
             "when": "target.other_room"
           }
-        ]
+        ],
+        "place": {
+          "arrowAhead": "float",
+          "floorPath": "anchor"
+        }
       }
     },
     {
@@ -88,7 +96,11 @@
             "when": "surface.score>=0.5",
             "instead_of": "floatingText"
           }
-        ]
+        ],
+        "place": {
+          "floatingText": "float",
+          "embeddedText": "anchor"
+        }
       }
     }
   ],

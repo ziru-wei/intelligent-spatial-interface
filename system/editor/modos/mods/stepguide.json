@@ -27,7 +27,12 @@
           "progressRail",
           "iconButton:back",
           "iconButton:next"
-        ]
+        ],
+        "place": {
+          "progressRail": "float",
+          "iconButton:back": "float",
+          "iconButton:next": "float"
+        }
       }
     },
     {
@@ -48,7 +53,11 @@
             "when": "surface.score>=0.5",
             "instead_of": "floatingText"
           }
-        ]
+        ],
+        "place": {
+          "floatingText": "float",
+          "embeddedText": "anchor"
+        }
       }
     }
   ],

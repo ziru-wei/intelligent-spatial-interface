@@ -31,6 +31,12 @@ export const factsOf=when=>parseWhen(when).map(t=>t.fact);
 
 /** The parts a slot draws for these facts: its fixed parts and the flexible parts that hold, in the declared order, minus those a
  *  holding flexible part stands in for (`instead_of`: one part or several, fixed or flexible). */
+/** Where a part stands, as its MOD declares it (the slot's `ui.place`: {part: 'anchor' | 'float'}): anchored to its thing or place in
+ *  the world, or floating in the user's view (the view stack). The same part may be one in one MOD and the other in another. A mark,
+ *  the floor's path and what is the MOD's own (ambient, asset) stand on their thing by nature (ANCHORED). */
+export const ANCHORED=new Set(['breathingBox','cornerBrackets','footprintRing','floorArea','doorwayGlow','floorPath','textArrow']);
+export const placeOf=(ui,part)=>ANCHORED.has(String(part).split(':')[0])||/^(ambient|asset):/.test(part)?'anchor':ui?.place?.[part]||'float';
+
 export function partsToDraw(ui,facts={}){
   if(!ui)return [];
   const on=(ui.flexible||[]).filter(f=>holds(f.when,facts)),gone=new Set(on.flatMap(f=>[].concat(f.instead_of||[])));

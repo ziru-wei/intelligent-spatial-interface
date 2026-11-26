@@ -57,7 +57,10 @@
             "cue": "floorArea",
             "when": "question.about=here"
           }
-        ]
+        ],
+        "place": {
+          "floorArea": "anchor"
+        }
       }
     },
     {
@@ -78,7 +81,11 @@
             "when": "surface.score>=0.5",
             "instead_of": "floatingText"
           }
-        ]
+        ],
+        "place": {
+          "floatingText": "float",
+          "embeddedText": "anchor"
+        }
       }
     }
   ],
