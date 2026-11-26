@@ -388,8 +388,8 @@ let still=null;picker.addEventListener('scroll',()=>{picker.classList.add('movin
 addEventListener('keydown',e=>{if(e.target.closest?.('textarea,input,select'))return;if(e.key==='ArrowDown')choose(pick+1);if(e.key==='ArrowUp')choose(pick-1);});
 addEventListener('resize',()=>{render();view.k=Math.max(view.k,fitAll());place();});
 // the editor's data: a question's runs, each with its decision record (modos/decisions.mjs) and where the user was and looked
-const P=new URLSearchParams(location.search),session=P.get('session')||'./spaces/demo/scenarios/demo/session.json';
-const api=(path,params={})=>{const u=new URL(path,location.href);u.searchParams.set('session',session);for(const [k,v] of Object.entries(params))u.searchParams.set(k,v);return fetch(u,{cache:'no-store'}).then(r=>r.json());};
+const P=new URLSearchParams(location.search);let session=P.get('session')||'./spaces/demo/scenarios/demo/session.json';   // the recording of the question shown
+const api=(path,params={},from=session)=>{const u=new URL(path,location.href);u.searchParams.set('session',from);for(const [k,v] of Object.entries(params))u.searchParams.set(k,v);return fetch(u,{cache:'no-store'}).then(r=>r.json());};
 let qs=[],qid=P.get('q'),cid=P.get('conversation'),sig='';
 const parse=t=>{try{return JSON.parse(t);}catch{return null;}};
 function fromRuns(runs){
@@ -403,30 +403,40 @@ function fromRuns(runs){
 const current=x=>{const r=parse(x.text);return !!r?.sentences?.some(s=>s.judged?.request_type);};
 const recorded=q=>{const t=q.trace||[],d=t.filter(x=>x.tool==='decisions');return d.length?current(d.at(-1)):!t.length&&!['answered','failed'].includes(q.status);};
 async function loadQuestions(live=null){   // live: the question being asked, followed live, listed whatever its record
-  const list=await api('/api/agent/conversations');const convs=Array.isArray(list)?list:list.conversations||[];
-  // a question and its replay history (scripts/versions.py): listed once, by the question; its version shown (pinned, else the
-  // newest) is the one drawn, another picked in the second menu
-  qs=[];hist=new Map();for(const c of convs.filter(c=>!c.gallery_example)){const full=await api('/api/agent/conversations/export',{conversation:c.id});const all=full.questions||[];
-    for(const q of all){const r=q.replay_of||q.id,root=all.find(x=>x.id===r)||q;(hist.get(r)||hist.set(r,{root:{...root,conversation:c.id},vs:[]}).get(r)).vs.push(q);
-      if(recorded(q)||String(q.id)===String(live))qs.push({...q,conversation:c.id,cname:c.name});}}
+  // The Streaming questions (typed or spoken as they were answered: their revisions kept) of every recording of this space, by
+  // recording; the one being asked live is listed whatever it is. A question and its replay history (scripts/versions.py): listed
+  // once, by the question; its version shown (pinned, else the newest) is the one drawn, another picked in the second menu.
+  const norm=x=>new URL(x,location.href).pathname,here=norm(session);
+  const {spaces=[]}=await fetch('/api/spaces',{cache:'no-store'}).then(r=>r.json()).catch(()=>({}));
+  const space=spaces.find(s=>(s.scenarios||[]).some(c=>norm(c.session)===here)),recs=space?space.scenarios.map(c=>({session:c.session,label:c.label||c.name})):[{session,label:''}];
+  qs=[];hist=new Map();
+  for(const rec of recs){const list=await api('/api/agent/conversations',{},rec.session).catch(()=>[]);const convs=Array.isArray(list)?list:list.conversations||[];
+    for(const c of convs.filter(c=>!c.gallery_example)){const full=await api('/api/agent/conversations/export',{conversation:c.id},rec.session);const all=full.questions||[];
+      for(const q of all){const r=q.replay_of||q.id,root=all.find(x=>x.id===r)||q,k=`${rec.session}|${r}`,isLive=String(q.id)===String(live)&&norm(rec.session)===here;
+        if(!(root.revisions?.length||isLive))continue;   // Streaming only
+        (hist.get(k)||hist.set(k,{key:k,rec,root:{...root,conversation:c.id},vs:[]}).get(k)).vs.push(q);
+        if(recorded(q)||isLive)qs.push({...q,conversation:c.id,cname:c.name,session:rec.session});}}}
   for(const h of hist.values())h.vs.sort((a,b)=>(a.created||0)-(b.created||0));
-  const ok=new Set(qs.map(q=>q.id)),groups=[...hist.values()].filter(h=>h.vs.some(v=>ok.has(v.id))).sort((a,b)=>(b.vs.at(-1).created||0)-(a.vs.at(-1).created||0));
-  const shownOf=h=>{const vs=h.vs.filter(v=>ok.has(v.id));return vs.find(v=>v.id===h.root.pinned)||vs.at(-1);};
-  document.getElementById('qsel').innerHTML=groups.map(h=>`<option value="${h.root.id}">${esc(h.root.label||'q'+h.root.id)} · ${esc(String(h.root.text).slice(0,40))}${h.vs.length>1?` (${h.vs.length} answers)`:''}</option>`).join('');
-  let g=qid!=null&&groups.find(h=>h.vs.some(v=>String(v.id)===String(qid))&&ok.has(+qid));
-  if(!g){g=(cid?groups.find(h=>h.root.conversation===cid):null)||groups[0];qid=g?shownOf(g).id:null;}
-  document.getElementById('qsel').value=g?.root.id??'';showVersions(g);}
+  const ok=new Set(qs.map(q=>`${q.session}|${q.id}`)),okIn=(h,v)=>ok.has(`${h.rec.session}|${v.id}`);
+  const groups=[...hist.values()].filter(h=>h.vs.some(v=>okIn(h,v))).sort((a,b)=>(b.vs.at(-1).created||0)-(a.vs.at(-1).created||0));
+  const shownOf=h=>{const vs=h.vs.filter(v=>okIn(h,v));return vs.find(v=>v.id===h.root.pinned)||vs.at(-1);};
+  const opt=h=>`<option value="${esc(h.key)}">${esc(h.rec.label)} · ${esc(h.root.label||'q'+h.root.id)} · ${esc(String(h.root.text).slice(0,40))}${h.vs.length>1?` (${h.vs.length} answers)`:''}</option>`;
+  document.getElementById('qsel').innerHTML=recs.map(rec=>{const gs=groups.filter(h=>h.rec===rec);return gs.length?`<optgroup label="${esc(rec.label)}">${gs.map(opt).join('')}</optgroup>`:'';}).join('');
+  let g=qid!=null&&groups.find(h=>norm(h.rec.session)===here&&h.vs.some(v=>String(v.id)===String(qid)&&okIn(h,v)));
+  if(!g){g=(cid?groups.find(h=>norm(h.rec.session)===here&&h.root.conversation===cid):null)||groups[0];qid=g?shownOf(g).id:null;}
+  if(g)session=g.rec.session;
+  document.getElementById('qsel').value=g?.key??'';showVersions(g);}
 const MADE={original:'asked','replay-audio':'replay audio','replay-text':'replay text','replay-text-batch':'replay text (batch)',rerun:'replay audio','live replay':'replay text',gallery:'replay text (batch)'};
 let hist=new Map();
 function showVersions(g){const v=document.getElementById('vsel');v.hidden=!g||g.vs.length<2;if(v.hidden)return;
-  v.innerHTML=g.vs.slice().reverse().map(x=>`<option value="${x.id}"${qs.some(q=>q.id===x.id)?'':' disabled'}>${MADE[x.how||'original']||x.how} · ${new Date((x.created||0)*1000).toLocaleString([], {month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})}${x.id===g.root.pinned?' · pinned':''}</option>`).join('');v.value=qid;}
+  v.innerHTML=g.vs.slice().reverse().map(x=>`<option value="${x.id}"${qs.some(q=>q.id===x.id&&q.session===g.rec.session)?'':' disabled'}>${MADE[x.how||'original']||x.how} · ${new Date((x.created||0)*1000).toLocaleString([], {month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})}${x.id===g.root.pinned?' · pinned':''}</option>`).join('');v.value=qid;}
 async function loadRuns(first=false){
   if(qid==null)return;const out=await api('/api/agent/questions/runs',{id:qid}),next=fromRuns(out.runs||[]),s2=JSON.stringify(next.runs.map(r=>r?.run?.rev));
   if(s2===sig&&!first)return;sig=s2;const was=D.sentences.length;D=next;listSentences();
   // a new question, or a sentence added: the newest sentence; otherwise the one picked stays
   if(first||D.sentences.length!==was)pick=Math.max(0,D.sentences.length-1);pick=Math.min(pick,Math.max(0,D.sentences.length-1));
   picker.scrollTop=pick*ROW;if(D.runs.length){render();if(first)fitHeight();}else document.getElementById('board').innerHTML='';}
-document.getElementById('qsel').addEventListener('change',e=>{const h=hist.get(+e.target.value);const vs=h.vs.filter(v=>qs.some(q=>q.id===v.id));qid=(vs.find(v=>v.id===h.root.pinned)||vs.at(-1)).id;showVersions(h);loadRuns(true);});
+document.getElementById('qsel').addEventListener('change',e=>{const h=hist.get(e.target.value);session=h.rec.session;const vs=h.vs.filter(v=>qs.some(q=>q.id===v.id&&q.session===session));qid=(vs.find(v=>v.id===h.root.pinned)||vs.at(-1)).id;showVersions(h);loadRuns(true);});
 document.getElementById('vsel').addEventListener('change',e=>{qid=e.target.value;loadRuns(true);});
 // live on: the newest question, followed (no picking, so no question menu); off: the menu to pick one
 const liveBox=document.getElementById('live'),showLive=()=>document.getElementById('qpick').classList.toggle('live',liveBox.checked);
