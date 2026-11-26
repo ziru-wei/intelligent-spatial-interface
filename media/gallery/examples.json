@@ -27,112 +27,6 @@
    "still_at": 1795632577
   },
   {
-   "name": "answer-while-hey-what-s-the-weather-this",
-   "mod": "Streaming",
-   "question": "Hey, what's the weather?  This weekend. um, Can you send a message to Alice?  Asking about if there's any update on our hiking plan based on the weather condition.",
-   "answer": {
-    "title": "Weekend Weather Forecast",
-    "body": "This weekend features snow, overcast skies, and clear starlit conditions with temperatures ranging from -1.7°C to 19.6°C."
-   },
-   "questions": [
-    "Hey, what's the weather?  This weekend. um, Can you send a message to Alice?  Asking about if there's any update on our hiking plan based on the weather condition."
-   ],
-   "first_question_id": 30,
-   "first_t": 2.167638333994546,
-   "session": "./spaces/atlas/scenarios/atlas_rec_1/session.json",
-   "conversation": "20261119-143602-1795124162223880000",
-   "question_id": 30,
-   "question_ids": [
-    30
-   ],
-   "frame": 812,
-   "t": 13.540170541993575,
-   "latency": 1.44,
-   "since": 1795127720.716316,
-   "still": null,
-   "still_at": null
-  },
-  {
-   "name": "answer-while-hey-what-s-the-weather-this-3",
-   "mod": "Streaming",
-   "question": "Hey, what's the weather?  This weekend. hmm, Am I supposed to bring my umbrella with me?  Should I bring my umbrella with me?  Where is it?  OK, send this reminder also to Alice, cause we're gonna do hiking together during the weekend.  Also ask her if there is any update on our hiking plan.",
-   "answer": {
-    "title": "Umbrella Location",
-    "body": "Your umbrella is located on shelf 1."
-   },
-   "questions": [
-    "Hey, what's the weather?  This weekend. hmm, Am I supposed to bring my umbrella with me?  Should I bring my umbrella with me?  Where is it?  OK, send this reminder also to Alice, cause we're gonna do hiking together during the weekend.  Also ask her if there is any update on our hiking plan.",
-    "Hey, what's.  What's there?  This weekend.  Should I bring my umbrella?  Where is it?  There are also to Alice.  Do hiking together during the weekend.  Also ask"
-   ],
-   "first_question_id": 36,
-   "first_t": 1.3839706250000745,
-   "session": "./spaces/atlas/scenarios/atlas_rec_1/session.json",
-   "conversation": "20261119-202000-1795144800513903000",
-   "question_id": 55,
-   "question_ids": [
-    36,
-    55
-   ],
-   "frame": 897,
-   "t": 14.957438375000493,
-   "latency": 1.22,
-   "since": 1795156860.561549,
-   "still": null,
-   "still_at": null
-  },
-  {
-   "name": "answer-while-what-do-we-have-in-the",
-   "mod": "Streaming",
-   "question": "What do we have in the kitchen? Can I eat you? What's this poster about? Can you send it to Alice? She'll be interested.",
-   "answer": {
-    "title": "Music Study Poster",
-    "body": "I am a user study where you can scan and sign up."
-   },
-   "questions": [
-    "What do we have in the kitchen? Can I eat you? What's this poster about? Can you send it to Alice? She'll be interested."
-   ],
-   "first_question_id": 52,
-   "first_t": 3.1004767080012243,
-   "session": "./spaces/atlas/scenarios/atlas_rec_3/session.json",
-   "conversation": "20261126-142023-1795728023239019000",
-   "question_id": 52,
-   "question_ids": [
-    52
-   ],
-   "frame": 2340,
-   "t": 53.5149761250068,
-   "latency": 1.08,
-   "since": 1795728087.2833111,
-   "still": null,
-   "still_at": null
-  },
-  {
-   "name": "answer-while-what-s-this-uh-can-you-tell",
-   "mod": "Streaming",
-   "question": "What's this? Uh, can you tell me how to get to the PRL from here? And send a message to Alice. Tell her that I'll be late.",
-   "answer": {
-    "title": "To PRL Lab",
-    "body": "Walk down the north corridor and join the central corridor south."
-   },
-   "questions": [
-    "What's this? Uh, can you tell me how to get to the PRL from here? And send a message to Alice. Tell her that I'll be late."
-   ],
-   "first_question_id": 102,
-   "first_t": 19.095333499994013,
-   "session": "./spaces/atlas/scenarios/atlas_rec_2/session.json",
-   "conversation": "20261126-142348-1795728228793140000",
-   "question_id": 102,
-   "question_ids": [
-    102
-   ],
-   "frame": 2260,
-   "t": 37.690293665989884,
-   "latency": 1.33,
-   "since": 1795728253.243127,
-   "still": null,
-   "still_at": null
-  },
-  {
    "name": "bookcompanion-lighthouse",
    "mod": "BookCompanion",
    "question": "wait, what happened in this chapter again?",
@@ -539,6 +433,112 @@
    "still_at": 1795632577
   },
   {
+   "name": "answer-while-hey-what-s-the-weather-this",
+   "mod": "Streaming",
+   "question": "Hey, what's the weather?  This weekend. um, Can you send a message to Alice?  Asking about if there's any update on our hiking plan based on the weather condition.",
+   "answer": {
+    "title": "Weekend Weather Forecast",
+    "body": "This weekend features snow, overcast skies, and clear starlit conditions with temperatures ranging from -1.7°C to 19.6°C."
+   },
+   "questions": [
+    "Hey, what's the weather?  This weekend. um, Can you send a message to Alice?  Asking about if there's any update on our hiking plan based on the weather condition."
+   ],
+   "first_question_id": 30,
+   "first_t": 2.167638333994546,
+   "session": "./spaces/atlas/scenarios/atlas_rec_1/session.json",
+   "conversation": "20261119-143602-1795124162223880000",
+   "question_id": 30,
+   "question_ids": [
+    30
+   ],
+   "frame": 812,
+   "t": 13.540170541993575,
+   "latency": 1.44,
+   "since": 1795127720.716316,
+   "still": "answer-while-hey-what-s-the-weather-this.jpg",
+   "still_at": 1795733676
+  },
+  {
+   "name": "answer-while-hey-what-s-the-weather-this-3",
+   "mod": "Streaming",
+   "question": "Hey, what's the weather?  This weekend. hmm, Am I supposed to bring my umbrella with me?  Should I bring my umbrella with me?  Where is it?  OK, send this reminder also to Alice, cause we're gonna do hiking together during the weekend.  Also ask her if there is any update on our hiking plan.",
+   "answer": {
+    "title": "Umbrella Location",
+    "body": "Your umbrella is located on shelf 1."
+   },
+   "questions": [
+    "Hey, what's the weather?  This weekend. hmm, Am I supposed to bring my umbrella with me?  Should I bring my umbrella with me?  Where is it?  OK, send this reminder also to Alice, cause we're gonna do hiking together during the weekend.  Also ask her if there is any update on our hiking plan.",
+    "Hey, what's.  What's there?  This weekend.  Should I bring my umbrella?  Where is it?  There are also to Alice.  Do hiking together during the weekend.  Also ask"
+   ],
+   "first_question_id": 36,
+   "first_t": 1.3839706250000745,
+   "session": "./spaces/atlas/scenarios/atlas_rec_1/session.json",
+   "conversation": "20261119-202000-1795144800513903000",
+   "question_id": 55,
+   "question_ids": [
+    36,
+    55
+   ],
+   "frame": 897,
+   "t": 14.957438375000493,
+   "latency": 1.22,
+   "since": 1795156860.561549,
+   "still": null,
+   "still_at": null
+  },
+  {
+   "name": "answer-while-what-do-we-have-in-the",
+   "mod": "Streaming",
+   "question": "What do we have in the kitchen? Can I eat you? What's this poster about? Can you send it to Alice? She'll be interested.",
+   "answer": {
+    "title": "Music Study Poster",
+    "body": "I am a user study where you can scan and sign up."
+   },
+   "questions": [
+    "What do we have in the kitchen? Can I eat you? What's this poster about? Can you send it to Alice? She'll be interested."
+   ],
+   "first_question_id": 52,
+   "first_t": 3.1004767080012243,
+   "session": "./spaces/atlas/scenarios/atlas_rec_3/session.json",
+   "conversation": "20261126-142023-1795728023239019000",
+   "question_id": 52,
+   "question_ids": [
+    52
+   ],
+   "frame": 2340,
+   "t": 53.5149761250068,
+   "latency": 1.08,
+   "since": 1795728087.2833111,
+   "still": "answer-while-what-do-we-have-in-the.jpg",
+   "still_at": 1795734240
+  },
+  {
+   "name": "answer-while-what-s-this-uh-can-you-tell",
+   "mod": "Streaming",
+   "question": "What's this? Uh, can you tell me how to get to the PRL from here? And send a message to Alice. Tell her that I'll be late.",
+   "answer": {
+    "title": "To PRL Lab",
+    "body": "Walk down the north corridor and join the central corridor south."
+   },
+   "questions": [
+    "What's this? Uh, can you tell me how to get to the PRL from here? And send a message to Alice. Tell her that I'll be late."
+   ],
+   "first_question_id": 102,
+   "first_t": 19.095333499994013,
+   "session": "./spaces/atlas/scenarios/atlas_rec_2/session.json",
+   "conversation": "20261126-142348-1795728228793140000",
+   "question_id": 102,
+   "question_ids": [
+    102
+   ],
+   "frame": 2260,
+   "t": 37.690293665989884,
+   "latency": 1.33,
+   "since": 1795728253.243127,
+   "still": "answer-while-what-s-this-uh-can-you-tell.jpg",
+   "still_at": 1795733839
+  },
+  {
    "name": "wayfinding-kitchen",
    "mod": "Wayfinding",
    "question": "how do I get to the kitchen from here",
@@ -695,5 +695,5 @@
    "still_at": 1795632577
   }
  ],
- "updated": 1795729021
+ "updated": 1795734565
 }
