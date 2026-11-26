@@ -1379,8 +1379,9 @@ function answerInView(q){
 }
 function exampleStill(){
   if(!EXAMPLE||!agent)return;
-  // the replayed example's still, once its replay has shown the answer (its hold began and ended)
-  if(replayStill){if(hold?.id===replayStill.id)replayStill.held=true;else if(!hold&&replayStill.held){askedHere.add(replayStill.id);replayStill=null;}}
+  // the replayed example's still, once its replay has shown the answer: its hold began and ended, or (a Streaming question: typed or
+  // spoken, played as it happened, never held) its line played to its end
+  if(replayStill){const on=hold?.id===replayStill.id||typed?.q?.id===replayStill.id;if(on)replayStill.held=true;else if(!hold&&!typed&&replayStill.held){askedHere.add(replayStill.id);replayStill=null;}}
   if(hold)return;
   for(const id of askedHere){const q=agent.questions.find(x=>x.id===id);
     if(!q||q.status!=='answered'||agent.writing(q.id)||stillsSent.has(id))continue;

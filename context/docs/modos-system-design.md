@@ -1413,3 +1413,7 @@ From the user (rec_2, q102): the answer to "What's this?" (the ATLAS labs bookle
 From the user's kitchen question (rec_3, q52): "Can I eat you?" while looking at the candy bowl was grounded to the kitchen (here 0.66, the thing looked at 0.05), and the later "What's this poster about?" was answered in a speech bubble, the poster speaking.
 - **A rule before scores** (`modos/request.mjs` ruledAbout, `modos/themes.mjs`, `modos/pipeline.mjs`): a sentence put in the second person to the thing looked at ("you", not "can you tell me…": the assistant) is about that thing; its context anchor is not asked of the model.
 - **The bubble is for the sentence answered** (`modos/compose.mjs` requestFacts): whether a question is put to the thing is read from the sentence the text answers, not from the whole question (which held "Can I eat you?" from before).
+
+### 12.45 A Streaming Example's Still (2026-11-26)
+
+A Gallery example's still is taken in its replay (the example view, `?still=1`) once the answer has been shown: its hold began and ended. A Streaming question (typed or spoken) is never held: it plays as it happened, so no still was ever taken. Now its still is taken once its line has played to its end (`src/app.mjs`); `demos/gallery.mjs --stills` waits for its replay in real time (its typing's span). Not yet: the example of two spoken questions in one conversation (rec_1, q-1119 "Hey, what's the weather? This weekend… umbrella…") still gives none.

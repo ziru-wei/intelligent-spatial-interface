@@ -121,9 +121,11 @@ async function still(browser,c){
   try{
     const page=await ctx.newPage();page.on('pageerror',x=>console.log('  page error:',x.message));
     await page.goto(`${spec.server}/system/editor/?${new URLSearchParams({session:e.session,conversation:e.conversation,example:c.name,still:'1'})}`);
-    for(const until=Date.now()+90000;Date.now()<until;){await sleep(1000);
+    // a Streaming example replays as it happened, in real time: its typing or speaking (its revisions' span) on top
+    const span=Math.max(0,...[c,...(c.questions||[])].flatMap(q=>(q.typed||[]).map(r=>r.at||0))),wait=90+Math.ceil(span*1.5);
+    for(const until=Date.now()+wait*1000;Date.now()<until;){await sleep(1000);
       const now=(await api('/api/gallery')).examples.find(x=>x.name===c.name);if(now?.still_at>before)return now;}
-    throw Error('no still within 90 s');
+    throw Error(`no still within ${wait} s`);
   }finally{await ctx.close();}
 }
 
