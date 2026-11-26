@@ -2,10 +2,12 @@
 // room into another through a door (semantic.openings of category Door, or a walk-through Opening). No three.js, so it is tested in node.
 // The floor is a grid (0.25 m); a cell is walkable when it is inside a room or in a door's footprint. A step may stay in a room, enter or
 // leave a door, or pass from one room into the next, as long as it crosses no wall except inside a door's opening (corridors meet without
-// doors; semantic.walls gives each wall's base as the first two points of its outline). The grid path is
-// then pulled tight (a corner is kept only where the straight line would leave the walkable floor or cross rooms without a door).
+// doors; semantic.walls gives each wall's base as the first two points of its outline). A step near the edge of the walkable floor
+// costs more (CLEAR: within it of a wall, more the nearer), so the path keeps to the middle of a corridor, as people walk, and runs along
+// it; it is then simplified only where the points it drops lie within SIMPLIFY of the line kept (no pulling tight across a corridor
+// toward a wall or a door further on).
 
-const CELL=.25,DOOR_DEPTH=.45;
+const CELL=.25,DOOR_DEPTH=.45,CLEAR=1.2,NEAR_WALL=3,SIMPLIFY=.15;
 const ringOf=r=>{const p=r?.polygon?.[0];return Array.isArray(p?.[0]?.[0])?p[0]:p;};
 function inside(x,z,ring){let c=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const [xi,zi]=ring[i],[xj,zj]=ring[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c=!c;}return c;}
 
@@ -33,6 +35,12 @@ export function createRouter(rooms=[],openings=[],walls=[]){
   const cross=(p,q)=>ws.some(([a,b])=>{const d=(u,v,w)=>(v[0]-u[0])*(w[1]-u[1])-(v[1]-u[1])*(w[0]-u[0]),d1=d(a,b,p),d2=d(a,b,q);
     if(!(d1*d2<0&&d(p,q,a)*d(p,q,b)<0))return false;const f=d1/(d1-d2);return !inDoor([p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f]);});
   const centre=(i,j)=>[x0+(i+.5)*CELL,z0+(j+.5)*CELL];
+  // each walkable cell's clearance: how far (m) the nearest cell off the floor is (two chamfer passes)
+  const clr=new Float32Array(nx*nz);for(let k=0;k<nx*nz;k++)clr[k]=region[k]>=0?1e9:0;
+  const relax=(i,j,di,dj,c)=>{const a=i+di,b=j+dj;const o=a<0||b<0||a>=nx||b>=nz?0:clr[a*nz+b];if(o+c<clr[i*nz+j])clr[i*nz+j]=o+c;};
+  for(let i=0;i<nx;i++)for(let j=0;j<nz;j++)if(clr[i*nz+j]){relax(i,j,-1,0,CELL);relax(i,j,0,-1,CELL);relax(i,j,-1,-1,CELL*Math.SQRT2);relax(i,j,-1,1,CELL*Math.SQRT2);}
+  for(let i=nx-1;i>=0;i--)for(let j=nz-1;j>=0;j--)if(clr[i*nz+j]){relax(i,j,1,0,CELL);relax(i,j,0,1,CELL);relax(i,j,1,1,CELL*Math.SQRT2);relax(i,j,1,-1,CELL*Math.SQRT2);}
+  const wallCost=(i,j)=>1+NEAR_WALL*Math.max(0,1-clr[i*nz+j]/CLEAR);
   // the walkable cell nearest a point (the user may stand a little outside the scanned floor, a target sits on furniture)
   function nearest(x,z){const [ci,cj]=cellOf(x,z);if(ok(ci,cj))return [ci,cj];
     for(let r=1;r<16;r++){let best=null,bd=1e9;for(let i=ci-r;i<=ci+r;i++)for(let j=cj-r;j<=cj+r;j++){if(Math.max(Math.abs(i-ci),Math.abs(j-cj))!==r||!ok(i,j))continue;
@@ -52,16 +60,19 @@ export function createRouter(rooms=[],openings=[],walls=[]){
       if(closed[u])continue;closed[u]=1;const ui=Math.floor(u/nz),uj=u%nz;if(ui===t[0]&&uj===t[1])break;
       for(const [di,dj,c] of D){const vi=ui+di,vj=uj+dj;if(!ok(vi,vj))continue;
         if(di&&dj&&(!ok(ui+di,uj)||!ok(ui,uj+dj)))continue;   // no cutting corners
-        if(cross(centre(ui,uj),centre(vi,vj)))continue;const v=key(vi,vj),ng=g[u]+c;if(ng<g[v]){g[v]=ng;came[v]=u;open.push([ng+h(vi,vj),v]);}}
+        if(cross(centre(ui,uj),centre(vi,vj)))continue;const v=key(vi,vj),ng=g[u]+c*wallCost(vi,vj);if(ng<g[v]){g[v]=ng;came[v]=u;open.push([ng+h(vi,vj),v]);}}
     }
     const goal=key(...t);if(g[goal]===Infinity)return null;
     const cells=[];for(let v=goal;v>=0;v=came[v])cells.unshift(centre(Math.floor(v/nz),v%nz));
     cells[0]=[from[0],from[1]];if(ok(...cellOf(to[0],to[1])))cells[cells.length-1]=[to[0],to[1]];
-    // pull tight
-    const out=[cells[0]];let i=0;
-    while(i<cells.length-1){let j=cells.length-1;while(j>i+1&&!clear(cells[i],cells[j]))j--;out.push(cells[j]);i=j;}
-    return out.map(([x,z])=>[x,z,floorAt(x,z)]);
+    return simplify(cells).map(([x,z])=>[x,z,floorAt(x,z)]);
   }
+  // the path kept where it runs (Douglas-Peucker): a point goes only when it lies within SIMPLIFY of the line that replaces it, and that
+  // line stays on the floor
+  function simplify(pts){if(pts.length<3)return pts;const [a,b]=[pts[0],pts.at(-1)],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1e-9;
+    let far=0,k=0;for(let i=1;i<pts.length-1;i++){const d=Math.abs((b[0]-a[0])*(a[1]-pts[i][1])-(a[0]-pts[i][0])*(b[1]-a[1]))/L;if(d>far){far=d;k=i;}}
+    if(far<=SIMPLIFY&&clear(a,b))return [a,b];if(!k)k=pts.length>>1;
+    return [...simplify(pts.slice(0,k+1)).slice(0,-1),...simplify(pts.slice(k))];}
   // the floor height under a point: its room's (a door: the nearer room's)
   function floorAt(x,z){const k=rs.findIndex(r=>inside(x,z,r.ring));if(k>=0)return rs[k].floorY;
     let best=rs[0],bd=1e9;for(const r of rs)for(const p of r.ring){const d=(p[0]-x)**2+(p[1]-z)**2;if(d<bd){bd=d;best=r;}}return best.floorY;}
