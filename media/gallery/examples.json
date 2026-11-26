@@ -24,11 +24,11 @@
    "latency": 1.47,
    "since": 1794978394.9403641,
    "still": "agenda-afternoon.jpg",
-   "still_at": 1795030848
+   "still_at": 1795632577
   },
   {
    "name": "answer-while-hey-what-s-the-weather-this",
-   "mod": "Answer while typing",
+   "mod": "Streaming",
    "question": "Hey, what's the weather?  This weekend. um, Can you send a message to Alice?  Asking about if there's any update on our hiking plan based on the weather condition.",
    "answer": {
     "title": "Weekend Weather Forecast",
@@ -54,7 +54,7 @@
   },
   {
    "name": "answer-while-hey-what-s-the-weather-this-3",
-   "mod": "Answer while typing",
+   "mod": "Streaming",
    "question": "Hey, what's the weather?  This weekend. hmm, Am I supposed to bring my umbrella with me?  Should I bring my umbrella with me?  Where is it?  OK, send this reminder also to Alice, cause we're gonna do hiking together during the weekend.  Also ask her if there is any update on our hiking plan.",
    "answer": {
     "title": "Umbrella Location",
@@ -77,6 +77,58 @@
    "t": 14.957438375000493,
    "latency": 1.22,
    "since": 1795156860.561549,
+   "still": null,
+   "still_at": null
+  },
+  {
+   "name": "answer-while-what-do-we-have-in-the",
+   "mod": "Streaming",
+   "question": "What do we have in the kitchen? Can I eat you? What's this poster about? Can you send it to Alice? She'll be interested.",
+   "answer": {
+    "title": "Music Study Poster",
+    "body": "I am a user study where you can scan and sign up."
+   },
+   "questions": [
+    "What do we have in the kitchen? Can I eat you? What's this poster about? Can you send it to Alice? She'll be interested."
+   ],
+   "first_question_id": 52,
+   "first_t": 3.1004767080012243,
+   "session": "./spaces/atlas/scenarios/atlas_rec_3/session.json",
+   "conversation": "20261126-142023-1795728023239019000",
+   "question_id": 52,
+   "question_ids": [
+    52
+   ],
+   "frame": 2340,
+   "t": 53.5149761250068,
+   "latency": 1.08,
+   "since": 1795728087.2833111,
+   "still": null,
+   "still_at": null
+  },
+  {
+   "name": "answer-while-what-s-this-uh-can-you-tell",
+   "mod": "Streaming",
+   "question": "What's this? Uh, can you tell me how to get to the PRL from here? And send a message to Alice. Tell her that I'll be late.",
+   "answer": {
+    "title": "To PRL Lab",
+    "body": "Walk down the north corridor and join the central corridor south."
+   },
+   "questions": [
+    "What's this? Uh, can you tell me how to get to the PRL from here? And send a message to Alice. Tell her that I'll be late."
+   ],
+   "first_question_id": 102,
+   "first_t": 19.095333499994013,
+   "session": "./spaces/atlas/scenarios/atlas_rec_2/session.json",
+   "conversation": "20261126-142348-1795728228793140000",
+   "question_id": 102,
+   "question_ids": [
+    102
+   ],
+   "frame": 2260,
+   "t": 37.690293665989884,
+   "latency": 1.33,
+   "since": 1795728253.243127,
    "still": null,
    "still_at": null
   },
@@ -104,7 +156,7 @@
    "latency": 1.64,
    "since": 1794978477.460484,
    "still": "bookcompanion-lighthouse.jpg",
-   "still_at": 1795031020
+   "still_at": 1795632577
   },
   {
    "name": "findmy",
@@ -130,7 +182,7 @@
    "latency": 1.2,
    "since": 1794978370.0263019,
    "still": "findmy.jpg",
-   "still_at": 1795030822
+   "still_at": 1795632577
   },
   {
    "name": "iotcontrol-brighter",
@@ -156,7 +208,7 @@
    "latency": 2.7,
    "since": 1794978430.704741,
    "still": "iotcontrol-brighter.jpg",
-   "still_at": 1795030890
+   "still_at": 1795632577
   },
   {
    "name": "iotcontrol-printer",
@@ -184,7 +236,7 @@
    "latency": 1.76,
    "since": 1795027750.658131,
    "still": "iotcontrol-printer.jpg",
-   "still_at": 1794980800
+   "still_at": 1795632577
   },
   {
    "name": "iotcontrol-printer-whose",
@@ -210,7 +262,7 @@
    "latency": 1.52,
    "since": 1794978625.1680892,
    "still": "iotcontrol-printer-whose.jpg",
-   "still_at": 1795031007
+   "still_at": 1795632577
   },
   {
    "name": "iotcontrol-tv",
@@ -236,7 +288,7 @@
    "latency": 1.18,
    "since": 1794987321.173002,
    "still": "iotcontrol-tv.jpg",
-   "still_at": 1795031084
+   "still_at": 1795632577
   },
   {
    "name": "labinfo-panorama",
@@ -262,7 +314,7 @@
    "latency": 3.13,
    "since": 1794978407.343744,
    "still": "labinfo-panorama.jpg",
-   "still_at": 1795030863
+   "still_at": 1795632577
   },
   {
    "name": "labinfo-wall",
@@ -288,7 +340,7 @@
    "latency": 1.3,
    "since": 1794978360.6466188,
    "still": "labinfo-wall.jpg",
-   "still_at": 1795030810
+   "still_at": 1795632577
   },
   {
    "name": "livecoach-stretch",
@@ -314,7 +366,7 @@
    "latency": 1.38,
    "since": 1794978505.15648,
    "still": "livecoach-stretch.jpg",
-   "still_at": 1795031047
+   "still_at": 1795632577
   },
   {
    "name": "objectstatus-printer",
@@ -340,7 +392,7 @@
    "latency": 1.43,
    "since": 1794978598.169376,
    "still": "objectstatus-printer.jpg",
-   "still_at": 1795030903
+   "still_at": 1795632577
   },
   {
    "name": "reminder-espresso",
@@ -366,7 +418,7 @@
    "latency": 1.68,
    "since": 1794978518.924639,
    "still": "reminder-espresso.jpg",
-   "still_at": 1795031060
+   "still_at": 1795632577
   },
   {
    "name": "send-describe",
@@ -389,7 +441,7 @@
    "latency": 1.51,
    "since": 1795038136.122719,
    "still": "send-describe.jpg",
-   "still_at": 1795038139
+   "still_at": 1795632577
   },
   {
    "name": "send-photo",
@@ -412,7 +464,7 @@
    "latency": 1.71,
    "since": 1795038145.332244,
    "still": "send-photo.jpg",
-   "still_at": 1795038148
+   "still_at": 1795632577
   },
   {
    "name": "send-poster",
@@ -435,7 +487,7 @@
    "latency": 1.19,
    "since": 1795038117.7318609,
    "still": "send-poster.jpg",
-   "still_at": 1795038120
+   "still_at": 1795632577
   },
   {
    "name": "send-two",
@@ -458,7 +510,7 @@
    "latency": 1.58,
    "since": 1795038126.924801,
    "still": "send-two.jpg",
-   "still_at": 1795038130
+   "still_at": 1795632577
   },
   {
    "name": "stepguide-espresso",
@@ -484,7 +536,7 @@
    "latency": 1.59,
    "since": 1794978491.2614741,
    "still": "stepguide-espresso.jpg",
-   "still_at": 1795031033
+   "still_at": 1795632577
   },
   {
    "name": "wayfinding-kitchen",
@@ -510,7 +562,7 @@
    "latency": 1.99,
    "since": 1794978381.470856,
    "still": "wayfinding-kitchen.jpg",
-   "still_at": 1795030836
+   "still_at": 1795632577
   },
   {
    "name": "weather-corridor",
@@ -536,7 +588,7 @@
    "latency": 1.36,
    "since": 1795031481.625386,
    "still": "weather-corridor.jpg",
-   "still_at": 1795031487
+   "still_at": 1795632577
   },
   {
    "name": "weather-lab",
@@ -562,7 +614,7 @@
    "latency": 1.45,
    "since": 1795031494.61583,
    "still": "weather-lab.jpg",
-   "still_at": 1795031501
+   "still_at": 1795632577
   },
   {
    "name": "weather-umbrella",
@@ -588,7 +640,7 @@
    "latency": 1.73,
    "since": 1795031507.338892,
    "still": "weather-umbrella.jpg",
-   "still_at": 1795031512
+   "still_at": 1795632577
   },
   {
    "name": "worldinfo-text",
@@ -614,7 +666,7 @@
    "latency": 2.3,
    "since": 1794978332.573372,
    "still": "worldinfo-text.jpg",
-   "still_at": 1795030782
+   "still_at": 1795632577
   },
   {
    "name": "worldinfo-voice",
@@ -640,8 +692,8 @@
    "latency": 2.7,
    "since": 1794978347.058818,
    "still": "worldinfo-voice.jpg",
-   "still_at": 1795030796
+   "still_at": 1795632577
   }
  ],
- "updated": 1795629279
+ "updated": 1795729021
 }

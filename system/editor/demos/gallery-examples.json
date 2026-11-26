@@ -193,7 +193,7 @@
     },
     {
       "name": "answer-while-what-s-the-weather-the",
-      "mod": "Answer while typing",
+      "mod": "Streaming",
       "recording": "atlas_rec_1",
       "ask_at": 1.2,
       "question": "What's the weather? The weekend. Draft a message. To Alice. About our hiking plan during the weekend. With the weather information.",
@@ -333,7 +333,7 @@
     },
     {
       "name": "answer-while-hey-what-s-the-weather-this",
-      "mod": "Answer while typing",
+      "mod": "Streaming",
       "recording": "atlas_rec_1",
       "ask_at": 2.17,
       "question": "Hey, what's the weather?  This weekend. um, Can you send a message to Alice?  Asking about if there's any update on our hiking plan based on the weather condition.",
@@ -451,7 +451,7 @@
     },
     {
       "name": "answer-while-hey-what-s-the-weather-this-2",
-      "mod": "Answer while typing",
+      "mod": "Streaming",
       "recording": "atlas_rec_1",
       "ask_at": 2.17,
       "question": "Hey, what's the weather?  This weekend. um, Can you send a message to Alice?  Asking about if there's any update on our hiking plan based on the weather condition.",
@@ -569,7 +569,7 @@
     },
     {
       "name": "answer-while-hey-what-s-the-weather-this-3",
-      "mod": "Answer while typing",
+      "mod": "Streaming",
       "recording": "atlas_rec_1",
       "ask_at": 1.38,
       "question": "Hey, what's the weather?  This weekend. hmm, Am I supposed to bring my umbrella with me?  Should I bring my umbrella with me?  Where is it?  OK, send this reminder also to Alice, cause we're gonna do hiking together during the weekend.  Also ask her if there is any update on our hiking plan.",
@@ -789,6 +789,216 @@
           "at": 52.87,
           "t": 14.59,
           "text": "Hey, what's the weather?  This weekend. hmm, Am I supposed to bring my umbrella with me?  Should I bring my umbrella with me?  Where is it?  OK, send this reminder also to Alice, cause we're gonna do hiking together during the weekend.  Also ask her if there is any update on our hiking plan.",
+          "pause": true
+        }
+      ]
+    },
+    {
+      "name": "answer-while-what-do-we-have-in-the",
+      "mod": "Streaming",
+      "recording": "atlas_rec_3",
+      "ask_at": 3.1,
+      "question": "What do we have in the kitchen? Can I eat you? What's this poster about? Can you send it to Alice? She'll be interested.",
+      "typed": [
+        {
+          "at": 0.0,
+          "t": 3.1,
+          "text": "What?"
+        },
+        {
+          "at": 0.46,
+          "t": 3.33,
+          "text": "What do."
+        },
+        {
+          "at": 0.87,
+          "t": 3.53,
+          "text": "What do we."
+        },
+        {
+          "at": 1.88,
+          "t": 4.03,
+          "text": "What do we have in the."
+        },
+        {
+          "at": 3.65,
+          "t": 4.93,
+          "text": "What do we have in the kitchen?",
+          "pause": true
+        },
+        {
+          "at": 31.28,
+          "t": 18.74,
+          "text": "What do we have in the kitchen? Can I."
+        },
+        {
+          "at": 31.84,
+          "t": 19.0,
+          "text": "What do we have in the kitchen? Can I eat you?"
+        },
+        {
+          "at": 33.05,
+          "t": 19.6,
+          "text": "What do we have in the kitchen? Can I eat you?",
+          "pause": true
+        },
+        {
+          "at": 89.27,
+          "t": 47.73,
+          "text": "What do we have in the kitchen? Can I eat you? What's."
+        },
+        {
+          "at": 89.88,
+          "t": 48.05,
+          "text": "What do we have in the kitchen? Can I eat you? What's this poster?"
+        },
+        {
+          "at": 90.25,
+          "t": 48.23,
+          "text": "What do we have in the kitchen? Can I eat you? What's this poster about?"
+        },
+        {
+          "at": 91.58,
+          "t": 48.9,
+          "text": "What do we have in the kitchen? Can I eat you? What's this poster about?",
+          "pause": true
+        },
+        {
+          "at": 97.53,
+          "t": 51.86,
+          "text": "What do we have in the kitchen? Can I eat you? What's this poster about? Can."
+        },
+        {
+          "at": 97.9,
+          "t": 52.05,
+          "text": "What do we have in the kitchen? Can I eat you? What's this poster about? Can you send it?"
+        },
+        {
+          "at": 98.59,
+          "t": 52.4,
+          "text": "What do we have in the kitchen? Can I eat you? What's this poster about? Can you send it to Al?"
+        },
+        {
+          "at": 99.12,
+          "t": 52.66,
+          "text": "What do we have in the kitchen? Can I eat you? What's this poster about? Can you send it to Alice?"
+        },
+        {
+          "at": 99.8,
+          "t": 52.98,
+          "text": "What do we have in the kitchen? Can I eat you? What's this poster about? Can you send it to Alice? Should be interested."
+        },
+        {
+          "at": 100.83,
+          "t": 53.51,
+          "text": "What do we have in the kitchen? Can I eat you? What's this poster about? Can you send it to Alice? She'll be interested.",
+          "pause": true
+        }
+      ]
+    },
+    {
+      "name": "answer-while-what-s-this-uh-can-you-tell",
+      "mod": "Streaming",
+      "recording": "atlas_rec_2",
+      "ask_at": 19.1,
+      "question": "What's this? Uh, can you tell me how to get to the PRL from here? And send a message to Alice. Tell her that I'll be late.",
+      "typed": [
+        {
+          "at": 0.0,
+          "t": 19.1,
+          "text": "What's."
+        },
+        {
+          "at": 0.4,
+          "t": 19.28,
+          "text": "What's this?"
+        },
+        {
+          "at": 1.54,
+          "t": 19.86,
+          "text": "What's this?",
+          "pause": true
+        },
+        {
+          "at": 29.01,
+          "t": 33.59,
+          "text": "What's this? Uh."
+        },
+        {
+          "at": 29.64,
+          "t": 33.9,
+          "text": "What's this? Uh, can you tell me how?"
+        },
+        {
+          "at": 30.25,
+          "t": 34.2,
+          "text": "What's this? Uh, can you tell me how to get to."
+        },
+        {
+          "at": 32.0,
+          "t": 35.09,
+          "text": "What's this? Uh, can you tell me how to get to the PR?"
+        },
+        {
+          "at": 32.4,
+          "t": 35.29,
+          "text": "What's this? Uh, can you tell me how to get to the PRL?"
+        },
+        {
+          "at": 32.82,
+          "t": 35.51,
+          "text": "What's this? Uh, can you tell me how to get to the PRL from here?"
+        },
+        {
+          "at": 34.87,
+          "t": 36.52,
+          "text": "What's this? Uh, can you tell me how to get to the PRL from here?",
+          "pause": true
+        },
+        {
+          "at": 40.61,
+          "t": 37.69,
+          "text": "What's this? Uh, can you tell me how to get to the PRL from here? And."
+        },
+        {
+          "at": 40.96,
+          "t": 37.69,
+          "text": "What's this? Uh, can you tell me how to get to the PRL from here? And send."
+        },
+        {
+          "at": 41.4,
+          "t": 37.69,
+          "text": "What's this? Uh, can you tell me how to get to the PRL from here? And send a message."
+        },
+        {
+          "at": 42.34,
+          "t": 37.69,
+          "text": "What's this? Uh, can you tell me how to get to the PRL from here? And send a message to Alice."
+        },
+        {
+          "at": 44.31,
+          "t": 37.69,
+          "text": "What's this? Uh, can you tell me how to get to the PRL from here? And send a message to Alice. Tell."
+        },
+        {
+          "at": 44.88,
+          "t": 37.69,
+          "text": "What's this? Uh, can you tell me how to get to the PRL from here? And send a message to Alice. Tell her that."
+        },
+        {
+          "at": 45.26,
+          "t": 37.69,
+          "text": "What's this? Uh, can you tell me how to get to the PRL from here? And send a message to Alice. Tell her that I."
+        },
+        {
+          "at": 45.92,
+          "t": 37.69,
+          "text": "What's this? Uh, can you tell me how to get to the PRL from here? And send a message to Alice. Tell her that I'll be late."
+        },
+        {
+          "at": 47.11,
+          "t": 37.69,
+          "text": "What's this? Uh, can you tell me how to get to the PRL from here? And send a message to Alice. Tell her that I'll be late.",
           "pause": true
         }
       ]
