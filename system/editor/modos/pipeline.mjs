@@ -15,7 +15,7 @@
 //           retract(keys)}
 import {createView} from './view.mjs';
 import {anchorThemes,referentOf,referenceOf} from './grounding.mjs';
-import {sentencesOf} from './request.mjs';
+import {sentencesOf,ruledAbout} from './request.mjs';
 import {createRecord} from './decisions.mjs';
 import {bookBefore,liveThemes,changed,typeCall,resolveTypes,groundCall,continuationCall,continuing,resolveGround,place,modCall,judged,steadyFocus,normalize,themeText,GROUNDING} from './themes.mjs';
 import {eligible,placeModFor} from './mod-selection.mjs';
@@ -75,7 +75,8 @@ async function run({question,memory,context,items,decide,answer,publish=async()=
   const offered=liveThemes(place(base,st.routes.map((c,i)=>idx.includes(i)?{...c,route:null}:c),{q:question.id,n,now}).book);
   const types=resolveTypes(idx.length?await decide('modos_request_type',view.state,typeCall(sentences,idx,{typing})):{},idx),asked=idx.filter(i=>!types[i].none);
   // grounding in one call, or two (themes.mjs GROUNDING: the tradeoff): the second asks how each sentence goes on with its earlier request
-  let ga=asked.length?await decide('modos_grounding',view.state,groundCall(view,sentences,asked,offered,askable,types,{typing,how:groundingCalls===1})):{};
+  const gq=asked.length?groundCall(view,sentences,asked,offered,askable,types,{typing,how:groundingCalls===1}):{};
+  let ga={...(Object.keys(gq).length?await decide('modos_grounding',view.state,gq):{}),...ruledAbout(view,sentences,asked)};
   const goesOn=groundingCalls===2?continuing(ga,asked,types):[];
   if(goesOn.length)ga={...ga,...await decide('modos_continuation',view.state,continuationCall(sentences,goesOn,ga,offered,askable,{typing}))};
   const routes=resolveGround(ga,idx,offered,types);for(const i of idx)st.routes[i].route=routes[i];
@@ -172,7 +173,7 @@ async function run({question,memory,context,items,decide,answer,publish=async()=
     ...(fallback?[{mod:null,from:fromLabel(fallback.from),items:fallback.items.map(itemLabel)}]:[])]));
 
   // Stage 4: the text (one of the host MOD's slots) and each MOD's other slots, in parallel; stage 5 as parts become ready.
-  const host=textHost(chosen,referent,placeMod,question.text);
+  const host=textHost(chosen,referent,placeMod,req.newest?.text||question.text);   // put to the thing: in the sentence the text answers
   {const m=mods.find(x=>x.id===host.mod),slot=m?.slots.find(x=>x.id===m.text);
     trace('view_text',JSON.stringify(host.none?{none:true}:{mod:m?.name||null,use:host.voice?'dialogue':slot?.use||'situated-text',voice:host.voice?.name||null}));}
   if(live)live.state.shown=new Set(chosen.map(c=>c.mod.id));

@@ -475,3 +475,19 @@ test('live: a question no MOD takes is answered too, once it is said (on a pause
   assert.equal((await revise('What do we have in the',false)).length,0);                  // being said: no MOD, no text yet
   assert.ok((await revise('What do we have in the kitchen?',true)).length>0);             // said: answered from what is known
 });
+
+test('said to the thing looked at in the second person, a sentence is about it (a rule, no model asked); "can you…" is to the assistant', async()=>{
+  const {ruledAbout,addressesThing}=await import('../modos/request.mjs');
+  const view={candidate:'comp:c3'};
+  assert.deepEqual(Object.keys(ruledAbout(view,['What do we have in the kitchen?','Can I eat you?'],[0,1])),['context_anchor_s1']);
+  assert.equal(ruledAbout(view,['Can I eat you?'],[0]).context_anchor_s0.choice,'referent');
+  assert.deepEqual(ruledAbout({candidate:null},['Can I eat you?'],[0]),{});                                 // nothing looked at: the model decides
+  assert.ok(!addressesThing('Can you send it to Alice?'));assert.ok(!addressesThing("What's this poster about?"));
+});
+
+test('the dialogue bubble is for the sentence the text answers, not any sentence of the question', async()=>{
+  const {requestFacts}=await import('../modos/compose.mjs'),thing={entity:'comp:c3'};
+  assert.equal(requestFacts("What's this poster about?",thing)['request.second_person'],false);   // the sentence answered (pipeline: req.newest)
+  assert.equal(requestFacts('Can I eat you?',thing)['request.second_person'],true);
+  assert.equal(requestFacts('Can you send it to Alice?',thing)['request.second_person'],false);
+});

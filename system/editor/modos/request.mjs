@@ -70,6 +70,12 @@ export function resolveType(a,suffix){
 /** For information only: the answer's form (the text's heading is then the answer, Yes, No or Not sure). */
 export const yesnoQuestion=(part,suffix)=>({[`answer_form_${suffix}`]:score(fill(PROMPTS.answer_form.question,{sentence:part}))});
 
+// A sentence put to a thing in the second person ("can I eat you?"); "you" as the assistant ("can you turn on…", "could you tell
+// me…") is not the thing.
+export const ADDRESSES_ASSISTANT=/\b(can|could|would|will)\s+you\s+(please\s+)?(tell|show|turn|switch|help|find|send|remind|make|set|open|start|stop|give|play|take|describe|draft|check)\b/i;
+export const addressesThing=s=>/\b(you|your|yours|yourself)\b/i.test(String(s||''))&&!ADDRESSES_ASSISTANT.test(String(s||''));
+// Rules before scores: said to the thing looked at in the second person, a sentence is about that thing (no model asked).
+export const ruledAbout=(view,sentences,idx)=>Object.fromEntries(view?.candidate?idx.filter(i=>addressesThing(sentences[i])).map(i=>[`context_anchor_s${i}`,{choice:'referent',probabilities:{referent:1},rule:'addressed'}]):[]);
 // Call 2 (grounding) · what in the world a new request is about (an earlier one keeps its own): one bounded choice.
 export const aboutQuestion=(view,part,suffix)=>({[`context_anchor_${suffix}`]:choose(fill(PROMPTS.context_anchor.question,{sentence:part}),aboutOptions(view))});
 // abouts: every reading with real weight (the model may be torn between here and a place the words name): context is looked up for each

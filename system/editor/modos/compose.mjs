@@ -5,13 +5,12 @@
 
 import {partsToDraw} from './ui-rules.mjs';
 
+import {addressesThing} from './request.mjs';
 const SPEAKERS=/^(layout|comp):/;   // what can speak: furniture, openings and scene objects (modos_twin.boxes), not places
 
 // The facts of the request itself: a thing clearly pointed at (the referent was resolved) and the question put to it in the second person
 // ("can I eat you?"); "you" as the assistant ("can you turn on…", "could you tell me…") is not the thing.
-const ADDRESSES_ASSISTANT=/\b(can|could|would|will)\s+you\s+(please\s+)?(tell|show|turn|switch|help|find|send|remind|make|set|open|start|stop|give|play|take|describe|draft|check)\b/i;
-export const requestFacts=(question,referent)=>{const q=String(question||'');
-  return {'target.pointed':!!referent?.entity,'request.second_person':/\b(you|your|yours|yourself)\b/i.test(q)&&!ADDRESSES_ASSISTANT.test(q)};};
+export const requestFacts=(question,referent)=>({'target.pointed':!!referent?.entity,'request.second_person':addressesThing(question)});
 
 // A part carries what its MOD declared it draws (`ui` of the slot, and of the slots drawn with it on the same choice: a highlight's
 // direction and sign) and the facts known when composing; the renderer adds what the view knows and decides (modos/ui-rules.mjs).

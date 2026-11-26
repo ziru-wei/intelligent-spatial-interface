@@ -16,7 +16,7 @@
 // Pure functions over a conversation's theme book: {next, asked, themes: [{id, sentences: [{q, i, text, know, yesNo, how}], about,
 // abouts, mods, referent?, items?, key, last_q, last_at, created_q, ended?: {at, why}}]}. The book is kept by the editor's store (scripts/agent_store.py).
 import {choose,score} from './decision.mjs';
-import {typeQuestions,resolveType,yesnoQuestion,aboutQuestion,resolveAbout,modQuestions,resolveMods,PROMPTS} from './request.mjs';
+import {typeQuestions,resolveType,yesnoQuestion,aboutQuestion,resolveAbout,modQuestions,resolveMods,PROMPTS,addressesThing} from './request.mjs';
 import {fill,sentenceName} from './prompts.mjs';
 
 export const COOL={questions:3,ms:120000};
@@ -86,7 +86,7 @@ export function groundCall(view,sentences,idx,themes,mods,types,{typing=false,ho
         {...Object.fromEntries(themes.map(x=>[`t${x.id}`,described(x,mods)])),...Object.fromEntries(before.map(j=>[`s${j}`,fill(E.just_said,{text:sentences[j]})])),new:E.new});
       if(how)q[`continuation_s${i}`]=choose(fill(PROMPTS.continuation.question,{sentence:part}),hows());
       for(const x of themes)q[`also_uses_s${i}_t${x.id}`]=score(fill(PROMPTS.also_uses.question,{sentence:part,theme:described(x,mods)}));}
-    Object.assign(q,aboutQuestion(view,part,`s${i}`),t.info?yesnoQuestion(part,`s${i}`):{});
+    Object.assign(q,view?.candidate&&addressesThing(sentences[i])?{}:aboutQuestion(view,part,`s${i}`),t.info?yesnoQuestion(part,`s${i}`):{});   // said to the thing: ruledAbout
   }
   return q;
 }
