@@ -464,3 +464,14 @@ test('a spoken request is cut where speech to text cut it (its utterances), each
   assert.deepEqual(sentencesOf({text:'turn on the lamp and tell Alice I\'m late'}),['turn on the lamp',"tell Alice I'm late"]);
   assert.deepEqual(sentencesOf({text:'where are my keys? and my phone',utterances:[u('where are my keys?',0)]}),['where are my keys?','and my phone']);
 });
+
+test('live: a question no MOD takes is answered too, once it is said (on a pause), not word by word', async()=>{
+  const live={state:{},final:false,pause:false,stale:()=>false,retracted:[]};live.retract=async keys=>live.retracted.push(...keys);live.dim=async()=>{};live.focus=async()=>{};live.writing=async()=>{};
+  const memory=async()=>({time:{date:'2026-10-09'},conversation:{recent_turns:[],referents:[]},selection:null,location:null,mods:MODS,entities:ENTITIES,items:ITEMS});
+  const revise=async(text,pause)=>{const published=[];Object.assign(live,{pause});
+    await runModos({question:{id:1,text},memory,items:async ids=>ids.map(id=>BODIES[id]),decide:createDecisionModule(engine([])).decide,
+      answer:async()=>({title:'Kitchen',body:'Snacks and coffee.',referenced_item_ids:[]}),publish:async p=>published.push(p),live});
+    return published.filter(p=>p.part==='text');};
+  assert.equal((await revise('What do we have in the',false)).length,0);                  // being said: no MOD, no text yet
+  assert.ok((await revise('What do we have in the kitchen?',true)).length>0);             // said: answered from what is known
+});

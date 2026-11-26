@@ -247,7 +247,9 @@ async function run({question,memory,context,items,decide,answer,publish=async()=
       else await dimText(true);}
     language=Promise.resolve(live?.state.textKey!=null?{kept:true}:null);}
   else if(live&&!live.final)language=visual.catch(()=>[]).then(async out=>{
-    if(!chosen.length||!known(out)||live.stale()){rec.text(live.state.textKey!=null?'dimmed':'not yet',ans);await notWriting();await dimText(true);trace('view_live',JSON.stringify({text:'not yet: the intent or a fact is not clear'}));return live.state.textKey!=null?{kept:true}:null;}
+    // a question no MOD takes ("what do we have in the kitchen?") is answered from what is known around it too, once it is said
+    // (on a pause): before that, its words alone are no question yet
+    if(!chosen.length&&!live.pause||!known(out)||live.stale()){rec.text(live.state.textKey!=null?'dimmed':'not yet',ans);await notWriting();await dimText(true);trace('view_live',JSON.stringify({text:'not yet: the intent or a fact is not clear'}));return live.state.textKey!=null?{kept:true}:null;}
     return begin();});
   else language=begin();
   const [lang,vis]=await Promise.allSettled([language,visual]);
