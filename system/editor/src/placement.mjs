@@ -277,6 +277,11 @@ export function infoSpotScore(pose,box,eye,camera=null,aspect=1,relationSurface=
   return {near:round(near),facing:round(facing),clean:round(clean),level:round(level),relation,score:round(.1*near+.15*facing+.55*clean+.1*level+.1*relation)};
 }
 const INFO_FLOAT={gap:.04,maxWidth:1.2,parallel:80,moveAbove:.3};
+// How a panel by its box faces (design doc 12.43): close to the box (within ON_FACE.near) and looking at its face nearly head-on (the
+// view within ON_FACE.angle of the face's normal: a booklet lying on the table, looked down at), the panel lies in the face's plane,
+// beside it; else (far, pointing at it, from the side) it stands beside the box turned to the eye. Less than ON_FACE.visible of it in
+// view, it is no panel by the box: the text floats in view.
+const ON_FACE={near:1.2,angle:35,visible:.25};
 /** A floating panel's yaw: parallel to the box's upright face toward the viewer (it reads as belonging to the box, and its lines look as
  *  level as the box's edges; turned toward the eye instead, an upright panel seen from below slants on screen) when that face is within
  *  parallelDeg of turning to the eye from where the panel is; else turned to the eye. */
@@ -317,6 +322,7 @@ async function infoPlacement(response,ctx){
   // sight is worse than text a little past the edge of the view). Once in view it stays.
   if(mine&&previous.kind==='info-float'&&previous.viewMetrics?.inView)return {...previous,reusedSurface:true};
   const float=await floatNearBox(response,ctx,t);
+  if(!float)return mine&&previous.kind==='info-float'&&previous.viewMetrics?.visible>=ON_FACE.visible?{...previous,reusedSurface:true}:null;   // floats in view
   if(mine&&previous.kind==='info-float'&&(!float.viewMetrics?.inView||float.position.y-eye.y>INFO_FLOAT.moveAbove))return {...previous,reusedSurface:true};
   return {...float,...(spot?{infoSpot:spot}:{})};   // infoSpot: the best surface spot's score, for the record
 }
@@ -329,11 +335,24 @@ async function infoPlacement(response,ctx){
 // near the box; the best few are checked against the room (not hidden), the best of those wins.
 async function floatNearBox(response,ctx,t){
   const camera=ctx.frameCamera(response.frame),viewport=ctx.viewport(),eye=camera.position,center=new THREE.Vector3(...t.center);
-  const parallelDeg=INFO_FLOAT.parallel,yaw=floatYaw(t,center,eye,parallelDeg),quaternion=new THREE.Quaternion().setFromAxisAngle(UP,yaw);
-  const n=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw)),r=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+  // the box's face toward the viewer: its top when it lies flat (thinnest upright), else its upright face (floatYaw)
+  const flat=t.size[1]<Math.min(t.size[0],t.size[2]),fwd=camera.getWorldDirection(new THREE.Vector3());
+  const parallelDeg=INFO_FLOAT.parallel,yaw=floatYaw(t,center,eye,parallelDeg);
+  const faceN=flat?UP.clone():new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));
+  const onFace=eye.distanceTo(center)<=ON_FACE.near&&fwd.clone().negate().angleTo(faceN)<=THREE.MathUtils.degToRad(ON_FACE.angle);
+  let quaternion,n,r,up;
+  if(onFace&&flat){   // lying in the face's plane, read from where the user stands: its up away from them
+    const away=new THREE.Vector3(fwd.x,0,fwd.z);if(away.lengthSq()<1e-6)away.set(-Math.sin(camera.rotation.y),0,-Math.cos(camera.rotation.y));away.normalize();
+    n=UP.clone();up=away;r=new THREE.Vector3().crossVectors(up,n).normalize();
+    quaternion=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(r,up,n));}
+  else if(onFace){n=faceN;up=UP.clone();r=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));quaternion=new THREE.Quaternion().setFromAxisAngle(UP,yaw);}
+  else{   // turned to the eye, beside the box
+    n=eye.clone().sub(center).normalize();r=new THREE.Vector3().crossVectors(UP,n).normalize();up=new THREE.Vector3().crossVectors(n,r).normalize();
+    quaternion=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(r,up,n));}
   // The box's extent in that plane (half sizes along r and up, depth along n) from its corners.
-  const by=THREE.MathUtils.degToRad(t.yaw||0),bq=new THREE.Quaternion().setFromAxisAngle(UP,by);let hr=0,hu=t.size[1]/2,hn=0;
-  for(const sx of [-1,1])for(const sz of [-1,1]){const c=new THREE.Vector3(sx*t.size[0]/2,0,sz*t.size[2]/2).applyQuaternion(bq);hr=Math.max(hr,Math.abs(c.dot(r)));hn=Math.max(hn,c.dot(n));}
+  const bq=new THREE.Quaternion().setFromAxisAngle(UP,THREE.MathUtils.degToRad(t.yaw||0));let hr=0,hu=0,hn=0;
+  for(const sx of [-1,1])for(const sy of [-1,1])for(const sz of [-1,1]){const c=new THREE.Vector3(sx*t.size[0]/2,sy*t.size[1]/2,sz*t.size[2]/2).applyQuaternion(bq);hr=Math.max(hr,Math.abs(c.dot(r)));hu=Math.max(hu,Math.abs(c.dot(up)));hn=Math.max(hn,c.dot(n));}
+  const UPV=up;
   const base=center.clone().addScaledVector(n,hn+.03),quality=await ctx.getSurfaceQuality?.(response.frame);
   const layouts=response.layouts?.length?response.layouts:[{columns:null,aspect:response.aspect||.45,textMetrics:response.textMetrics}];
   const maxWidth=INFO_FLOAT.maxWidth*(response.textMetrics?.scale||1),G=INFO_FLOAT.gap,cands=[];
@@ -341,7 +360,7 @@ async function floatNearBox(response,ctx,t){
     const wanted=Math.min(maxWidth,viewSizedWidth(base,quaternion,camera,viewport,L.textMetrics,L.aspect));
     for(const shrink of [1,.85,.7,.55,.45]){
       const width=wanted*shrink,height=width*L.aspect;
-      const position=base.clone().addScaledVector(r,dx*(hr+G+width/2+ring*.15)).addScaledVector(UP,dy*(hu+G+height/2+ring*.1));
+      const position=base.clone().addScaledVector(r,dx*(hr+G+width/2+ring*.15)).addScaledVector(UPV,dy*(hu+G+height/2+ring*.1));
       const pose={position,quaternion,width,align:'center',kind:'info-float',infoBox:t.id,...(L.columns?{layout:L.columns}:{})};
       const metrics=textViewMetrics(centeredPose(pose,L.aspect),camera,viewport,L.textMetrics);
       if(!metrics.inView&&shrink<.45)continue;
@@ -356,7 +375,7 @@ async function floatNearBox(response,ctx,t){
     const visible=c.metrics.inView&&ctx.visible?visibleFraction(await ctx.visible(response.frame,footprintPoints(c.pose,c.aspect,8,4),{staticSurface:false})):c.metrics.inView?1:0,cost=c.cost+2*(1-visible);
     if(!best||cost<best.cost)best={cost,pose:{...c.pose,viewMetrics:{...c.metrics,points:undefined,visible}}};
   }
-  return best?.pose||unavailable(eye,camera.getWorldQuaternion(new THREE.Quaternion()),'No floating spot by the box');
+  return best&&best.pose.viewMetrics.visible>=ON_FACE.visible?best.pose:null;   // too little of it seen: no panel by the box
 }
 // The text form a MOD declares for its text slot (modos-system-design.md 4.4): Embedded Text when the surface scores ≥ 0.5, else
 // Floating Text (modos/ui-rules.mjs decides; response.text_ui from compose). surface.score, 0-1: the spot's clean background (the

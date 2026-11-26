@@ -319,3 +319,15 @@ class DiscardDraftTest(unittest.TestCase):
             self.assertEqual((x['questions'], x['responses']), ([], []))
             self.assertFalse(any(d.rglob(f"q{q['id']}.jsonl")))
             self.assertEqual(store.revision(d, q['id'])['status'], 'gone')               # the bridge's work on it is stale
+
+class TextOfItsThemeTest(unittest.TestCase):
+    def test_a_text_written_anew_keeps_nothing_of_the_one_before_and_no_question_wide_thing(self):
+        with tempfile.TemporaryDirectory() as tmp, store.lock:
+            d = Path(tmp); c = store.create(d); q = store.draft(d, c['id'], None, 0, 1.5, "what's this", selection={'box_id': 'layout:b', 'key': 'booklet'}); store.take_next(d)
+            store.set_info(d, q['id'], 'booklet')
+            t = lambda seq, status, title, **k: store.add_response(d, dict(question_id=q['id'], part='text', title=title, body='b', stream=dict(seq=seq, status=status), referenced_item_ids=[], **k))
+            t(1, 'streaming', 'Booklet', info={'key': 'booklet'}, theme={'ids': [1], 'focus': True}); t(2, 'complete', 'Booklet')
+            self.assertEqual(store.status(d, c['id'])['responses'][0]['info']['key'], 'booklet')         # what's this: by the booklet
+            t(1, 'streaming', 'To PRL', theme={'ids': [2], 'focus': True}); t(2, 'complete', 'To PRL')     # another theme's text, written anew
+            r = store.status(d, c['id'])['responses'][0]
+            self.assertEqual(r['title'], 'To PRL'); self.assertIsNone(r.get('info'))                    # by no thing: it floats in view

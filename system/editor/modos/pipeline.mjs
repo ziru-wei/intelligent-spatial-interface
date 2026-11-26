@@ -22,6 +22,7 @@ import {eligible,placeModFor} from './mod-selection.mjs';
 import {requestContext,fallbackContext} from './context-request.mjs';
 import {createFiller} from './fill.mjs';
 import {partsFor,textHost} from './compose.mjs';
+import {placeOf} from './ui-rules.mjs';
 import {runText,writeDraft} from './text.mjs';
 
 export {eligible,partsFor,textHost};
@@ -227,7 +228,13 @@ async function run({question,memory,context,items,decide,answer,publish=async()=
   // the text's theme (that of the sentence it answers) and whether it is the focus: when the user has moved on (to a message), the text
   // steps back with its theme (src/attention.mjs); it carries this from when it is written, and later changes are logged on it
   const textTheme=newest?{ids:newest.themes,focus:newest.themes.some(id=>st.focus.ids.includes(id))}:null;
-  const publishText=p=>publish(p.part==='text'&&textTheme?{...p,theme:textTheme}:p);
+  // The thing the text stands by (src/placement.mjs: an info answer by its box) is its own theme's: the thing looked at, when the
+  // sentence it answers is about it ("what's this?"); a text answering another theme ("how do I get to the PRL?") stands by no thing,
+  // whatever an earlier sentence of the question looked at; and only the text of a MOD that anchors it (its place: WorldInfo's).
+  const aboutThing=!!(newest&&referent?.key&&req.questions.some(x=>newest.themes.includes(x.theme)&&x.about==='referent'));
+  const hostMod=mods.find(m=>m.id===host.mod),textAnchored=placeOf(hostMod?.slots.find(x=>x.id===hostMod.text)?.ui,'floatingText')==='anchor';
+  const publishText=p=>{if(p.part!=='text')return publish(p);const {info,...rest}=p,by=aboutThing&&!p.dialogue&&textAnchored;
+    return publish({...rest,...(textTheme?{theme:textTheme}:{}),...(by?{info:{key:referent.key}}:{})});};
   const write=()=>runText({view,question,picked,referent,reference,items,answer,publish:publishText,hostP:Promise.resolve(host),recordInfo,trace,asked:toKnow[0]?.text,yesNo:req.yesNo});
   // a fact is missing when a part of a MOD the text rests on says it found nothing ({status: not_found, ...}); a MOD with nothing to
   // show (no part) does not hold the text back (the parts are all known when this is asked: the fills are done)

@@ -632,6 +632,9 @@ def _add_stream(d, c, q, body):
     if isinstance(body.get('theme'), dict) and r.get('stream', {}).get('updates') == []:
         r['theme'] = dict(ids=[int(x) for x in body['theme'].get('ids') or [] if isinstance(x, int)][:6], focus=bool(body['theme'].get('focus')))
         r['focus_log'] = [[round(now, 3), r['theme']['focus']]]
+    # a text written anew (the slot's next text: another theme, another MOD) stands by what it says itself, nothing of the one before
+    if r.get('stream', {}).get('updates') == []:
+        for k in ('info', 'text_ui', 'text_mod', 'dialogue'): r.pop(k, None)
     if body.get('info') is not None: r['info'] = response_info(c, q, body['info'])
     if isinstance(body.get('text_ui'), dict): r['text_ui'] = _text_ui(body['text_ui'])
     if isinstance(body.get('text_mod'), dict): r['text_mod'] = _text_mod(body['text_mod'])
@@ -755,11 +758,12 @@ def _mods_of(c, qid):
 
 def status(d, cid):
     c = read(d, cid); busy = running_question(d)[1] is not None
-    # A text answer of an info question published without its item (an older bridge) still gets it from the question; a thing's own
-    # words (Object-centric Dialogue) are not an info answer.
+    # A text answer of an info question published without its item (an older bridge: no theme on its parts) still gets it from the
+    # question; a text of a theme stands by its own theme's thing only (it says so itself: modos/pipeline.mjs); a thing's own words
+    # (Object-centric Dialogue) are not an info answer.
     questions = {q['id']: q for q in c['questions']}
     responses = [dict(r, info=response_info(c, questions[r['question_id']], dict(key=questions[r['question_id']]['info']['key'])))
-                 if r.get('part') == 'text' and not r.get('info') and not r.get('dialogue') and questions.get(r.get('question_id'), {}).get('info') else r for r in c['responses']]
+                 if r.get('part') == 'text' and not r.get('info') and not r.get('dialogue') and not r.get('theme') and questions.get(r.get('question_id'), {}).get('info') else r for r in c['responses']]
     # what an info answer is about has content (the twin's `content` trait: a poster, a screen): its MOD's Mark can say so
     if any((r.get('info') or {}).get('box_id') for r in responses):
         import modos_twin

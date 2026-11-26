@@ -79,7 +79,7 @@ test('lab: the zone is the referent, LabInfo (WorldInfo extended by the space ow
   const r=await run('What are they working on?',{yes:['standing in an area','researches','capability "LabInfo"','labResearchWork'],
     selection:{box_id:'zone:lab-hall-2f',key:'Programmable Reality Lab',mode:'jev'},location:{in:{id:'lab-hall-2f',name:'Lab corridor'}}});
   assert.deepEqual(r.anim.map(p=>p.animation),[{id:'labResearchWork',zone:'lab-2f'}]);
-  assert.deepEqual(r.text[0].info,{key:'Programmable Reality Lab'});
+  assert.equal(r.text[0].info,undefined);   // LabInfo's text floats in view (its place); WorldInfo's stands by its thing
 });
 
 test('window: local and global combine; weather UI appears beside the window info', async()=>{
