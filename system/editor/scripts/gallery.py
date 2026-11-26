@@ -112,7 +112,7 @@ def _mod_of(c, q, space):
         if f.is_file(): return json.loads(f.read_text()).get('name') or mid
     return mid
 
-TYPED = 'Answer while typing'   # the Gallery's category of examples typed in that mode (design doc 12)
+TYPED = 'Streaming'   # the Gallery's category of examples asked as they were typed or said (Answer while typing, design doc 12)
 
 def _slug(text, n=28):
     """Lowercase words joined by dashes, as many whole words as fit in n letters."""
