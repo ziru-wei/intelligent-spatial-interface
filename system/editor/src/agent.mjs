@@ -301,6 +301,19 @@ function modelIcon(model){
   const holder=new THREE.Group(),inner=new THREE.Group();inner.add(root);root.matrixAutoUpdate=false;root.matrix.copy(inv.multiply(model.matrixWorld));
   inner.scale.setScalar(1/Math.max(1e-3,size.x,size.y,size.z));holder.add(inner);holder.userData.spin=inner;return holder;
 }
+// An anchored bubble's pose for this eye (BUBBLE_SCALE: how much nearer or further it keeps its size in view).
+const BUBBLE_SCALE=[.25,2.5];
+function bubbleToEye(w,camera){
+  const d=w.userData,p=d.pose,anchor=new THREE.Vector3(...(p.anchor||p.tail)),eye=camera.position,UPV=new THREE.Vector3(0,1,0);
+  const k=p.sizedFrom?THREE.MathUtils.clamp(eye.distanceTo(anchor)/p.sizedFrom,...BUBBLE_SCALE):1;
+  const n=eye.clone().sub(anchor).normalize(),right=new THREE.Vector3().crossVectors(UPV,n);
+  if(right.lengthSq()<1e-6)right.set(1,0,0).applyQuaternion(camera.quaternion);right.normalize();
+  const up=new THREE.Vector3().crossVectors(n,right).normalize();
+  w.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(right,up,n));
+  // its centre the gap and half its height above the tip, along its own up, at its scale
+  const off=(.06+d.height/2)*k;w.position.copy(anchor).addScaledVector(up,off);w.userData.viewScale=k;w.scale.setScalar(k);
+  p.quaternion=w.quaternion.clone();p.position=w.position.clone();
+}
 function syncTail(w){
  const d=w.userData;
  if(d.pose?.kind!=='bubble'){if(d.bubble)d.bubble.visible=false;return;}
@@ -311,7 +324,7 @@ function syncTail(w){
  }
  const {fill,line}=d.bubble.userData,map=d.text.material.map,b=map.image.box,H=map.image.height,WX=map.image.width,u=d.width/WX,pad=46*.6*u;
  const box={x0:(b.x0/WX-.5)*d.width-pad,x1:(b.x1/WX-.5)*d.width+pad,y0:(.5-b.y1/H)*d.height-pad,y1:(.5-b.y0/H)*d.height+pad};
- const tip=d.pose.tail&&new THREE.Vector3(...d.pose.tail).sub(w.position).applyQuaternion(w.quaternion.clone().invert());
+ const tip=d.pose.tail&&new THREE.Vector3(...d.pose.tail).sub(w.position).applyQuaternion(w.quaternion.clone().invert()).divideScalar(w.scale.x||1);
  const pts=bubbleOutline(box,1.4*pad,tip&&{x:tip.x,y:tip.y},Math.min(.22*(box.y1-box.y0),.12*(box.x1-box.x0)));
  fill.geometry.dispose();fill.geometry=new THREE.ShapeGeometry(new THREE.Shape(pts));
  line.geometry.dispose();line.geometry=new THREE.BufferGeometry().setFromPoints(pts.map(p=>new THREE.Vector3(p.x,p.y,.001)));
@@ -492,7 +505,7 @@ export function createAgentLayer({scene,frames,sessionPath,onChange,onStatus,onA
       else if(delivery)o=time>=t0-FRAME_EPS&&responseReady(r,q,delivery)&&(!settingsOf(r).autoHide||q.status!=='answered'||delivery.h<(q.latency||0)+(q.live?.read_s??READING.read_s))?1:0;
       else o=time>=t0-FRAME_EPS&&(!settingsOf(r).autoHide||time<=t0+.06)?1:0;
       const k=w.userData.replay?Math.min(1,(now-w.userData.replay)/REPLAY_MS):1;
-      if(k<1){o*=THREE.MathUtils.smootherstep(k,0,.45);w.scale.setScalar(1+.06*Math.sin(Math.PI*k));}else{w.scale.setScalar(1);w.userData.replay=0;}
+      const vs=w.userData.viewScale||1;if(k<1){o*=THREE.MathUtils.smootherstep(k,0,.45);w.scale.setScalar(vs*(1+.06*Math.sin(Math.PI*k)));}else{w.scale.setScalar(vs);w.userData.replay=0;}
       if(r.id!==latest?.id)o=0;
       if(o>0&&!writers.has(r.id)){if(q&&(hold?.id===q.id||delivery))startWriting(r.id);else writers.set(r.id,{n:Infinity});}
       if(syncWriting(w,o,now))breathing=true;
@@ -646,8 +659,9 @@ export function createAgentLayer({scene,frames,sessionPath,onChange,onStatus,onA
     orient(camera){
       for(const w of widgets.values()){
         const d=w.userData;
-        // an anchored dialogue bubble (src/placement.mjs) stays upright and turns to the user
-        if(w.visible&&d.pose?.anchored){const y=Math.atan2(camera.position.x-w.position.x,camera.position.z-w.position.z);w.quaternion.setFromAxisAngle(new THREE.Vector3(0,1,0),y);d.pose.quaternion=w.quaternion.clone();continue;}if(!w.visible||d.pose.unreadable||!d.pose.surfaceAnchor)continue;
+        // an anchored dialogue bubble (src/placement.mjs) stays on its thing, its tail's tip on the thing's top, and follows the eye: it
+        // faces it (turned and tilted, never rolled) and keeps the size in view it was given (its width with the eye's distance)
+        if(w.visible&&d.pose?.anchored){bubbleToEye(w,camera);continue;}if(!w.visible||d.pose.unreadable||!d.pose.surfaceAnchor)continue;
         d.pose.surfaceNormal||=new THREE.Vector3(0,0,1).applyQuaternion(d.pose.quaternion);
         const b=readableSurfaceBasis(d.pose.surfaceNormal,camera.quaternion,w.position,camera.position,camera),q=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(b.right,b.up,d.pose.surfaceNormal));
         if(d.pose.surface&&w.quaternion.angleTo(q)>1e-6){

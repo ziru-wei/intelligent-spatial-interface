@@ -204,13 +204,14 @@ function bubblePlacement(response,ctx){
   const center=new THREE.Vector3(...t.center),top=center.clone().setY(t.center[1]+t.size[1]/2),yaw=Math.atan2(eye.x-center.x,eye.z-center.z);
   const quaternion=new THREE.Quaternion().setFromAxisAngle(UP,yaw),inView=pose=>textViewMetrics(centeredPose(pose,aspect),camera,viewport,response.textMetrics);
   const previous=response.previousPose,settings=ctx.getSettings?.(response)||{},stability=settings.stability??0,state=response.anchorState||{};
-  // Anchored (Response: Anchor dialogue bubble): always just above the thing, sized once for the view where it was asked; it does not
-  // move to fit the view, and it turns to the user every frame (src/agent.mjs orient).
+  // Anchored (Response: Anchor dialogue bubble): always just above the thing, sized for the view where it was asked (sizedFrom: the
+  // eye's distance then); it does not move to fit the view, and every frame it faces the eye and keeps its size in view as the user
+  // comes nearer or goes (src/agent.mjs orient).
   if(settings.bubbleAnchored){
     if(previous?.kind==='bubble'&&previous.anchored&&previous.objectId===response.dialogue.speaker)
       return {...previous,width:previous.width*(response.bubbleWidthScale||1),reusedSurface:true};
     const width=viewSizedWidth(top,quaternion,camera,viewport,response.textMetrics,aspect),height=width*aspect;
-    return {position:top.clone().addScaledVector(UP,BUBBLE_GAP+height/2),quaternion,width,align:'center',kind:'bubble',anchored:true,anchor:top.toArray(),
+    return {position:top.clone().addScaledVector(UP,BUBBLE_GAP+height/2),quaternion,width,align:'center',kind:'bubble',anchored:true,anchor:top.toArray(),sizedFrom:eye.distanceTo(top),
       tail:top.toArray(),yaw,objectId:response.dialogue.speaker,objectCenter:center.toArray()};
   }
   if(previous?.kind==='bubble'&&!previous.edge&&previous.objectId===response.dialogue.speaker&&previous.objectCenter&&center.distanceTo(new THREE.Vector3(...previous.objectCenter))<1e-4){
