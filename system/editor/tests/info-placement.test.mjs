@@ -125,3 +125,13 @@ test('standing close to a flyer above eye level (atlas_rec_3): the float is besi
   assert.equal(pose.kind,'info-float');assert.ok(pose.viewMetrics.inView);assert.ok(ahead<.07+.04+.01,`ahead ${ahead}`);void toBox;
   assert.ok(pose.position.y<eye.y+.35);
 });
+
+test('the answer never blinks out while a panel by the thing is not looked for (no search this frame, or given up a moment ago)',async()=>{
+  const c=ctx([wall('far',-2-INFO_NEAR-.5)]);
+  const floating={kind:'view-float',position:new THREE.Vector3(0,1.4,-1),quaternion:new THREE.Quaternion(),width:.5,viewFixed:true};
+  const p=await place({...response,frame:1,previousPose:floating,allowSearch:false},c);
+  assert.notEqual(p.kind,'unavailable');assert.ok(!p.unreadable);                                              // it floats on, not nothing
+  const state={infoGaveUp:performance.now()/1000};
+  const q=await place({...response,frame:1,previousPose:floating,anchorState:state},c);
+  assert.notEqual(q.kind,'info-float');                                                                        // given up a moment ago: still floating
+});

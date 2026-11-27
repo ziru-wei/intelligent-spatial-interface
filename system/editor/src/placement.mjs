@@ -141,11 +141,14 @@ const INFO_FLOAT={gap:.04,maxWidth:1.2,parallel:80,moveAbove:.3};
 // view within ON_FACE.angle of the face's normal: a booklet lying on the table, looked down at), the panel lies in the face's plane,
 // beside it; else (far, pointing at it, from the side) it stands beside the box turned to the eye. Less than ON_FACE.visible of it in
 // view, it is no panel by the box: the text floats in view.
-const ON_FACE={near:1.2,angle:35,visible:.25,readable:.8};
-// A panel by its thing stays only while it can be read in the user's view (the camera view, as drawn): in view, a quarter of it at
-// least seen, its letters at least ON_FACE.readable of the text's target size (TEXT_VIEW.targetPx); else the text floats in view.
-const readableByThing=(pose,camera,viewport,response)=>{const m=textViewMetrics(centeredPose(pose,response.aspect||.45),camera,viewport,response.textMetrics);
-  return m.inView&&m.minPx>=TEXT_VIEW.targetPx*ON_FACE.readable;};
+const ON_FACE={near:1.2,angle:35,visible:.25,readable:.8,keep:.6,retry:1.5};
+// A panel by its thing is set only where it can be read in the user's view (the camera view, as drawn): in view, a quarter of it at
+// least seen, its letters at least ON_FACE.readable of the text's target size (TEXT_VIEW.targetPx); else the text floats in view. Once
+// set, it stays while its letters are ON_FACE.keep of that size and it is in view (measured with its own layout: pose.aspect,
+// pose.textMetrics), so it does not go and come back as they hover at the line. Given up for Floating Text, it is not looked for again
+// for ON_FACE.retry s (the text would blink between the two).
+const readableByThing=(pose,camera,viewport,response,share=ON_FACE.keep)=>{const m=textViewMetrics(centeredPose(pose,pose.aspect||response.aspect||.45),camera,viewport,pose.textMetrics||response.textMetrics);
+  return m.inView&&m.minPx>=TEXT_VIEW.targetPx*share;};
 /** A floating panel's yaw: parallel to the box's upright face toward the viewer (it reads as belonging to the box, and its lines look as
  *  level as the box's edges; turned toward the eye instead, an upright panel seen from below slants on screen) when that face is within
  *  parallelDeg of turning to the eye from where the panel is; else turned to the eye. */
@@ -163,7 +166,11 @@ async function infoPlacement(response,ctx){
   const camera=ctx.frameCamera(response.frame),viewport=ctx.viewport(),aspect=response.aspect||.45,eye=camera.position,previous=response.previousPose;
   const mine=previous?.infoBox===t.id&&!previous.unreadable;
   if(mine&&previous.infoSettled&&readableByThing(previous,camera,viewport,response))return {...previous,reusedSurface:true};
-  if(response.allowSearch===false)return mine?{...previous,reusedSurface:true}:unavailable(eye,camera.getWorldQuaternion(new THREE.Quaternion()),'Awaiting surface search');
+  const state=response.anchorState||{},now=performance.now()/1000;
+  if(mine&&previous.kind==='info-float'&&readableByThing(previous,camera,viewport,response))return {...previous,reusedSurface:true};
+  if(state.infoGaveUp!=null&&now-state.infoGaveUp<ON_FACE.retry)return null;   // floating for now: not looked for again yet
+  // no search this frame (one at most every 250 ms): what shows stays (a float stays a float), never nothing
+  if(response.allowSearch===false)return mine?{...previous,reusedSurface:true}:null;
   response.onSearch?.();
   const center=new THREE.Vector3(...t.center);
   // Never over the box itself (2 cm around it).
@@ -184,9 +191,9 @@ async function infoPlacement(response,ctx){
   // A float stays where it was put, unless it did not fit the view then: it keeps looking, and moves only to a spot that fits and is
   // not well above the eye (INFO_FLOAT.moveAbove; looking up, nearly all that fits is above the eye, and text high above the line of
   // sight is worse than text a little past the edge of the view). Once in view it stays.
-  if(mine&&previous.kind==='info-float'&&readableByThing(previous,camera,viewport,response))return {...previous,reusedSurface:true};
   const float=await floatNearBox(response,ctx,t);
-  if(!float)return null;   // no panel by the thing can be read in view: the text floats in view
+  if(!float){state.infoGaveUp=now;return null;}   // no panel by the thing can be read in view: the text floats in view
+  state.infoGaveUp=null;
   if(mine&&previous.kind==='info-float'&&readableByThing(previous,camera,viewport,response)&&float.position.y-eye.y>INFO_FLOAT.moveAbove)return {...previous,reusedSurface:true};
   return {...float,...(spot?{infoSpot:spot}:{})};   // infoSpot: the best surface spot's score, for the record
 }
@@ -225,7 +232,7 @@ async function floatNearBox(response,ctx,t){
     for(const shrink of [1,.85,.7,.55,.45]){
       const width=wanted*shrink,height=width*L.aspect;
       const position=base.clone().addScaledVector(r,dx*(hr+G+width/2+ring*.15)).addScaledVector(UPV,dy*(hu+G+height/2+ring*.1));
-      const pose={position,quaternion,width,align:'center',kind:'info-float',infoBox:t.id,...(L.columns?{layout:L.columns}:{})};
+      const pose={position,quaternion,width,align:'center',kind:'info-float',infoBox:t.id,aspect:L.aspect,textMetrics:L.textMetrics,...(L.columns?{layout:L.columns}:{})};
       const metrics=textViewMetrics(centeredPose(pose,L.aspect),camera,viewport,L.textMetrics);
       if(!metrics.inView&&shrink<.45)continue;
       const coverage=placementVisibility(centeredPose(pose,L.aspect),camera).coverage,clutter=quality?.(pose,L.aspect)?.cost??0;
