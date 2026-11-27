@@ -214,3 +214,5 @@ Then the prioritized list in §10.31:
 6. User actions back to the agent, after A2UI's `action` events (later).
 
 After each change: run the tests, re-record the affected clips, and update §10 of the design doc.
+
+**For the user to review a fix** (from the user, 2026-11-27): after fixing what a recorded spoken question showed, answer it again from its original voice (Replay audio: the editor's ↻ → Replay audio, a `replay-audio` version; it starts from the question's state when asked). The new version waits in the Agent tab's Answers for the user to check; do not pin it (the newest is shown). Report which questions got new versions and what to check in each.
