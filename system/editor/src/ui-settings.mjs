@@ -14,9 +14,7 @@ export const SETTINGS={
   text:{embed:{label:'Write on surfaces',kind:'bool',default:false,
     help:'On: an answer is written onto a surface near it when its MOD declares Embedded Text and the surface scores well for writing (0.5 or more). Off: every answer is Floating Text, fixed in view above the question.'},
     stability:{label:'Stability',kind:'range',default:0,min:0,max:1,step:.01,ends:['Moves freely','Stays put'],
-    help:'How long text stays where it is before moving to a better spot when it is hidden or hard to read.'},
-    bubbleAnchored:{label:'Anchor dialogue bubble',kind:'bool',default:false,
-      help:'On: an Object-centric Dialogue bubble stays just above the thing that speaks and keeps turning to the user. Off: it moves to where it fits in view (onto the thing\'s side, or held at the view\'s edge).'}},
+    help:'How long text stays where it is before moving to a better spot when it is hidden or hard to read.'}},
   speech:{meaning:{label:'Split sentences by meaning',kind:'bool',default:false,
       help:'On: speech to text ends a sentence where its meaning does (Doubao\'s semantic segmentation). Off: a sentence ends after 1.2 s of silence.'},
     fillers:{label:'Remove fillers',kind:'bool',default:false,help:'On: speech to text leaves out fillers and repeats (um, uh, I I mean), Doubao\'s smoothing.'},
@@ -47,7 +45,7 @@ export function modSetting(r,kind,name){
 
 /** What placement and showing read for an answer: the library's stability and bubble anchoring, and whether its text goes after reading (its MOD's
  *  situated-text `duration: 5s`). */
-export const answerSettings=(settings,r)=>({embed:settings.text.embed,stability:settings.text.stability,bubbleAnchored:settings.text.bubbleAnchored,autoHide:modSetting(r,'text','duration')==='5s'});
+export const answerSettings=(settings,r)=>({embed:settings.text.embed,stability:settings.text.stability,autoHide:modSetting(r,'text','duration')==='5s'});
 
 /** Whether the replay goes on at an answer's first part. */
 export const resumeOnFirstResponse=settings=>!!settings.replay.resumeOnResponse;

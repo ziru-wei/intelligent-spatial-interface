@@ -211,12 +211,11 @@ export async function createResponseWidget(r,ctx,stack=0,frame=r.frame,previous=
   if(r.info?.key)await infoFontReady();
   let map=glowTexture(r,false,previous?.userData.text.material.map.image.layoutBudget),aspect=map.image.height/map.image.width;
   // A bubble set again as its text streams in: its canvas is as wide as the text (glowTexture), so the same type size takes a width in
-  // proportion to the canvas's (bubbleWidthScale). Its first words (after the "…" it showed while they came) must fit the view wholly
-  // where it is (bubbleRequireInView), else it is placed afresh.
-  const was=previous?.userData.text.material.map.image.width,placeholder=previous?.userData.response.dialogue&&!previous.userData.response.title&&!previous.userData.response.body;
+  // proportion to the canvas's (bubbleWidthScale).
+  const was=previous?.userData.text.material.map.image.width;
   const anchorState=previous?.userData.anchorState||{};
   const pose=await place({...r,frame,aspect,textMetrics:map.image.textMetrics,layouts:textLayouts(r),previousPose:previous?.userData.pose,anchorState,
-    bubbleWidthScale:was?map.image.width/was:1,bubbleRequireInView:!!placeholder},ctx);
+    bubbleWidthScale:was?map.image.width/was:1},ctx);
   if(pose.layout&&pose.layout!==map.image.width||!!pose.viewFixed!==!!map.image.layoutBudget.fit){const columns=pose.layout||map.image.layoutBudget.columns;map.dispose();map=glowTexture(r,false,{columns,fit:!!pose.viewFixed});aspect=map.image.height/map.image.width;}
   ctx.onPlacement?.(r,pose,frame);
   const width=pose.width,height=width*aspect;
@@ -283,24 +282,9 @@ function moveResponseWidget(w,pose,stack){
  const uniforms=d.glass.material.uniforms;uniforms.size.value.set(inner.x+2*feather,inner.y+2*feather);uniforms.inner.value.copy(inner);uniforms.feather.value=feather;
  Object.assign(d,{width,height,pose,kind:pose.kind});bend(d.text,pose.surface,shift);bend(d.glass,pose.surface,shift);syncTail(w);
 }
-// A speech bubble (Object-centric Dialogue, pose.kind 'bubble'): a rounded box around the ink, filled (no outline), with a tail to pose.tail (the
-// object, or toward it from the edge of the view: src/placement.mjs). Always white text on a dark fill: no colour adaptation (bubbleStyle).
-// When the
-// object is wholly out of the view (pose.offscreen), a small copy of its 3D model turns slowly at the tail's tip, so one knows who speaks.
-const BUBBLE_FILL=.78,BUBBLE_LINE=0,ICON=.45;   // ICON: the model's size, of the bubble's height
-let modelOf=()=>null;   // object id → its model (Object3D) in the room (createAgentLayer: ctx.entityBox)
-// A copy of a model for the bubble: its geometry shared (userData.sharedGeometry: not disposed with the widget), unlit materials (the
-// answers' pass has no lights), drawn over everything like the bubble, scaled to fit a unit cube about its centre.
-function modelIcon(model){
-  const root=model.clone(true),box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3());
-  root.traverse(o=>{if(!o.isMesh)return;o.userData.sharedGeometry=true;o.castShadow=o.receiveShadow=false;
-    const lit=m=>new THREE.MeshBasicMaterial({map:m.map||null,color:m.color?m.color.clone():0xffffff,transparent:true,depthTest:false,depthWrite:false,toneMapped:false,side:THREE.DoubleSide});
-    o.material=Array.isArray(o.material)?o.material.map(lit):lit(o.material);o.renderOrder=4;});
-  // The copy keeps the model's world transform, so it sits in the room: undo it, centred at the origin.
-  model.updateWorldMatrix(true,false);const inv=new THREE.Matrix4().makeTranslation(-c.x,-c.y,-c.z);
-  const holder=new THREE.Group(),inner=new THREE.Group();inner.add(root);root.matrixAutoUpdate=false;root.matrix.copy(inv.multiply(model.matrixWorld));
-  inner.scale.setScalar(1/Math.max(1e-3,size.x,size.y,size.z));holder.add(inner);holder.userData.spin=inner;return holder;
-}
+// A speech bubble (Object-centric Dialogue, pose.kind 'bubble'): a rounded box around the ink, filled (no outline), with a tail to
+// pose.tail (the top of the thing that speaks: src/placement.mjs). Always white text on a dark fill: no colour adaptation (bubbleStyle).
+const BUBBLE_FILL=.78,BUBBLE_LINE=0;
 // An anchored bubble's pose for this eye (BUBBLE_SCALE: how much nearer or further it keeps its size in view).
 const BUBBLE_SCALE=[.25,2.5];
 function bubbleToEye(w,camera){
@@ -329,13 +313,6 @@ function syncTail(w){
  fill.geometry.dispose();fill.geometry=new THREE.ShapeGeometry(new THREE.Shape(pts));
  line.geometry.dispose();line.geometry=new THREE.BufferGeometry().setFromPoints(pts.map(p=>new THREE.Vector3(p.x,p.y,.001)));
  fill.position.z=-.003;d.bubble.visible=true;
- // The object's model at the tip when the object is out of the view, a little beyond the tip along the tail.
- const key=d.pose.offscreen&&tip?d.pose.objectId:null;
- if(d.bubble.userData.iconKey!==key){if(d.bubble.userData.icon){d.bubble.remove(d.bubble.userData.icon);dispose(d.bubble.userData.icon);d.bubble.userData.icon=null;}
-   const model=key&&modelOf(key);if(model){d.bubble.userData.icon=modelIcon(model);d.bubble.add(d.bubble.userData.icon);}d.bubble.userData.iconKey=key;}
- const icon=d.bubble.userData.icon;
- if(icon){const size=ICON*(box.y1-box.y0),c=new THREE.Vector2((box.x0+box.x1)/2,(box.y0+box.y1)/2),dir=new THREE.Vector2(tip.x,tip.y).sub(c).normalize();
-   icon.scale.setScalar(size);icon.position.set(tip.x+dir.x*size*.6,tip.y+dir.y*size*.6,.01);}
 }
 // On a curved surface the text (and its glass) follows the fitted surface: each vertex of the subdivided plane moves along the
 // text's +Z to surface(x, y), in metres in the placement frame (shift: the group's offset along +Y from it). Flat otherwise.
@@ -388,7 +365,7 @@ function captionTexture(text,shown=text,{tail=false}={}){
   const map=new THREE.CanvasTexture(canvas);map.colorSpace=THREE.SRGBColorSpace;return map;
 }
 export function createAgentLayer({scene,frames,sessionPath,onChange,onStatus,onAnimate,...ctx}){
-  ctx.frames=frames;modelOf=id=>ctx.entityBox?.(id)?.model||null;
+  ctx.frames=frames;
   const group=new THREE.Group();group.name='agent-responses';scene.add(group);
   const widgets=new Map(),thoughts=new Map(),ghosts=new Set();let hold=null,conversation=null,generation=0,time=0,timer=null,reportTimer=null,pending=null,syncing=null,questions=[],lastQuestionsKey='';
   // withdrawnParts: a typed question's parts that left its surface while it was typed (scripts/agent_store.py _withdraw), shown only
@@ -574,9 +551,6 @@ export function createAgentLayer({scene,frames,sessionPath,onChange,onStatus,onA
     // Each pass samples its current background before drawing its own text and controls.
     renderAfter(renderer,camera,controls,frame,sample=true,pass='all'){
       write();
-      // The model at an off-view bubble's tip turns slowly (one turn in 8 s).
-      let spinning=false;for(const w of widgets.values()){const icon=w.visible&&w.userData.bubble?.visible&&w.userData.bubble.userData.icon;if(icon){icon.userData.spin.rotation.y=performance.now()/8000*2*Math.PI;spinning=true;}}
-      if(spinning)onAnimate?.();
       for(const w of widgets.values()){
         const m=w.userData.surfaceMotion;if(!m)continue;
         const t=Math.min(1,(performance.now()-m.start)/m.duration),ease=t*t*(3-2*t);

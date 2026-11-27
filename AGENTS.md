@@ -141,7 +141,7 @@ MODs live in `editor/modos/mods/*.json` (12 foundational: 7 built, 5 spec). They
 - **Text forms.**
   - Floating Text by default. Embedded Text only when the Response tab's Write on surfaces is on (off by default) and the surface score is ≥ 0.5.
   - Floating Text is fixed to the camera: centred (its ink), the bottom of its letters just above the caption's band (room for two caption lines, kept whether or not a caption shows, so nothing above moves as a question's words come or go), leaning back a little toward the eye, in the widest line length that fits the view; placed again each frame, so it re-fits when the stream completes. A heading sits close to its text.
-  - Object-centric Dialogue only when a thing is clearly pointed at and asked in the second person ("Can I eat you?"). The rule alone decides. It is a form of the text slot (`dialogue` in its `ui`): a speech bubble on the thing (`src/spatial-ui/dialogue.mjs`), no motion, no part of its own. The Response tab's Anchor dialogue bubble switch keeps it above the thing, turned to the user; off, it moves to fit the view.
+  - Object-centric Dialogue only when a thing is clearly pointed at and asked in the second person ("Can I eat you?"). The rule alone decides. It is a form of the text slot (`dialogue` in its `ui`): a speech bubble on the thing (`src/spatial-ui/dialogue.mjs`), no motion, no part of its own. It is always anchored just above the thing, its tail on the thing's top, and every frame faces the eye and keeps its size in view as the user comes nearer or goes (`src/agent.mjs` bubbleToEye; design doc §12.49).
 - **Look.**
   - Theme is bright cyan `#3ff0ff`. No yellow theme; amber and red are only state colors.
   - Highlights are translucent cyan and breathe.

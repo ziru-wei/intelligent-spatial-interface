@@ -94,161 +94,20 @@ async function surfacePlacement(response,ctx){
  if(!pose)return retained||unavailable(eye,viewQ,`No readable spot on ${relation.surfaceId} (${relation.relation})`);
  state.badSince=null;return {...pose,relation:relation.relation,relationKind:relation.kind};
 }
-// Object-centric Dialogue: a speech bubble on the thing that speaks, upright and turned to the viewer, sized for the view
-// like any answer, its tail's tip at pose.tail (world). Best just above the object, the tail down to its top; when that is not in the
-// recorded view (a tall object, a close one, the view cut off above it), the bubble comes down onto the object's side that faces the
-// viewer, then sideways along it, wherever it fits in the view first (wholly in view). Once placed it stays put while the viewer moves,
-// as long as at least BUBBLE_KEEP_IN_VIEW of it is in view and the viewer's direction to the object turns less than BUBBLE_TURN, more
-// with Placement stability (up to BUBBLE_TURN_STABLE at 1); past that, it still stays for a grace period (.8 s × stability) before it
-// is placed again. When no spot on the object is in view: edgeBubble. ctx.entityBox(id) → {center, size, yaw}.
-const BUBBLE_GAP=.06,BUBBLE_TURN=THREE.MathUtils.degToRad(4),BUBBLE_TURN_STABLE=THREE.MathUtils.degToRad(30),BUBBLE_KEEP_IN_VIEW=.5,BUBBLE_TAIL=.6;
-// Held in the view (pose.edge, placed again every frame): BUBBLE_EDGE_DEPTH in front of the recorded camera, the whole bubble and its
-// tail (BUBBLE_TAIL of its height long) inside the view's margin. An object in front whose spot on the screen is in the view: just above
-// that spot, as close as fits, the tail reaching it if it can. Otherwise (off screen, behind): as far toward it as fits, from the view's
-// centre, the tail pointing toward it. Smaller than view-sized when it would not fit otherwise.
-// Once the bubble was shown (response.previousPose), it moves as little as it can instead: from where it was (seen from the view now),
-// just into the allowed area. Either way, among spots near that one it takes the one that covers the least of the other things in the
-// room seen there, and whose tail does not point at one of them (ctx.sceneBoxes: objects and furniture; not the one it speaks for,
-// nor any filling much of the view).
-const BUBBLE_ORDER=.15;   // what each later spot in a bubble's order of preference (above, then the side) costs
-const BUBBLE_EDGE_DEPTH=1.2,BUBBLE_COVER=3,BUBBLE_POINT_DEG=THREE.MathUtils.degToRad(12);   // BUBBLE_COVER: what covering a whole bubble's area of other things costs, in bubble widths moved
-function edgeBubble(response,ctx,target,base){
-  const camera=ctx.frameCamera(response.frame),viewport=ctx.viewport(),aspect=response.aspect||.45;
-  camera.updateMatrixWorld(true);
-  const quaternion=camera.getWorldQuaternion(new THREE.Quaternion()),D=BUBBLE_EDGE_DEPTH;
-  // The view's extent at depth D (camera space; works for an off-centre projection too).
-  const corner=(x,y)=>{const p=new THREE.Vector3(x,y,.5).applyMatrix4(camera.projectionMatrixInverse);return p.multiplyScalar(D/-p.z);};
-  const lo=corner(-1,-1),hi=corner(1,1),m=1-TEXT_VIEW.margin,cx=(lo.x+hi.x)/2,cy=(lo.y+hi.y)/2,hx=(hi.x-lo.x)/2*m,hy=(hi.y-lo.y)/2*m;
-  const ahead=new THREE.Vector3(cx,cy,-D).applyMatrix4(camera.matrixWorld);
-  // Sized for the view, but smaller when that would not fit the view with its tail (a small viewport).
-  const width=Math.min(viewSizedWidth(ahead,quaternion,camera,viewport,response.textMetrics,aspect),.98*hx/(.5+BUBBLE_TAIL*aspect),.98*hy/(aspect*(.5+BUBBLE_TAIL)));
-  const height=width*aspect,tail=BUBBLE_TAIL*height;
-  // Where the bubble's centre may go so that it and its tail stay in the view.
-  const rx=hx-width/2-tail,ry=hy-height/2-tail;if(!(rx>=0&&ry>=0)||!(width>0))return null;
-  const tip=new THREE.Vector3(...target).applyMatrix4(camera.matrixWorldInverse);
-  const onPlane=v=>v.z<-.05?new THREE.Vector2(v.x*D/-v.z,v.y*D/-v.z):null;
-  const onScreen=onPlane(tip);
-  const clampIn=v=>new THREE.Vector2(THREE.MathUtils.clamp(v.x,cx-rx,cx+rx),THREE.MathUtils.clamp(v.y,cy-ry,cy+ry));
-  const prev=response.previousPose?.kind==='bubble'&&response.previousPose.objectId===base.objectId?onPlane((response.previousPose.position.isVector3?response.previousPose.position.clone():new THREE.Vector3(...response.previousPose.position)).applyMatrix4(camera.matrixWorldInverse)):null;
-  let c;
-  if(prev)c=clampIn(prev);
-  else if(onScreen&&Math.abs(onScreen.x-cx)<=hx&&Math.abs(onScreen.y-cy)<=hy)
-    c=new THREE.Vector2(THREE.MathUtils.clamp(onScreen.x,cx-rx,cx+rx),THREE.MathUtils.clamp(onScreen.y+height/2+tail,cy-ry,cy+ry));
-  else{
-    // Toward the object on the screen: its projection when in front, else (behind the viewer) the side it is on.
-    const dir=onScreen?onScreen.clone().sub(new THREE.Vector2(cx,cy)):new THREE.Vector2(tip.x,tip.y);
-    if(dir.lengthSq()<1e-9)dir.set(0,-1);dir.normalize();
-    const k=Math.min(Math.abs(dir.x)>1e-9?rx/Math.abs(dir.x):Infinity,Math.abs(dir.y)>1e-9?ry/Math.abs(dir.y):Infinity);
-    c=new THREE.Vector2(cx,cy).addScaledVector(dir,k);
-  }
-  // Not over other things: spots around c (within a bubble's size), each costing how far it moves plus how much it covers.
-  const others=(ctx.sceneBoxes?.()||[]).filter(b=>b.id!==base.objectId).map(b=>{
-    const q=new THREE.Quaternion().setFromAxisAngle(UP,THREE.MathUtils.degToRad(b.yaw||0)),pts=[];
-    for(const x of [-1,1])for(const y of [-1,1])for(const z of [-1,1]){const p=onPlane(new THREE.Vector3(x*b.size[0]/2,y*b.size[1]/2,z*b.size[2]/2).applyQuaternion(q).add(new THREE.Vector3(...b.center)).applyMatrix4(camera.matrixWorldInverse));if(p)pts.push(p);}
-    if(pts.length<8)return null;const r={x0:Math.min(...pts.map(p=>p.x)),x1:Math.max(...pts.map(p=>p.x)),y0:Math.min(...pts.map(p=>p.y)),y1:Math.max(...pts.map(p=>p.y))};
-    return (r.x1-r.x0)*(r.y1-r.y0)>.4*(4*hx*hy)?null:r;}).filter(Boolean);
-  // The tail from a bubble centred at p: its tip the object's spot when near enough, else `tail` beyond the bubble's edge toward it;
-  // also where it leaves the bubble (base), for judging what it crosses.
-  const tailFrom=p=>{const toward=(onScreen||new THREE.Vector2(tip.x,tip.y).multiplyScalar(1e6)).clone().sub(p),far=toward.length();toward.normalize();
-    const edge=Math.min(Math.abs(toward.x)>1e-9?width/2/Math.abs(toward.x):Infinity,Math.abs(toward.y)>1e-9?height/2/Math.abs(toward.y):Infinity);
-    const reach=onScreen&&far<=edge+2*tail?far:edge+tail;return {base:p.clone().addScaledVector(toward,edge),apex:p.clone().addScaledVector(toward,reach)};};
-  if(others.length){
-    // Covered: the share of the bubble's area over other things, plus 1 when its tail points at another thing, even roughly: the line
-    // from the tail's tip onward (to the object it speaks for when that is on the screen, else to the edge of the view) passes near one. A tail
-    // pointing at something else reads as that thing speaking.
-    const pointsElsewhere=t=>{const dir=t.apex.clone().sub(t.base);if(dir.lengthSq()<1e-12)return 0;dir.normalize();
-      const end=onScreen&&Math.abs(onScreen.x-cx)<=hx&&Math.abs(onScreen.y-cy)<=hy?onScreen.distanceTo(t.apex):Math.min(Math.abs(dir.x)>1e-9?((dir.x>0?cx+hx:cx-hx)-t.apex.x)/dir.x:Infinity,Math.abs(dir.y)>1e-9?((dir.y>0?cy+hy:cy-hy)-t.apex.y)/dir.y:Infinity);
-      return pointsAtOther(others,t.base,t.apex,end,.15*height);};
-    const covered=p=>others.reduce((a,r)=>a+Math.max(0,Math.min(r.x1,p.x+width/2)-Math.max(r.x0,p.x-width/2))*Math.max(0,Math.min(r.y1,p.y+height/2)-Math.max(r.y0,p.y-height/2)),0)/(width*height)+pointsElsewhere(tailFrom(p));
-    let best=c,bestCost=BUBBLE_COVER*covered(c);
-    for(const fx of [-1,-.5,0,.5,1])for(const fy of [-1,-.5,0,.5,1]){const p=clampIn(new THREE.Vector2(c.x+fx*width,c.y+fy*height*1.5));const cost=p.distanceTo(c)/width+BUBBLE_COVER*covered(p);if(cost<bestCost-1e-6){best=p;bestCost=cost;}}
-    c=best;
-  }
-  const apex=tailFrom(c).apex;
-  const position=new THREE.Vector3(c.x,c.y,-D).applyMatrix4(camera.matrixWorld);
-  const pose={...base,position,quaternion,width,align:'center',kind:'bubble',edge:true,anchor:null,tail:new THREE.Vector3(apex.x,apex.y,-D).applyMatrix4(camera.matrixWorld).toArray()};
-  return {...pose,viewMetrics:{...textViewMetrics(centeredPose(pose,aspect),camera,viewport,response.textMetrics),points:undefined}};
-}
-// Other things in the room as rectangles on the screen (x scaled by the view's aspect, so distances are even): objects and furniture
-// (ctx.sceneBoxes) but the one the bubble speaks for, wholly in front of the camera, and none filling much of the view.
-function screenRects(ctx,camera,viewport,exceptId){
-  camera.updateMatrixWorld(true);const k=viewport.width/viewport.height;
-  return (ctx.sceneBoxes?.()||[]).filter(b=>b.id!==exceptId).map(b=>{const pts=boxCorners(b).map(p=>p.project(camera));if(pts.some(p=>p.z<=-1||p.z>=1))return null;
-    const r={x0:Math.min(...pts.map(p=>p.x*k)),x1:Math.max(...pts.map(p=>p.x*k)),y0:Math.min(...pts.map(p=>p.y)),y1:Math.max(...pts.map(p=>p.y))};
-    return (r.x1-r.x0)*(r.y1-r.y0)>.4*4*k||r.x1<-k||r.x0>k||r.y1<-1||r.y0>1?null:r;}).filter(Boolean);
-}
-// Whether a tail points at one of those rectangles, even roughly: from its tip on along its direction for `length` (screen units), within
-// BUBBLE_POINT_DEG of the line, or `near` of the tip.
-function pointsAtOther(rects,base,apex,length,near){
-  const dir=apex.clone().sub(base);if(dir.lengthSq()<1e-12)return 0;dir.normalize();
-  for(let i=0;i<=24;i++){const k=Math.max(0,length)*i/24,q=apex.clone().addScaledVector(dir,k),m=near+k*Math.tan(BUBBLE_POINT_DEG);
-    if(rects.some(r=>q.x>=r.x0-m&&q.x<=r.x1+m&&q.y>=r.y0-m&&q.y<=r.y1+m))return 1;}
-  return 0;
-}
-// A bubble placed by its object: the share of it over other things on the screen, plus 1 when its tail points at one near its tip.
-function bubbleClutter(pose,aspect,camera,viewport,rects){
-  if(!rects.length)return 0;const k=viewport.width/viewport.height,S=p=>{const v=p.clone().project(camera);return new THREE.Vector2(v.x*k,v.y);};
-  const h=pose.width*aspect,corner=(x,y)=>S(new THREE.Vector3(x*pose.width/2,y*h/2,0).applyQuaternion(pose.quaternion).add(pose.position));
-  const cs=[corner(-1,-1),corner(1,-1),corner(-1,1),corner(1,1)],b={x0:Math.min(...cs.map(p=>p.x)),x1:Math.max(...cs.map(p=>p.x)),y0:Math.min(...cs.map(p=>p.y)),y1:Math.max(...cs.map(p=>p.y))};
-  const area=Math.max(1e-9,(b.x1-b.x0)*(b.y1-b.y0)),covered=rects.reduce((a,r)=>a+Math.max(0,Math.min(r.x1,b.x1)-Math.max(r.x0,b.x0))*Math.max(0,Math.min(r.y1,b.y1)-Math.max(r.y0,b.y0)),0)/area;
-  // The tail leaves the bubble toward its tip; judged from the tip on for half the bubble's height (the tip itself is on the object).
-  const c=S(pose.position),tip=S(new THREE.Vector3(...pose.tail)),toward=tip.clone().sub(c),hx=(b.x1-b.x0)/2,hy=(b.y1-b.y0)/2;
-  const e=Math.min(Math.abs(toward.x)>1e-9?hx/Math.abs(toward.x):Infinity,Math.abs(toward.y)>1e-9?hy/Math.abs(toward.y):Infinity,1);
-  return covered+pointsAtOther(rects,c.clone().addScaledVector(toward,e),tip,hy,.15*2*hy);
-}
-const boxCorners=t=>{const q=new THREE.Quaternion().setFromAxisAngle(UP,THREE.MathUtils.degToRad(t.yaw||0)),out=[];
-  for(const x of [-1,1])for(const y of [-1,1])for(const z of [-1,1])out.push(new THREE.Vector3(x*t.size[0]/2,y*t.size[1]/2,z*t.size[2]/2).applyQuaternion(q).add(new THREE.Vector3(...t.center)));return out;};
+// Object-centric Dialogue: a speech bubble anchored on the thing that speaks, just above it, its tail's tip on the thing's top. Sized
+// for the view where it was asked (sizedFrom: the eye's distance then); every frame it faces the eye and keeps that size in view as the
+// user comes nearer or goes (src/agent.mjs bubbleToEye). Its text set again (streaming), the same type size at the new canvas width
+// (response.bubbleWidthScale). ctx.entityBox(id) → {center, size, yaw}.
+const BUBBLE_GAP=.06;
 function bubblePlacement(response,ctx){
   const t=ctx.entityBox?.(response.dialogue.speaker);if(!t)return null;
-  const camera=ctx.frameCamera(response.frame),viewport=ctx.viewport(),aspect=response.aspect||.45,eye=camera.position;
+  const camera=ctx.frameCamera(response.frame),viewport=ctx.viewport(),aspect=response.aspect||.45,eye=camera.position,previous=response.previousPose;
   const center=new THREE.Vector3(...t.center),top=center.clone().setY(t.center[1]+t.size[1]/2),yaw=Math.atan2(eye.x-center.x,eye.z-center.z);
-  const quaternion=new THREE.Quaternion().setFromAxisAngle(UP,yaw),inView=pose=>textViewMetrics(centeredPose(pose,aspect),camera,viewport,response.textMetrics);
-  const previous=response.previousPose,settings=ctx.getSettings?.(response)||{},stability=settings.stability??0,state=response.anchorState||{};
-  // Anchored (Response: Anchor dialogue bubble): always just above the thing, sized for the view where it was asked (sizedFrom: the
-  // eye's distance then); it does not move to fit the view, and every frame it faces the eye and keeps its size in view as the user
-  // comes nearer or goes (src/agent.mjs orient).
-  if(settings.bubbleAnchored){
-    if(previous?.kind==='bubble'&&previous.anchored&&previous.objectId===response.dialogue.speaker)
-      return {...previous,width:previous.width*(response.bubbleWidthScale||1),reusedSurface:true};
-    const width=viewSizedWidth(top,quaternion,camera,viewport,response.textMetrics,aspect),height=width*aspect;
-    return {position:top.clone().addScaledVector(UP,BUBBLE_GAP+height/2),quaternion,width,align:'center',kind:'bubble',anchored:true,anchor:top.toArray(),sizedFrom:eye.distanceTo(top),
-      tail:top.toArray(),yaw,objectId:response.dialogue.speaker,objectCenter:center.toArray()};
-  }
-  if(previous?.kind==='bubble'&&!previous.edge&&previous.objectId===response.dialogue.speaker&&previous.objectCenter&&center.distanceTo(new THREE.Vector3(...previous.objectCenter))<1e-4){
-    // Its text set again (streaming): the same type size at the new canvas width (response.bubbleWidthScale, src/agent.mjs).
-    const kept=response.bubbleWidthScale&&response.bubbleWidthScale!==1?{...previous,width:previous.width*response.bubbleWidthScale}:previous;
-    const turn=Math.abs(Math.atan2(Math.sin(yaw-previous.yaw),Math.cos(yaw-previous.yaw))),m=inView(kept);
-    const keep=turn<THREE.MathUtils.lerp(BUBBLE_TURN,BUBBLE_TURN_STABLE,stability)&&(m.inView||!response.bubbleRequireInView&&m.inShare>=BUBBLE_KEEP_IN_VIEW);
-    const now=performance.now()/1000;if(keep)state.badSince=null;else state.badSince??=now;
-    if(keep||!response.bubbleRequireInView&&now-state.badSince<.8*stability)return {...kept,reusedSurface:true,anchorGrace:!keep,viewMetrics:{...m,points:undefined}};
-  }
-  state.badSince=null;
-  // The object's footprint seen from the eye: its half depth toward the viewer and half width across (yaw-rotated box).
-  const a=THREE.MathUtils.degToRad(t.yaw||0),toEye=new THREE.Vector3(eye.x-center.x,0,eye.z-center.z).normalize(),across=new THREE.Vector3(toEye.z,0,-toEye.x);
-  const half=dir=>Math.abs(dir.x*Math.cos(a)-dir.z*Math.sin(a))*t.size[0]/2+Math.abs(dir.x*Math.sin(a)+dir.z*Math.cos(a))*t.size[2]/2;
-  const front=half(toEye)+.02,side=half(across);
-  const candidates=[{at:top,above:true}];
-  for(const k of [.25,.5,.75])candidates.push({at:center.clone().addScaledVector(toEye,front).setY(top.y-k*t.size[1])});
-  for(const k of [-.5,.5,-1,1])candidates.push({at:center.clone().addScaledVector(toEye,front).addScaledVector(across,k*side).setY(top.y-.25*t.size[1])});
-  const others=screenRects(ctx,camera,viewport,response.dialogue.speaker),fits=[];
-  for(const c of candidates){
-    const width=viewSizedWidth(c.at,quaternion,camera,viewport,response.textMetrics,aspect),height=width*aspect;
-    // Above: its lower edge just over the top. On the side: centred there, but never lower than the object's bottom.
-    const position=c.above?c.at.clone().addScaledVector(UP,BUBBLE_GAP+height/2):c.at.clone().setY(Math.max(c.at.y,center.y-t.size[1]/2+height/2));
-    // The tail: down to the object's top; on its side, to the face just below the bubble (else just above it) where the object shows.
-    const reach=BUBBLE_TAIL*height,below=position.y-height/2-reach,over=position.y+height/2+reach,bottom=center.y-t.size[1]/2;
-    const tail=c.above?top:position.clone().setY(below>=bottom?below:over<=top.y?over:position.y-height/2-reach);
-    const pose={position,quaternion,width,align:'center',kind:'bubble',anchor:c.above?top.toArray():null,tail:tail.toArray(),
-      yaw,objectId:response.dialogue.speaker,objectCenter:center.toArray()};
-    const m=inView(pose);if(m.inView)fits.push({pose:{...pose,viewMetrics:{...m,points:undefined}},cost:BUBBLE_ORDER*fits.length+BUBBLE_COVER*bubbleClutter(pose,aspect,camera,viewport,others)});
-  }
-  // Of those that fit, the first in the order above unless it covers other things or its tail points at one on the screen.
-  if(fits.length)return fits.reduce((a,b)=>b.cost<a.cost-1e-9?b:a).pose;
-  // Wholly out of the view (no corner of the object on the screen, or behind the viewer): the bubble shows a small model of it at
-  // its tail's tip (src/agent.mjs).
-  camera.updateMatrixWorld(true);const corners=boxCorners(t).map(p=>p.project(camera)),offscreen=!corners.some(p=>p.z>-1&&p.z<1&&Math.abs(p.x)<=1&&Math.abs(p.y)<=1);
-  return edgeBubble(response,ctx,center.toArray(),{yaw,objectId:response.dialogue.speaker,objectCenter:center.toArray(),offscreen})
-    ||unavailable(eye,camera.getWorldQuaternion(new THREE.Quaternion()),'The bubble does not fit the view');
+  if(previous?.kind==='bubble'&&previous.anchored&&previous.objectId===response.dialogue.speaker)
+    return {...previous,width:previous.width*(response.bubbleWidthScale||1),reusedSurface:true};
+  const quaternion=new THREE.Quaternion().setFromAxisAngle(UP,yaw),width=viewSizedWidth(top,quaternion,camera,viewport,response.textMetrics,aspect),height=width*aspect;
+  return {position:top.clone().addScaledVector(UP,BUBBLE_GAP+height/2),quaternion,width,align:'center',kind:'bubble',anchored:true,anchor:top.toArray(),
+    sizedFrom:eye.distanceTo(top),tail:top.toArray(),yaw,objectId:response.dialogue.speaker,objectCenter:center.toArray()};
 }
 export const INFO_NEAR=1,INFO_MIN_SHRINK=.55;
 /** How far (radians, 0 to π/2) the text's lines are from level on screen. */

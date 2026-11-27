@@ -9,7 +9,7 @@ test('ui settings: library and replay values, clamped; the earlier Agent panel c
   assert.equal(s.text.stability,1);assert.equal(s.cues,undefined);   // a group that is gone is dropped
   assert.equal(s.replay.resumeOnResponse,false);assert.equal(s.text.embed,false);   // Floating Text unless Write on surfaces is on
   const old=load(store({'spatial-take:response-settings':JSON.stringify({global:{stability:.4,resumeOnResponse:true,fixedText:true},mods:{findmy:{options:{handApproachDistance:.3}}}})}));
-  assert.deepEqual(old,{text:{embed:false,stability:.4,bubbleAnchored:false},speech:{meaning:false,fillers:false,onFinal:false},replay:{resumeOnResponse:true}});
+  assert.deepEqual(old,{text:{embed:false,stability:.4},speech:{meaning:false,fillers:false,onFinal:false},replay:{resumeOnResponse:true}});
   assert.equal(resumeOnFirstResponse(old),true);
 });
 
@@ -18,6 +18,6 @@ test('ui settings: a MOD\'s own choices come from its parts, never from the edit
   assert.equal(modSetting(answer,'weather','lock'),'lock');
   assert.equal(modSetting({weather:{},mod:{settings:{lock:'follow'}}},'weather','lock'),'follow');
   assert.equal(modSetting({},'weather','lock'),null);
-  assert.deepEqual(answerSettings(normalize({text:{stability:.5,bubbleAnchored:true,embed:true}}),answer),{embed:true,stability:.5,bubbleAnchored:true,autoHide:true});
+  assert.deepEqual(answerSettings(normalize({text:{stability:.5,embed:true}}),answer),{embed:true,stability:.5,autoHide:true});
   assert.equal(answerSettings(normalize(),{}).autoHide,false);
 });
