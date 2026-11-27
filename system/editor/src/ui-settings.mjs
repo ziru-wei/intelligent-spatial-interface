@@ -19,7 +19,8 @@ export const SETTINGS={
       help:'On: an Object-centric Dialogue bubble stays just above the thing that speaks and keeps turning to the user. Off: it moves to where it fits in view (onto the thing\'s side, or held at the view\'s edge).'}},
   speech:{meaning:{label:'Split sentences by meaning',kind:'bool',default:false,
       help:'On: speech to text ends a sentence where its meaning does (Doubao\'s semantic segmentation). Off: a sentence ends after 1.2 s of silence.'},
-    fillers:{label:'Remove fillers',kind:'bool',default:false,help:'On: speech to text leaves out fillers and repeats (um, uh, I I mean), Doubao\'s smoothing.'}},
+    fillers:{label:'Remove fillers',kind:'bool',default:false,help:'On: speech to text leaves out fillers and repeats (um, uh, I I mean), Doubao\'s smoothing.'},
+    onFinal:{label:'Compute a sentence once it is final',kind:'bool',default:false,help:'On: while you speak, a sentence is computed only once speech to text has made it final (about a second after it is said); the words still show as they come. Off: computed as the words come.'}},
   replay:{resumeOnResponse:{label:'Resume on first part',kind:'bool',default:false,
     help:'In a replay, go on as soon as the first part of an answer shows, without waiting for the text and the reading pause.'}},
 };
@@ -52,7 +53,7 @@ export const answerSettings=(settings,r)=>({embed:settings.text.embed,stability:
 export const resumeOnFirstResponse=settings=>!!settings.replay.resumeOnResponse;
 
 /** What a recognition is opened with (scripts/asr-relay.mjs /asr/open): {split: 'silence'|'meaning', fillers: kept|removed}. */
-export const speechOptions=settings=>({split:settings.speech.meaning?'meaning':'silence',fillers:settings.speech.fillers?'removed':'kept'});
+export const speechOptions=settings=>({split:settings.speech.meaning?'meaning':'silence',fillers:settings.speech.fillers?'removed':'kept',compute:settings.speech.onFinal?'final':'live'});
 
 /** Controls for one group (text, replay) in root (before `before`, if given): a switch per bool, a slider per range, each with
  *  its explanation behind a "?" (data-tip, shown by the editor's tooltip). onChange(settings, key). */

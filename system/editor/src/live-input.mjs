@@ -33,3 +33,15 @@ export function createBreaks({onRevision,now=()=>performance.now(),setTimer=setT
 export const appendOnly=(said,text)=>text.startsWith(said)?text:said;
 /** Input events that only add at the caret (typing, an input method's composing, pasting); deleting, undoing and replacing are not. */
 export const adds=inputType=>/^insert(Text|CompositionText|FromPaste|FromComposition)$/.test(inputType);
+
+/** Spoken while answered (design doc 12.46): which of speech to text's results is a revision for the pipeline. m: {text, utterances}
+ *  as it came; last: {text, at, definite} of the revision sent before; now: ms. Live (the default): a revision whenever the text has
+ *  grown, at most every `gap` ms, and a pause each time a sentence became final. Once final (`onFinal`): only a sentence that became
+ *  final makes a revision, of the final sentences alone (the words still being said are shown, not computed).
+ *  → {text, utterances, pause, definite} or null. */
+export function spokenRevision(m,last,{onFinal=false,gap=300,now=0}={}){
+  const us=(m.utterances||[]).filter(u=>u.text?.trim()),done=us.filter(u=>u.definite),definite=done.length,pause=definite>(last?.definite||0);
+  if(onFinal)return pause?{text:done.map(u=>u.text.trim()).join(' '),utterances:done,pause:true,definite}:null;
+  const text=String(m.text||'').trim();
+  return pause||text!==last?.text&&now-(last?.at||0)>=gap?{text,utterances:us,pause,definite}:null;
+}

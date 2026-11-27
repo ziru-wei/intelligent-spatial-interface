@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {appendOnly,adds,createBreaks,PAUSE_MIN,PAUSE_MAX} from '../src/live-input.mjs';
+import {spokenRevision,appendOnly,adds,createBreaks,PAUSE_MIN,PAUSE_MAX} from '../src/live-input.mjs';
 
 // A fake clock: typing is a list of [ms after the last key, text after it]; timers fire when the clock passes them.
 function typist(){
@@ -35,4 +35,16 @@ test('typed while answered, the text only grows at its end: what was typed is sa
   assert.equal(appendOnly('',"what's"),"what's");
   for(const t of ['insertText','insertCompositionText','insertFromPaste'])assert.ok(adds(t));
   for(const t of ['deleteContentBackward','deleteWordBackward','deleteContentForward','historyUndo','insertReplacementText','insertFromDrop','deleteByCut','insertLineBreak'])assert.ok(!adds(t),t);
+});
+
+test('spoken while answered: live, every growth (at most every 300 ms) and a pause per final sentence; once final, only final sentences', ()=>{
+  const u=(text,definite)=>({text,definite});
+  const partial={text:"What's the weather? Can I",utterances:[u("What's the weather?",true),u('Can I',false)]};
+  const live=spokenRevision(partial,{text:"What's the weather?",at:0,definite:1},{now:400});
+  assert.deepEqual([live.text,live.pause],["What's the weather? Can I",false]);                        // live: the words being said are computed
+  assert.equal(spokenRevision(partial,{text:"What's",at:300,definite:1},{now:400}),null);               // within 300 ms: none
+  assert.equal(spokenRevision(partial,{text:"What's the weather?",at:0,definite:1},{onFinal:true,now:400}),null);   // once final: none yet
+  const done={text:"What's the weather? Can I eat you?",utterances:[u("What's the weather?",true),u('Can I eat you?',true),u('And',false)]};
+  const r=spokenRevision(done,{text:"What's the weather?",at:0,definite:1},{onFinal:true,now:500});
+  assert.deepEqual([r.text,r.pause,r.utterances.length],["What's the weather? Can I eat you?",true,2]);   // the final sentences alone
 });

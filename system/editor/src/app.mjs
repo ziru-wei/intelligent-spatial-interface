@@ -49,7 +49,7 @@ import {createCueSet} from './spatial-ui/cue-set.mjs';
 import {createActionCues} from './action-cues.mjs';
 import * as cues from './spatial-ui/cues.mjs';
 import {renderPipeline,whereAt} from './pipeline-view.mjs';
-import {createBreaks,appendOnly,adds} from './live-input.mjs';
+import {createBreaks,appendOnly,adds,spokenRevision} from './live-input.mjs';
 import {createSpeech} from './speech-input.mjs';
 import {questionCaption} from './question-caption.mjs';
 import {buildTextTargets,calibrate,applyOffsets} from './layout-surfaces.mjs';
@@ -1514,7 +1514,7 @@ function showHistory(qs){
   list.className='hist';list.innerHTML='';
   for(const v of vs){const li=document.createElement('li');li.classList.toggle('shown',v.shown);li.dataset.id=v.id;
     const caps=(v.mods||[]).map(m=>`<span class="cap" title="${esc(m.name)}">${esc(m.short)}</span>`).join('');
-    li.innerHTML=`<span class="what">${HOW[v.how]||v.how} · ${when(v.created)}<small>${[v.title,v.status!=='answered'?v.status:'',v.asr?`${v.asr.split==='meaning'?'split by meaning':'split on silence'}${v.asr.fillers==='removed'?', fillers removed':''}`:''].filter(Boolean).map(esc).join(' · ')||'&nbsp;'}</small>${caps?`<span class="caps">${caps}</span>`:''}</span>`;
+    li.innerHTML=`<span class="what">${HOW[v.how]||v.how} · ${when(v.created)}<small>${[v.title,v.status!=='answered'?v.status:'',v.asr?`${v.asr.split==='meaning'?'split by meaning':'split on silence'}${v.asr.fillers==='removed'?', fillers removed':''}${v.asr.compute==='final'?', computed once final':''}`:''].filter(Boolean).map(esc).join(' · ')||'&nbsp;'}</small>${caps?`<span class="caps">${caps}</span>`:''}</span>`;
     const b=(html,label,run,on=false,disabled=false)=>{const x=Object.assign(document.createElement('button'),{type:'button',innerHTML:html,title:label,disabled});x.classList.toggle('on',on);x.setAttribute('aria-label',label);x.onclick=e=>{e.stopPropagation();run();};li.append(x);};
     b(icon.pin,v.pinned?'Pinned as the best answer: unpin':'Pin as the best answer',()=>agentApi('/api/agent/questions/pin',{conversation:agent.conversation,id:v.id}).then(()=>agent.sync()).then(()=>showPicked()).catch(fail),v.pinned);
     b(icon.del,'Delete this answer',()=>agentApi('/api/agent/questions/delete',{conversation:agent.conversation,id:v.id}).then(()=>agent.sync()).then(()=>showPicked()).catch(fail),false,vs.length<2);
@@ -1672,9 +1672,10 @@ const breaks=createBreaks({onRevision:(text,pause)=>revise(text,pause)});
 const SPEECH_GAP=300;let spoken={text:'',at:0,definite:0},spokenAudio=null;
 const speech=createSpeech({options:()=>speechOptions(uiSettings),
   onText({text,utterances}){$('ask-input').value=text;drawSpeech();if(!liveMode||!text.trim())return;
-    const definite=utterances.filter(u=>u.definite).length,now=performance.now(),paused=definite>spoken.definite;
-    // a sentence that became final is a pause even when its words did not change (the draft and the text are written on a pause)
-    if(paused||text!==spoken.text&&now-spoken.at>=SPEECH_GAP){spoken={text,at:now,definite};revise(text.trim(),paused,utterances.filter(u=>u.text?.trim()));}},
+    // a sentence that became final is a pause even when its words did not change (the draft and the text are written on a pause);
+    // Input › Speech › Compute a sentence once it is final: only final sentences are sent (src/live-input.mjs spokenRevision)
+    const now=performance.now(),r=spokenRevision({text,utterances},spoken,{onFinal:uiSettings.speech.onFinal,gap:SPEECH_GAP,now});
+    if(r?.text){spoken={text:r.text,at:now,definite:r.definite};revise(r.text,r.pause,r.utterances);}},
   onError(m){$('ask-status').textContent='Speech: '+m;}});
 function showMic(on){$('ask-mic').setAttribute('aria-pressed',String(on));$('ask-mic').title=on?(liveMode?'Stop and ask':'Stop: the words stay in the box'):'Speak the question';}
 $('ask-mic').onclick=async()=>{

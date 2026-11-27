@@ -29,7 +29,7 @@ test('speech: samples become 16-bit little-endian PCM, clipped', ()=>{
 
 test('speech settings: sentences after 1.2 s of silence and fillers kept by default; by meaning drops end_window_size, removed turns on smoothing', ()=>{
   const base={model_name:'bigmodel',enable_nonstream:true,enable_itn:true,enable_punc:true,result_type:'full',show_utterances:true};
-  const s=normalize({});assert.deepEqual(speechOptions(s),{split:'silence',fillers:'kept'});
+  const s=normalize({});assert.deepEqual(speechOptions(s),{split:'silence',fillers:'kept',compute:'live'});
   assert.deepEqual(requestFor(speechOptions(s),1200),{...base,end_window_size:1200});            // as before: nothing else changes
   assert.deepEqual(requestFor(speechOptions(normalize({speech:{meaning:true}})),1200),base);
   assert.deepEqual(requestFor(speechOptions(normalize({speech:{fillers:true}})),1200),{...base,end_window_size:1200,enable_ddc:true});

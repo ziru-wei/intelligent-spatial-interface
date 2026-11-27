@@ -322,7 +322,7 @@ def set_audio(d, qid, data, started_ms, video_t=None, video_at_ms=None, video_en
     plays it in step and can recognize it again. video_t, video_at_ms: the video's time when Space went down, and when that was (a
     replay moves the video from there instead of waiting on the first revision); video_end_*: the same when Space was let go, and video_rate:
     how the video went on from there (its playback speed; 0 paused). The question's line on the timeline runs from the one to the other.
-    asr: how speech to text heard it ({split: silence|meaning, fillers: kept|removed}, src/ui-settings.mjs speechOptions)."""
+    asr: how speech to text heard it ({split: silence|meaning, fillers: kept|removed, compute: live|final}, src/ui-settings.mjs speechOptions)."""
     c, q = _find_question(d, qid)
     if not q: raise ValueError('Unknown question.')
     if not (data[:4] == b'RIFF' and data[8:12] == b'WAVE') or len(data) > 40_000_000: raise ValueError('The recording must be a WAV.')
@@ -332,7 +332,7 @@ def set_audio(d, qid, data, started_ms, video_t=None, video_at_ms=None, video_en
                       **(dict(video=dict(t=round(float(video_t), 3), at=round(float(video_at_ms)/1000-q['created'], 3),
                           **(dict(t_end=round(float(video_end_t), 3), at_end=round(float(video_end_at_ms)/1000-q['created'], 3), rate=float(video_rate or 0)) if video_end_t is not None and video_end_at_ms is not None else {})))
                          if video_t is not None and video_at_ms is not None else {}),
-                      **({'asr': {k: str(v) for k, v in asr.items() if k in ('split', 'fillers')}} if asr else {}))
+                      **({'asr': {k: str(v) for k, v in asr.items() if k in ('split', 'fillers', 'compute')}} if asr else {}))
     _write(d, c); lock.notify_all()
     return dict(q['audio'])
 
