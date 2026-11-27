@@ -55,12 +55,13 @@ npm start                                  # the system on http://127.0.0.1:8766
   1. the code and docs;
   2. the Gallery's outputs (`media/gallery/`: stills, `examples.js`, `examples.json`; `system/editor/demos/gallery-examples.json`);
   3. the scene data (`system/editor/spaces/`).
-- **Scene data in git** (`system/.gitignore`). In: everything in `spaces/`, including depth maps, conversations, decision records, voice recordings and placement logs. Out:
+- **Scene data in git** (`system/.gitignore`). In: everything in `spaces/`, including depth maps, conversations, decision records and voice recordings. Out:
   - the home scene (`spaces/home/`);
   - the 3D models (`*.glb`);
   - the camera frames of recordings the Gallery does not use (only atlas_rec_1 to atlas_rec_5 keep `frames/`; a recording newly used by the Gallery gets its own `!…/frames/` line);
-  - `.hand-cache/`, logs, and `editor/private/`.
-- **What adds scene data.** Opening the editor or asking questions writes to the space (conversations, `agent/placement-log/`): commit it with the scene data, not with code.
+  - `.hand-cache/`, logs, and `editor/private/`;
+  - the placement logs (`agent/placement-log/`, a debug record kept on disk only, written only while an answer is made: a question asked, or a replay that makes a version; never by a plain Replay or an example opened; design doc §12.50).
+- **What adds scene data.** Asking questions writes to the space (conversations): commit it with the scene data, not with code.
 - **The repo is public.** Whatever is pushed, scene data included, is public. `agent-config.local.json` is never committed.
 - **Push.** Code and Gallery commits go over HTTPS. A large commit (scene data, hundreds of MB) times out over HTTPS (HTTP 408), so push it over SSH:
   `git push git@github.com:ziru-wei/intelligent-spatial-interface.git modos-live-input`

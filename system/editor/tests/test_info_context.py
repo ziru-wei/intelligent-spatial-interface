@@ -1,4 +1,4 @@
-import base64, json, sys, tempfile, unittest, unittest.mock
+import base64, json, sys, tempfile, time, unittest, unittest.mock
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'scripts'))
 import info_context, layout
@@ -132,11 +132,14 @@ class SceneObjectInfoTest(unittest.TestCase):
 class PlacementLogTest(unittest.TestCase):
     def test_placement_events_append_per_question(self):
         import agent_store
-        with tempfile.TemporaryDirectory() as tmp:
-            d = Path(tmp)
-            agent_store.log_placement(d, 3, dict(type='placed', pose=dict(kind='info-float')))
-            agent_store.log_placement(d, 3, dict(type='locked'))
-            lines = (d/'agent'/'placement-log'/'q3.jsonl').read_text().splitlines()
+        with tempfile.TemporaryDirectory() as tmp, agent_store.lock:
+            d = Path(tmp); c = agent_store.create(d); q = agent_store.ask(d, c['id'], 0, 0, 'what is this'); qid = q['id']
+            agent_store.log_placement(d, qid, dict(type='placed', pose=dict(kind='info-float')))         # being answered: logged
+            agent_store.log_placement(d, qid, dict(type='locked'))
+            lines = (d/'agent'/'placement-log'/f'q{qid}.jsonl').read_text().splitlines()
             self.assertEqual([json.loads(l)['type'] for l in lines], ['placed', 'locked'])
             self.assertRaises(ValueError, agent_store.log_placement, d, 'x', {})
-            self.assertRaises(ValueError, agent_store.log_placement, d, 3, dict(big='x'*70000))
+            self.assertRaises(ValueError, agent_store.log_placement, d, qid, dict(big='x'*70000))
+            x = agent_store.read(d, c['id']); x['questions'][0].update(status='answered', finished=time.time()-600); agent_store._write(d, x)
+            self.assertEqual(agent_store.log_placement(d, qid, dict(type='placed'))['logged'], False)      # replayed later: drawn, not logged
+            self.assertEqual(len((d/'agent'/'placement-log'/f'q{qid}.jsonl').read_text().splitlines()), 2)

@@ -292,12 +292,18 @@ def response_info(c, q, value):
     box = next((x['selection']['box_id'] for x in reversed(asked) if x.get('selection', {}).get('key') == k), None)
     return dict(key=k, box_id=box)
 
+PLACEMENT_LOG_S = 60   # after its answer is finished, how long a question's placements are still logged (the text settles, streams)
 def log_placement(d, qid, event):
     """One placement event of a question's answer, appended to agent/placement-log/q<id>.jsonl (a debug record: where the answer was
-    put, from where, what was weighed, when it locked; src/app.mjs). Kept apart from the conversations; at most 64 KB per event."""
+    put, from where, what was weighed, when it locked; src/app.mjs). Kept apart from the conversations, and out of git (local only);
+    at most 64 KB per event. Only while the answer is made: a question being asked or answered (a live ask, or a replay that makes a
+    version), until PLACEMENT_LOG_S after it was finished; a plain Replay or an example opened later is drawn, not logged."""
     if type(qid) is not int or qid < 0: raise ValueError('Bad question id.')
     line = json.dumps(event, ensure_ascii=False)
     if not isinstance(event, dict) or len(line) > 65536: raise ValueError('Bad placement event.')
+    _, q = _find_question(d, qid)
+    if not q or not (q.get('status') in ('drafting', 'queued', 'running') or time.time()-(q.get('finished') or q.get('started') or q.get('created') or 0) < PLACEMENT_LOG_S):
+        return dict(ok=True, logged=False)
     f = folder(d)/'placement-log'/f'q{qid}.jsonl'; f.parent.mkdir(parents=True, exist_ok=True)
     with f.open('a') as out: out.write(line+'\n')
     return dict(ok=True)
