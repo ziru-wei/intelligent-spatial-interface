@@ -71,3 +71,15 @@ test('replay projects the exact stream prefix; revisions keep one ID and do not 
  assert.equal(streamResponseAt(text,{h:1}),null);
  assert.equal(at(2).title,'Read','rewinding must restore the earlier prefix');
 });
+
+test('replayed, the text stands by its own version\'s thing, never the earliest part\'s', ()=>{
+  const q={id:9,created:1000,status:'answered'};
+  const later={id:4,question_id:9,part:'text',created:1030,title:'To PRL Lab',body:'b'};                        // the slot's text now: no thing
+  const booklet={id:-5,part_id:4,question_id:9,part:'text',created:1003,withdrawn_at:1032,title:'ATLAS Labs Booklet',body:'b',info:{key:'booklet',box_id:'layout:b'}};
+  const [at10]=presentationResponses([later,booklet],[q],null,new Map(),{id:9,e:10});
+  assert.deepEqual([at10.title,at10.info?.key],['ATLAS Labs Booklet','booklet']);                            // by the booklet
+  const [at40]=presentationResponses([{...later,info:undefined},booklet],[q],null,new Map(),{id:9,e:40});
+  assert.deepEqual([at40.title,at40.info],['To PRL Lab',undefined]);                                           // by nothing: it floats
+  const [first]=presentationResponses([{...later,id:1,info:{key:'booklet',box_id:'layout:b'},part:'ui',highlight:{}},{...later,id:4}],[q],null,new Map(),{id:9,e:40});
+  assert.equal(first.info,undefined);                                                                           // not the earliest part's
+});

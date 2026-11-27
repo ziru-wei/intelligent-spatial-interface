@@ -316,19 +316,26 @@ def add_trace(d, qid, step):
         _write(d, c)
     return dict(ok=True)
 
-def set_audio(d, qid, data, started_ms, video_t=None, video_at_ms=None, video_end_t=None, video_end_at_ms=None, video_rate=None, asr=None):
+def set_audio(d, qid, data, started_ms, video_t=None, video_at_ms=None, video_end_t=None, video_end_at_ms=None, video_rate=None, asr=None, of=None):
     """A spoken question's recording (what the microphone heard, a 16 kHz WAV), kept beside its conversations (agent/audio/<id>.wav,
     in the space: local, never committed) with when it began against the question (`at`, s since the question began), so a replay
     plays it in step and can recognize it again. video_t, video_at_ms: the video's time when Space went down, and when that was (a
     replay moves the video from there instead of waiting on the first revision); video_end_*: the same when Space was let go, and video_rate:
     how the video went on from there (its playback speed; 0 paused). The question's line on the timeline runs from the one to the other.
-    asr: how speech to text heard it ({split: silence|meaning, fillers: kept|removed, compute: live|final}, src/ui-settings.mjs speechOptions)."""
+    asr: how speech to text heard it ({split: silence|meaning, fillers: kept|removed, compute: live|final}, src/ui-settings.mjs speechOptions).
+    of: another question of the conversation whose recording this is (Replay audio played it again): referred to, not kept twice."""
     c, q = _find_question(d, qid)
     if not q: raise ValueError('Unknown question.')
-    if not (data[:4] == b'RIFF' and data[8:12] == b'WAVE') or len(data) > 40_000_000: raise ValueError('The recording must be a WAV.')
-    folder(d).joinpath('audio').mkdir(exist_ok=True); name = f'audio/{q["id"]}.wav'; folder(d).joinpath(name).write_bytes(data)
-    rate = int.from_bytes(data[28:32], 'little') or 32000   # bytes a second (the WAV header's byte rate)
-    q['audio'] = dict(file='agent/'+name, at=round(started_ms/1000-q['created'], 3), duration=round(max(0, len(data)-44)/rate, 3),
+    if of not in (None, ''):
+        src = next((x for x in c['questions'] if str(x['id']) == str(of)), None)
+        if not (src and src.get('audio', {}).get('file')): raise ValueError('That question has no recording.')
+        file, duration = src['audio']['file'], src['audio'].get('duration', 0)
+    else:
+        if not (data[:4] == b'RIFF' and data[8:12] == b'WAVE') or len(data) > 40_000_000: raise ValueError('The recording must be a WAV.')
+        folder(d).joinpath('audio').mkdir(exist_ok=True); name = f'audio/{q["id"]}.wav'; folder(d).joinpath(name).write_bytes(data)
+        rate = int.from_bytes(data[28:32], 'little') or 32000   # bytes a second (the WAV header's byte rate)
+        file, duration = 'agent/'+name, round(max(0, len(data)-44)/rate, 3)
+    q['audio'] = dict(file=file, at=round(started_ms/1000-q['created'], 3), duration=duration,
                       **(dict(video=dict(t=round(float(video_t), 3), at=round(float(video_at_ms)/1000-q['created'], 3),
                           **(dict(t_end=round(float(video_end_t), 3), at_end=round(float(video_end_at_ms)/1000-q['created'], 3), rate=float(video_rate or 0)) if video_end_t is not None and video_end_at_ms is not None else {})))
                          if video_t is not None and video_at_ms is not None else {}),
@@ -765,11 +772,14 @@ def status(d, cid):
     responses = [dict(r, info=response_info(c, questions[r['question_id']], dict(key=questions[r['question_id']]['info']['key'])))
                  if r.get('part') == 'text' and not r.get('info') and not r.get('dialogue') and not r.get('theme') and questions.get(r.get('question_id'), {}).get('info') else r for r in c['responses']]
     # what an info answer is about has content (the twin's `content` trait: a poster, a screen): its MOD's Mark can say so
+    # (a text version replayed too: it stands by its own thing)
+    with_content = lambda rs, things: [dict(r, info=dict(r['info'], has_content=modos_parts.has_content(things.get(r['info']['box_id'], {}))))
+                                       if (r.get('info') or {}).get('box_id') else r for r in rs]
+    things = None
     if any((r.get('info') or {}).get('box_id') for r in responses):
         import modos_twin
         things = modos_twin.entities(Path(d).parents[1], d)
-        responses = [dict(r, info=dict(r['info'], has_content=modos_parts.has_content(things.get(r['info']['box_id'], {}))))
-                     if (r.get('info') or {}).get('box_id') else r for r in responses]
+        responses = with_content(responses, things)
     # a typed question's withdrawn parts, for replaying how its surface grew (ids of their own: negative, never a live part's)
     gone = [dict(r, question_id=q['id'], id=-(i+1), part_id=r['id']) for i, (q, r) in enumerate((q, r) for q in c['questions'] for r in q.get('withdrawn', []))]   # part_id: the part it is a version of
     def audio(a):   # recordings kept before their length was: their length from the file (16 kHz mono 16-bit)
@@ -791,6 +801,7 @@ def status(d, cid):
         # question's (a version typed again names only where it was asked); its parts are its own
         if q is not root and root.get('revisions'): out['clock'] = [dict(at=r['at'], t=r['t']) for r in root['revisions']]
         if out.get('audio'): out['audio'] = audio(out['audio'])
+        if root.get('audio'): out['input_audio'] = audio(root['audio'])   # the question's own recording, as it was asked (Replay audio plays it)
         out['history'] = [dict(id=v['id'], label=v.get('label'), how=versions.how(v), created=v.get('created'), status=v.get('status'),
                                title=titles.get(v['id']), mods=[dict(id=m, name=names[m][0] if m in names else m, short=names[m][1] if m in names else m) for m in _mods_of(c, v['id'])], asr=(v.get('audio') or {}).get('asr'),
                                pinned=root.get('pinned') == v['id'], shown=v is q) for v in vs]
@@ -798,4 +809,7 @@ def status(d, cid):
         questions_out.append(out)
     responses = [r for r in responses if r.get('question_id') in show or r.get('question_id') not in questions]
     gone = [r for r in gone if r['question_id'] in show]
+    if any((r.get('info') or {}).get('box_id') for r in gone):
+        import modos_twin
+        gone = with_content(gone, things if things is not None else modos_twin.entities(Path(d).parents[1], d))
     return dict(connected=busy or time.time()-bridge_seen.get(str(d), 0) < 40, questions=questions_out, responses=responses, withdrawn=gone)

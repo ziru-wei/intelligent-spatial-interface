@@ -4,7 +4,8 @@
 //   const s=createSpeech({onText({text, utterances, final}), onError(message)}); await s.start(); … await s.stop() → the final text
 //   s.recording → {wav: Blob, started: epoch ms} of what was heard (kept with the question, in the space only)
 //   s.release() closes the microphone, which stays open between questions with a short pre-roll
-//   await s.start({from: url, onEnded}) recognizes a recording instead of the microphone, played aloud as it goes (a replay heard again)
+//   await s.start({from: url, onEnded, onPlay}) recognizes a recording instead of the microphone, played aloud as it goes (a replay heard
+//   again); onPlay: the moment it begins
 export const RATE=16000,PACKET=RATE/5;   // 200 ms
 
 // The worklet hands the microphone's samples over as they come (128 at a time).
@@ -68,12 +69,12 @@ export function createSpeech({onText=()=>{},onError=()=>{},options=()=>({})}={})
     /** What was heard since start (the microphone or the recording), as a WAV, and when it began. */
     get recording(){const n=heard.reduce((a,b)=>a+b.length,0);if(!n)return null;const all=new Float32Array(n);let o=0;for(const b of heard){all.set(b,o);o+=b.length;}
       return {wav:wavOf(pcm16(all)),started,asr:used};},
-    async start({from=null,onEnded=()=>{}}={}){
+    async start({from=null,onEnded=()=>{},onPlay=()=>{}}={}){
       running=true;heard=[];buf=[];id=null;sent=Promise.resolve();
       opened=open();opened.catch(e=>onError(e.message));
       if(from){   // a recording heard again (played aloud as it goes)
         source='play';play=await graph('play');const data=await (await fetch(from)).arrayBuffer(),src=play.ctx.createBufferSource();src.buffer=await play.ctx.decodeAudioData(data);
-        src.connect(play.node);src.connect(play.ctx.destination);src.onended=()=>onEnded();play.src=src;started=Date.now();listening=true;src.start();}
+        src.connect(play.node);src.connect(play.ctx.destination);src.onended=()=>onEnded();play.src=src;started=Date.now();listening=true;src.start();onPlay();}
       else{source='mic';const before=!!mic;await openMic();
         // what was heard just before (the pre-roll) is the question's beginning
         const pre=before?ring.splice(0):[],n=pre.reduce((a,b)=>a+b.length,0);buf.push(...pre);heard.push(...pre);started=Date.now()-n/RATE*1000;listening=true;}

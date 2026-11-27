@@ -83,7 +83,9 @@ export function presentationResponses(records,questions,hold,deliveries=new Map(
     // whether the text's theme is the user's focus: as logged up to the moment replayed (else its last); no theme, in focus
     const textFocus=!text?true:(()=>{const log=text.focus_log||[];if(!log.length)return text.theme?.focus!==false;const upTo=typing?.id===qid?(q?.created??0)+typing.e+1e-6:Infinity;
       let f=log[0][1];for(const [t,v] of log)if(t<=upTo)f=v;return f;})();
-    output.push({...base,title:text?.title||'',body:text?.body||'',items:text?.items||[],anchor:text?.anchor||null,...(text?.text_ui?{text_ui:text.text_ui}:{}),...(text?.dialogue?{dialogue:text.dialogue}:{}),...(text?.text_mod?{text_mod:text.text_mod}:{}),
+    // what the text stands by and how it is written are the text version's own (the version shown at that moment), never another part's
+    const {info:_i,text_ui:_u,dialogue:_d,text_mod:_m,...rest}=base;
+    output.push({...rest,title:text?.title||'',body:text?.body||'',items:text?.items||[],anchor:text?.anchor||null,...(text?.info?{info:text.info}:{}),...(text?.text_ui?{text_ui:text.text_ui}:{}),...(text?.dialogue?{dialogue:text.dialogue}:{}),...(text?.text_mod?{text_mod:text.text_mod}:{}),
       findmy:pick('findmy'),weather:pick('weather'),highlight:pick('highlight'),control:pick('control'),action:pick('action'),...(animation?{animation}:{}),weather_identity:(w=>w&&`${w.id}@${w.updated_at??''}`)(uis.find(r=>r.weather))??ui?.id,
       // each kind keeps its own MOD's metadata (what it declared it draws, modos/ui-rules.mjs)
       mods:Object.fromEntries(['findmy','weather','highlight','control','action'].map(k=>[k,uis.find(r=>r[k])?.mod]).filter(([,m])=>m)),part:'presentation',layout_slot:0,

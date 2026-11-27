@@ -331,3 +331,14 @@ class TextOfItsThemeTest(unittest.TestCase):
             t(1, 'streaming', 'To PRL', theme={'ids': [2], 'focus': True}); t(2, 'complete', 'To PRL')     # another theme's text, written anew
             r = store.status(d, c['id'])['responses'][0]
             self.assertEqual(r['title'], 'To PRL'); self.assertIsNone(r.get('info'))                    # by no thing: it floats in view
+
+class ReplayAudioRecordingTest(unittest.TestCase):
+    def test_a_replay_audio_version_refers_to_its_questions_recording(self):
+        with tempfile.TemporaryDirectory() as tmp, store.lock:
+            d = Path(tmp); c = store.create(d); wav = b'RIFF' + b'\0'*4 + b'WAVEfmt ' + b'\0'*16 + b'data' + b'\0'*3204
+            a = store.draft(d, c['id'], None, 0, 1.0, 'what is this'); store.set_audio(d, a['id'], wav, a['created']*1000-600, asr={'split': 'silence', 'compute': 'final'})
+            b = store.draft(d, c['id'], None, 0, 1.0, 'what is this')
+            kept = store.set_audio(d, b['id'], b'', b['created']*1000-600, asr={'split': 'silence'}, of=a['id'])
+            self.assertEqual(kept['file'], store.read(d, c['id'])['questions'][0]['audio']['file'])            # the same file, not a copy
+            self.assertFalse((d/'agent'/'audio'/f"{b['id']}.wav").exists())
+            self.assertEqual(store.read(d, c['id'])['questions'][0]['audio']['asr']['compute'], 'final')

@@ -769,12 +769,16 @@ let again=null;const replacing=new Map();
 const startReplay=q=>agentApi('/api/agent/questions/start-replay',{conversation:agent.conversation,of:q.root??q.id}),endReplay=()=>agentApi('/api/agent/questions/end-replay',{}).catch(()=>{});
 async function rerun(q){
   pause();stillTyped=null;$('tooltip').hidden=true;await startReplay(q);await at(typedOf(q).t0);
-  again={id:q.id,wasLive:liveMode,mark:{t:session.frames[index].t,at:Date.now()}};liveMode=true;showLive();spoken={text:'',at:0,definite:0};$('ask-input').value='';showMic(true);$('play').click();
+  again={id:q.id,wasLive:liveMode,mark:{t:session.frames[index].t,at:Date.now()}};liveMode=true;showLive();spoken={text:'',at:0,definite:0};$('ask-input').value='';showMic(true);
+  // the video moves as it moved when asked: from Space down, the recording's pre-roll (video.at − at of the question's own recording,
+  // input_audio: a version shown may be a Replay audio of it) after its first sound
+  const input=q.input_audio||q.audio,preRoll=Math.max(0,(input.video?.at??input.at)-input.at),go=()=>{if(!again||again.id!==q.id)return;again.mark.at=Date.now();if(!playing)$('play').click();};
   const done=async()=>{if(!again)return;const was=again;again=null;was.mark.end={t:session.frames[index].t,at:Date.now(),rate:playing?speed:0};showMic(false);
     const text=(await speech.stop()).trim(),recording=speech.recording;liveMode=was.wasLive;showLive();$('ask-input').value='';
     if(!text){dropDraft();endReplay();return;}
-    const nq=await askSpoken(text,recording,was.mark);if(nq)replacing.set(nq.id,{of:was.id,how:'replay-audio'});else endReplay();};   // the old one goes once the new one is answered
-  try{await speech.start({from:new URL(q.audio.file,sessionURL).href,onEnded:done});}
+    // the new answer's recording is the question's own (not kept again): what was played, when, and how it was heard
+    const nq=await askSpoken(text,recording,was.mark,was.id);if(nq)replacing.set(nq.id,{of:was.id,how:'replay-audio'});else endReplay();};   // the old one goes once the new one is answered
+  try{await speech.start({from:new URL(input.file,sessionURL).href,onEnded:done,onPlay:()=>setTimeout(go,preRoll*1000)});}
   catch(e){const was=again;again=null;showMic(false);endReplay();if(was){liveMode=was.wasLive;showLive();}$('ask-status').textContent='Speech: '+e.message;}
 }
 // The keyboard button (left of play) opens the typing row (the ask box and Answer while typing); closed, only the words said show.
@@ -1700,10 +1704,10 @@ document.addEventListener('keyup',async e=>{
   showSpeaking(false);showMic(false);const text=(await speech.stop()).trim(),recording=speech.recording;liveMode=h.wasLive;showLive();
   $('ask-input').value='';if(text)askSpoken(text,recording,h.mark);else dropDraft();});
 // A spoken question finished as said: the draft asked (or asked anew if no revision went), its recording kept; nothing held or shown.
-async function askSpoken(text,recording,mark=null){
+async function askSpoken(text,recording,mark=null,of=null){   // of: the question whose recording this is (Replay audio)
   try{await liveDraft.chain;const q=liveDraft.id!=null?await agent.askDraft(liveDraft.id,text,{read_s:READ_S})
       :await agent.ask(index,session.frames[index].t,text,{read_s:READ_S},{selection:computeSelection()?.selected||null,selection_mode:selectionMode});
-    endDraft();if(EXAMPLE)askedHere.add(q.id);if(recording)await agent.setAudio(q.id,recording.wav,recording.started,mark,recording.asr);return q;}
+    endDraft();if(EXAMPLE)askedHere.add(q.id);if(recording)await agent.setAudio(q.id,of!=null?null:recording.wav,recording.started,mark,recording.asr,of);return q;}
   catch(err){$('ask-status').textContent='Error: '+err.message;return null;}}
 // The words being said, their end in view, with the marks (src/recompute-marks.mjs) from the draft's runs, read again as it is revised.
 let speechMarks=[],speechThemes=[],marksTimer=null;
