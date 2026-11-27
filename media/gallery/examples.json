@@ -492,23 +492,23 @@
    "question": "What do we have in the kitchen? Can I eat you? What's this poster about? Can you send it to Alice? She'll be interested.",
    "answer": {
     "title": "Music Study Poster",
-    "body": "I am a user study where you can scan and sign up."
+    "body": "It is a music lab study you can sign up for."
    },
    "questions": [
     "What do we have in the kitchen? Can I eat you? What's this poster about? Can you send it to Alice? She'll be interested."
    ],
-   "first_question_id": 52,
-   "first_t": 3.1004767080012243,
+   "first_question_id": 55,
+   "first_t": 3.0671382080035983,
    "session": "./spaces/atlas/scenarios/atlas_rec_3/session.json",
    "conversation": "20261126-142023-1795728023239019000",
-   "question_id": 52,
+   "question_id": 55,
    "question_ids": [
-    52
+    55
    ],
-   "frame": 2340,
+   "frame": 2339,
    "t": 53.5149761250068,
-   "latency": 1.08,
-   "since": 1795728087.2833111,
+   "latency": 1.33,
+   "since": 1795750425.4087732,
    "still": "answer-while-what-do-we-have-in-the.jpg",
    "still_at": 1795734240
   },
@@ -523,18 +523,18 @@
    "questions": [
     "What's this? Uh, can you tell me how to get to the PRL from here? And send a message to Alice. Tell her that I'll be late."
    ],
-   "first_question_id": 102,
-   "first_t": 19.095333499994013,
+   "first_question_id": 105,
+   "first_t": 19.1286876249942,
    "session": "./spaces/atlas/scenarios/atlas_rec_2/session.json",
    "conversation": "20261126-142348-1795728228793140000",
-   "question_id": 102,
+   "question_id": 105,
    "question_ids": [
-    102
+    105
    ],
    "frame": 2260,
    "t": 37.690293665989884,
-   "latency": 1.33,
-   "since": 1795728253.243127,
+   "latency": 1.31,
+   "since": 1795750349.908892,
    "still": "answer-while-what-s-this-uh-can-you-tell.jpg",
    "still_at": 1795733839
   },
@@ -695,5 +695,5 @@
    "still_at": 1795632577
   }
  ],
- "updated": 1795734565
+ "updated": 1795750537
 }
