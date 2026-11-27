@@ -342,3 +342,16 @@ class ReplayAudioRecordingTest(unittest.TestCase):
             self.assertEqual(kept['file'], store.read(d, c['id'])['questions'][0]['audio']['file'])            # the same file, not a copy
             self.assertFalse((d/'agent'/'audio'/f"{b['id']}.wav").exists())
             self.assertEqual(store.read(d, c['id'])['questions'][0]['audio']['asr']['compute'], 'final')
+
+class BridgeHolderTest(unittest.TestCase):
+    def test_a_claim_is_a_live_bridges_only_and_a_stale_servers_bridge_is_stopped(self):
+        import json, subprocess, server
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)/'atlas'/'scenarios'/'r'; (d/'agent').mkdir(parents=True)
+            other = subprocess.Popen(['sleep', '30'])                                                  # alive, but not a bridge (a pid given again)
+            try:
+                (d/'agent'/'.bridge.pid').write_text(json.dumps({'pid': other.pid, 'by': 'server'}))
+                self.assertIsNone(server.bridge_holder(d))
+                self.assertEqual(server.stop_stale_bridges(Path(tmp)), []); self.assertIsNone(other.poll())   # never a process that is not a bridge
+                self.assertFalse((d/'agent'/'.bridge.pid').exists())                                    # its stale claim is cleared
+            finally: other.kill()

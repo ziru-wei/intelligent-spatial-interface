@@ -9,6 +9,7 @@ import {createDecisionModule,jevEngine} from '../modos/decision.mjs';
 import {lunaAnswer} from './luna-answer.mjs';
 import {geminiAnswer} from './gemini-answer.mjs';
 import {answerSettings} from './answer-settings.mjs';
+import {claim,release,sessionDir} from './bridge-lock.mjs';
 import {resolveApiKey,resolveGeminiApiKey} from './api-key.mjs';
 const arg=(name,fallback)=>{const i=process.argv.indexOf('--'+name);return i>0?process.argv[i+1]:fallback;};
 const url=arg('url','http://127.0.0.1:8766'),session=arg('session','./spaces/demo/scenarios/demo/session.json');
@@ -24,6 +25,12 @@ async function api(p,body){
   const data=await r.json();if(!r.ok)throw Object.assign(Error(data.error||r.statusText),{status:r.status});return data;
 }
 process.title='modos-agent';   // its name (the editor is modos-system, the speech relay modos-speech), its terminal's title too
+// One bridge per session (scripts/bridge-lock.mjs): another live bridge answering this session, this one leaves (two would each keep
+// their own live state and answer the same draft's revisions in turn)
+const dir=sessionDir(session,fileURLToPath(new URL('../',import.meta.url)));
+{const c=claim(dir,{by:process.env.MODOS_BRIDGE_BY||'hand',parent:Number(process.env.MODOS_BRIDGE_PARENT)||null});
+  if(!c.ok){console.log(`modos-agent: bridge ${c.holder} already answers ${session}; leaving`);process.exit(0);}}
+process.on('exit',()=>release(dir));for(const sig of ['SIGTERM','SIGINT','SIGHUP'])process.on(sig,()=>process.exit(0));
 if(process.stdout.isTTY)process.stdout.write('\x1b]0;modos-agent\x07');
 console.log(`modos-agent · Jev + ${provider} ${model} (${effort}) · one bridge, two parallel branches\n${session} · ${url}`);
 // The first call to the language model on a new connection is several seconds slower than later ones: warm it up at start, so the
@@ -41,8 +48,8 @@ const CODE=[new URL('./',import.meta.url),new URL('../modos/',import.meta.url)].
 const stamp=()=>CODE.map(f=>{try{return statSync(f).mtimeMs;}catch{return 0;}}).join(),born=stamp();
 function renewIfChanged(){
   if(stamp()===born)return false;console.log('  code changed: running a fresh bridge');
-  const child=spawn(process.execPath,process.argv.slice(1),{stdio:'inherit'});
-  for(const sig of ['SIGTERM','SIGINT','SIGHUP'])process.on(sig,()=>child.kill(sig));
+  const child=spawn(process.execPath,process.argv.slice(1),{stdio:'inherit',env:{...process.env,MODOS_BRIDGE_PARENT:String(process.pid)}});
+  for(const sig of ['SIGTERM','SIGINT','SIGHUP']){process.removeAllListeners(sig);process.on(sig,()=>child.kill(sig));}
   child.on('exit',code=>process.exit(code??0));return true;
 }
 for(;;){

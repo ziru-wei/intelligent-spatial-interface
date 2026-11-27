@@ -28,3 +28,4 @@ editor/agent-config.local.json
 visionos/SpaceData/
 visionos/**/xcuserdata/
 visionos/**/*.xcuserstate
+editor/spaces/**/agent/.bridge.pid

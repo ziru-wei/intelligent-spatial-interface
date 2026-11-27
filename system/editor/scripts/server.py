@@ -65,7 +65,7 @@ GET  /api/vision/space?space=&revision=  /colors  /color?file=  /settings?headse
 POST /api/agent/questions in a live session (session.json live: true) carries {pose: {position, quaternion}} instead of a recorded frame;
 recordings must exist in private/<scene>/recordings/; a session is a scenario's spaces/<space>/scenarios/<take>/session.json.
 """
-import hmac, ipaddress, json, math, posixpath, re, secrets, shlex, shutil, subprocess, sys, threading, time
+import hmac, ipaddress, json, math, os, posixpath, re, secrets, shlex, shutil, signal, subprocess, sys, threading, time
 from urllib.parse import urlsplit, parse_qs, unquote
 from functools import partial
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
@@ -110,12 +110,35 @@ def agent_command(session, host):
 # Bridges the editor started (POST /api/agent/bridge): one per scene, so a Gallery example (or the Demo) can be asked again without a
 # terminal. Not started when a bridge is already polling that scene (one started by hand, or by demos/gallery.mjs).
 bridges = {}
+# One bridge per session (scripts/bridge-lock.mjs): the bridge answering a session holds `agent/.bridge.pid` ({pid, by}).
+def bridge_holder(d):
+    """The live bridge holding session folder d: {pid, by}, or None (no claim, or its process gone or not a bridge)."""
+    f = Path(d)/'agent'/'.bridge.pid'
+    try: held = json.loads(f.read_text()); pid = int(held['pid'])
+    except (OSError, ValueError, KeyError, TypeError): return None
+    try: os.kill(pid, 0)
+    except PermissionError: pass
+    except OSError: return None
+    try: cmd = subprocess.run(['ps', '-p', str(pid), '-o', 'command='], capture_output=True, text=True, timeout=5).stdout
+    except (OSError, subprocess.SubprocessError): return None
+    return dict(pid=pid, by=held.get('by')) if re.search(r'modos-agent|agent-bridge', cmd) else None
+def stop_stale_bridges(root=None):
+    """On start: the bridges a server before this one started and left running are stopped (a bridge started by hand is left)."""
+    stopped = []
+    for f in Path(root or ROOT/'spaces').glob('*/scenarios/*/agent/.bridge.pid'):
+        held = bridge_holder(f.parent.parent)
+        if held and held['by'] == 'server':
+            try: os.kill(held['pid'], signal.SIGTERM); stopped.append(held['pid'])
+            except OSError: pass
+        if not held or held['by'] == 'server': f.unlink(missing_ok=True)
+    return stopped
 def start_bridge(session, host):
     d = session_dir(session); key = str(d)
     if key in bridges and bridges[key].poll() is None: return dict(started=False, running=True)
-    if time.time()-store.bridge_seen.get(key, 0) < 30: return dict(started=False, running=True)
+    if bridge_holder(d) or time.time()-store.bridge_seen.get(key, 0) < 30: return dict(started=False, running=True)
     log = open(d/'agent'/'bridge.log', 'ab') if (d/'agent').is_dir() else subprocess.DEVNULL
-    bridges[key] = subprocess.Popen(shlex.split(agent_command(session, host)), cwd=ROOT, stdout=log, stderr=log, start_new_session=True)
+    bridges[key] = subprocess.Popen(shlex.split(agent_command(session, host)), cwd=ROOT, stdout=log, stderr=log, start_new_session=True,
+                                    env={**os.environ, 'MODOS_BRIDGE_BY': 'server'})
     return dict(started=True, running=True)
 def stop_bridges():
     for p in [*bridges.values(), *asr.values()]:
@@ -515,6 +538,7 @@ if __name__ == '__main__':
     # every space with an initial state starts from it (scripts/reset_space.py): the same start for every recording
     for name, done in reset_space.reset_all().items(): print(f'modos-system: {name} reset to its initial state' + (f': {len(done)} change(s): ' + '; '.join(done) if done else ' (no change)'), flush=True)
     port = int(args[0]) if args else 8766
+    for pid in stop_stale_bridges(): print(f'modos-system: stopped bridge {pid}, left running by a server before', flush=True)
     if lan: LAN_TOKEN = lan_token()
     http = Server(('0.0.0.0' if lan else '127.0.0.1', port), partial(Handler, directory=str(SITE)))
     if sys.stdout.isatty(): sys.stdout.write('\x1b]0;modos-system\x07')   # its terminal's title (the agent bridge's is modos-agent)
@@ -522,7 +546,7 @@ if __name__ == '__main__':
     print(f'modos-system: {home}'+(' (also on the local network: agent API only, token in agent-config.local.json visionToken)' if lan else ''), flush=True)
     if sys.stdout.isatty() and '--no-open' not in sys.argv[1:] and shutil.which('open'): subprocess.Popen(['open', home])   # the main page
     about.watch()   # About › ModOS follows the draft's Abstract
-    import atexit, signal; atexit.register(stop_bridges)
+    import atexit; atexit.register(stop_bridges)
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))   # stopped (kill): the bridges it started stop with it
     try: http.serve_forever()
     finally: stop_bridges()
