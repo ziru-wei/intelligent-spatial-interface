@@ -282,7 +282,11 @@ const INFO_FLOAT={gap:.04,maxWidth:1.2,parallel:80,moveAbove:.3};
 // view within ON_FACE.angle of the face's normal: a booklet lying on the table, looked down at), the panel lies in the face's plane,
 // beside it; else (far, pointing at it, from the side) it stands beside the box turned to the eye. Less than ON_FACE.visible of it in
 // view, it is no panel by the box: the text floats in view.
-const ON_FACE={near:1.2,angle:35,visible:.25};
+const ON_FACE={near:1.2,angle:35,visible:.25,readable:.8};
+// A panel by its thing stays only while it can be read in the user's view (the camera view, as drawn): in view, a quarter of it at
+// least seen, its letters at least ON_FACE.readable of the text's target size (TEXT_VIEW.targetPx); else the text floats in view.
+const readableByThing=(pose,camera,viewport,response)=>{const m=textViewMetrics(centeredPose(pose,response.aspect||.45),camera,viewport,response.textMetrics);
+  return m.inView&&m.minPx>=TEXT_VIEW.targetPx*ON_FACE.readable;};
 /** A floating panel's yaw: parallel to the box's upright face toward the viewer (it reads as belonging to the box, and its lines look as
  *  level as the box's edges; turned toward the eye instead, an upright panel seen from below slants on screen) when that face is within
  *  parallelDeg of turning to the eye from where the panel is; else turned to the eye. */
@@ -299,7 +303,7 @@ async function infoPlacement(response,ctx){
   const t=ctx.infoTarget?.(response);if(!t)return null;
   const camera=ctx.frameCamera(response.frame),viewport=ctx.viewport(),aspect=response.aspect||.45,eye=camera.position,previous=response.previousPose;
   const mine=previous?.infoBox===t.id&&!previous.unreadable;
-  if(mine&&previous.infoSettled)return {...previous,reusedSurface:true};
+  if(mine&&previous.infoSettled&&readableByThing(previous,camera,viewport,response))return {...previous,reusedSurface:true};
   if(response.allowSearch===false)return mine?{...previous,reusedSurface:true}:unavailable(eye,camera.getWorldQuaternion(new THREE.Quaternion()),'Awaiting surface search');
   response.onSearch?.();
   const center=new THREE.Vector3(...t.center);
@@ -321,10 +325,10 @@ async function infoPlacement(response,ctx){
   // A float stays where it was put, unless it did not fit the view then: it keeps looking, and moves only to a spot that fits and is
   // not well above the eye (INFO_FLOAT.moveAbove; looking up, nearly all that fits is above the eye, and text high above the line of
   // sight is worse than text a little past the edge of the view). Once in view it stays.
-  if(mine&&previous.kind==='info-float'&&previous.viewMetrics?.inView)return {...previous,reusedSurface:true};
+  if(mine&&previous.kind==='info-float'&&readableByThing(previous,camera,viewport,response))return {...previous,reusedSurface:true};
   const float=await floatNearBox(response,ctx,t);
-  if(!float)return mine&&previous.kind==='info-float'&&previous.viewMetrics?.visible>=ON_FACE.visible?{...previous,reusedSurface:true}:null;   // floats in view
-  if(mine&&previous.kind==='info-float'&&(!float.viewMetrics?.inView||float.position.y-eye.y>INFO_FLOAT.moveAbove))return {...previous,reusedSurface:true};
+  if(!float)return null;   // no panel by the thing can be read in view: the text floats in view
+  if(mine&&previous.kind==='info-float'&&readableByThing(previous,camera,viewport,response)&&float.position.y-eye.y>INFO_FLOAT.moveAbove)return {...previous,reusedSurface:true};
   return {...float,...(spot?{infoSpot:spot}:{})};   // infoSpot: the best surface spot's score, for the record
 }
 // Floating next to the box, in the box's own plane (turned by floatYaw, a little in front of its face): beside, below, above or at a
@@ -376,7 +380,7 @@ async function floatNearBox(response,ctx,t){
     const visible=c.metrics.inView&&ctx.visible?visibleFraction(await ctx.visible(response.frame,footprintPoints(c.pose,c.aspect,8,4),{staticSurface:false})):c.metrics.inView?1:0,cost=c.cost+2*(1-visible);
     if(!best||cost<best.cost)best={cost,pose:{...c.pose,viewMetrics:{...c.metrics,points:undefined,visible}}};
   }
-  return best&&best.pose.viewMetrics.visible>=ON_FACE.visible?best.pose:null;   // too little of it seen: no panel by the box
+  return best&&best.pose.viewMetrics.visible>=ON_FACE.visible&&best.pose.viewMetrics.minPx>=TEXT_VIEW.targetPx*ON_FACE.readable?best.pose:null;   // too little of it seen, or too small to read: no panel by the box
 }
 // The text form a MOD declares for its text slot (modos-system-design.md 4.4): Embedded Text when the surface scores ≥ 0.5, else
 // Floating Text (modos/ui-rules.mjs decides; response.text_ui from compose). surface.score, 0-1: the spot's clean background (the

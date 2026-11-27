@@ -25,9 +25,12 @@ test('no good surface within reach: floats beside the box in its plane, in view,
     assert.equal(pose.kind,'info-float');assert.ok(!pose.unreadable);
     assert.ok(new THREE.Vector3(...box.center).distanceTo(pose.position)<.6);assert.ok(pose.viewMetrics.inView);
     assert.ok(pose.position.y<=1.55+.1);
-    const moved={...c,frameCamera:()=>{const k=camera();k.position.set(1,1.55,.5);k.updateMatrixWorld(true);return k;}};
+    const moved={...c,frameCamera:()=>{const k=camera();k.position.set(.2,1.55,0);k.updateMatrixWorld(true);return k;}};
     const again=await place({...response,frame:1,previousPose:pose},moved);
-    assert.ok(again.position.equals(pose.position));
+    assert.ok(again.position.equals(pose.position));                                                    // still read where it is: it stays
+    const away={...c,frameCamera:()=>{const k=camera();k.position.set(0,1.55,4);k.lookAt(0,1.2,-2);k.updateMatrixWorld(true);return k;}};
+    const left=await place({...response,frame:1,previousPose:pose},away);
+    assert.ok(!left.position.equals(pose.position));                                                    // too small to read from there: not left by the box
   }
 });
 
