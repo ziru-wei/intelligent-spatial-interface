@@ -29,3 +29,4 @@ visionos/SpaceData/
 visionos/**/xcuserdata/
 visionos/**/*.xcuserstate
 editor/spaces/**/agent/.bridge.pid
+editor/spaces/**/agent/placement-log/
