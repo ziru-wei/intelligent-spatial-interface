@@ -4,24 +4,12 @@
   "created": 1794861697.7881322,
   "questions": [
     {
-      "weather_mod": true,
-      "findmy_mod": true,
-      "ego_mod": true,
       "id": 24,
+      "label": "q-1116-6",
       "text": "What is this study about?",
       "frame": 2045,
       "t": 48.59621354099363,
-      "status": "failed",
       "created": 1794861700.8377979,
-      "live": {
-        "read_s": 5.0
-      },
-      "text_response": {
-        "default": true,
-        "weather": true,
-        "findmy": true,
-        "ego": true
-      },
       "selection": {
         "box_id": "layout:kitchen-upper-fridge_0",
         "key": "music-brain user study",
@@ -36,9 +24,10 @@
       "location": {
         "in": "kitchen-2f"
       },
-      "started": 1794861700.840325,
-      "message": "Interrupted: the agent stopped before answering.",
-      "label": "q-1116-6"
+      "live": {
+        "read_s": 5.0
+      },
+      "status": "asked"
     }
   ],
   "responses": []

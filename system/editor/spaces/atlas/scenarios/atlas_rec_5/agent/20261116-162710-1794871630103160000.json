@@ -4,24 +4,12 @@
   "created": 1794871630.103195,
   "questions": [
     {
-      "weather_mod": true,
-      "findmy_mod": true,
-      "ego_mod": true,
       "id": 36,
+      "label": "q-1116-36",
       "text": "How should I stretch after sitting all day?",
       "frame": 329,
       "t": 5.485798749999958,
-      "status": "failed",
       "created": 1794871633.1758249,
-      "live": {
-        "read_s": 5.0
-      },
-      "text_response": {
-        "default": true,
-        "weather": true,
-        "findmy": true,
-        "ego": true
-      },
       "selection": {
         "box_id": "zone:lab-2f",
         "key": "Programmable Reality Lab",
@@ -37,9 +25,10 @@
       "location": {
         "in": "lab-2f"
       },
-      "started": 1794871633.184343,
-      "message": "Interrupted: the agent stopped before answering.",
-      "label": "q-1116-36"
+      "live": {
+        "read_s": 5.0
+      },
+      "status": "asked"
     }
   ],
   "responses": []
