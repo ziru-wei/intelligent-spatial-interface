@@ -70,7 +70,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]   # the editor (system/editor)
 SITE = ROOT.parents[1]                       # the repository, served as the site: the main page at its root
 sys.path.insert(0, str(ROOT/'scripts'))
-import about, agent_store as store, gallery, spaces, composition, hand_cache, info_context, layout, vision, location, twin_entities, recording_video, video_frames
+import about, agent_store as store, gallery, spaces, composition, hand_cache, info_context, layout, vision, location, twin_entities, recording_video, video_frames, study_media, study_sync
 busy = threading.Lock()
 
 def session_dir(session):
@@ -492,6 +492,7 @@ if __name__ == '__main__':
     print(f'modos-system: {home}'+(' (also on the local network: agent API only, token in agent-config.local.json visionToken)' if lan else ''), flush=True)
     if sys.stdout.isatty() and '--no-open' not in sys.argv[1:] and shutil.which('open'): subprocess.Popen(['open', home])   # the main page
     about.watch()   # About › ModOS follows the draft's Abstract
+    study_sync.watch(log=lambda m: print('modos-system: '+m, flush=True))   # the formative study's videos and requests (scripts/study_sync.py)
     import atexit; atexit.register(stop_bridges)
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))   # stopped (kill): the bridges it started stop with it
     try: http.serve_forever()

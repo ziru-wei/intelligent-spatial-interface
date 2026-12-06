@@ -10,5 +10,9 @@
     "appKey": "",
     "accessKey": "",
     "resourceId": "volc.bigasr.sauc.duration"
+  },
+  "study": {
+    "interface": "",
+    "videos": ""
   }
 }
