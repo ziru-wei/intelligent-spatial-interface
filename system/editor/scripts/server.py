@@ -3,7 +3,6 @@
 
 GET  /api/spaces                 spaces with their scan and scenarios, raw recordings in private/<scene>/recordings/, whether the mesh environment exists
 POST /api/spaces {name}          create an empty space
-GET  /api/modos/prompts          the prompts the decision model is asked (modos/prompts.json); POST {change: {decision: {prompt: words}}} edits their words
 POST /api/scenarios {space,take} add a recording as a scenario: import, its own mesh, alignment to the scan (mesh and alignment run
                                  in .venv-mesh; open3d needs numpy < 2)
 GET  /api/components?space=       the component library (components/<id>/, spaces/<space>/components/<id>/)
@@ -25,16 +24,13 @@ POST /api/register {space,take,target?}  align a recording again; target {surfac
 POST /api/align-manual {space,take,toSpace,info}   toSpace from point pairs picked in the editor
 POST /api/rename {take,name}     display name of a recording (spaces/names.json)
 
-Agent (scripts/agent-bridge.mjs runs the ModOS pipeline for one recording and publishes its parts here).
+Agent (scripts/agent-bridge.mjs answers the questions of one recording and posts its answers here).
 Questions and responses live in conversations ("sessions" in the UI), see scripts/agent_store.py:
 GET  /api/agent/command?session=                   pastable shell command that starts the bridge for this scene
 POST /api/agent/bridge {session}                    start that bridge from the editor (a Gallery example), unless one is already polling
 GET  /api/agent/conversations?session=             list (starred: holds a Gallery example); POST /api/agent/conversations {session} creates an empty one
-                                                   (the space reset to its initial state first, unless it is a Gallery example's)
 POST /api/agent/conversations/rename|import         {session,conversation,name} (the user's name: no longer the first question's) | {session,data}; GET …/export?session=&conversation=
-POST /api/agent/questions/start-replay {session,conversation,of}  before answering `of` again: the space as it was when `of` was asked (its
-                                                   state; else the initial state), the live state kept; …/end-replay: the live state back
-POST /api/agent/questions/replay {session,conversation,of,new,how}  (the live state back, then) an answered question made again from `of`'s input (Rerun, a replay,
+POST /api/agent/questions/replay {session,conversation,of,new,how}  an answered question made again from `of`'s input (Rerun, a replay,
                                                    a Gallery re-ask) joins its replay history (scripts/versions.py); …/pin {id}: a version pinned as
                                                    the best (again: unpinned); …/view {id|root}: the version looked at in the history, shown
                                                    meanwhile; …/delete {id, whole?}: a version, or (whole) the question with its history
@@ -43,18 +39,19 @@ POST /api/gallery/still {session,conversation,example,image}  a still of an exam
                                                    again (conversation keep) takes the old one's place in its conversation
 POST /api/gallery/add {session,conversation,ids}      a new example: answered questions (one, or several in a row), tagged where they are
 POST /api/asr/relay                                 speech to text: starts scripts/asr-relay.mjs (Doubao) if needed; {url}
-POST /api/agent/drafts {session,conversation,id?,frame,t,text,pause?,selection?}   answer while typing: a draft's revision (…/drafts/ask {id,text}, …/drafts/cancel {id}); POST /api/agent/questions/audio?session=&id=&started= (body: WAV) a spoken question's recording; GET /api/agent/questions/runs?id= (a typed question's trace per revision); GET /api/agent/questions/rev?id=; POST /api/agent/responses/retract {question_id,keys,rev}
-GET  /api/agent/themes?session=&id=   the theme book of a question's conversation (modos/themes.mjs); POST /api/agent/themes {session,question_id,themes}
-POST /api/agent/responses/retract {session,question_id,keys,rev}   a draft's parts withdrawn (by part_key); …/responses/stale {…,stale}: left in view, dimmed; …/responses/writing {…,writing}: being written anew
-POST /api/agent/questions {session,conversation,frame,t,text,live?,selection?,selection_mode?}   ask at a frame (live = asked during playback); POST /api/agent/questions/delete
+POST /api/agent/drafts {session,conversation,id?,frame,t,text,pause?,selection?}   a question typed or said: a revision (…/drafts/ask {id,text}: asked;
+                                                   …/drafts/cancel {id}: dropped); POST /api/agent/questions/audio?session=&id=&started= (body: WAV) a spoken question's recording
+POST /api/agent/questions {session,conversation,frame,t,text,live?,selection?}   ask at a frame (live = asked during playback); POST /api/agent/questions/delete
 GET  /api/agent/status?session=&conversation=       bridge connected + the conversation's questions and responses
 GET  /api/agent/questions/next?session=            bridge long-poll (≤25 s); POST /api/agent/questions/trace {session,id,step}, …/done {session,id,message,duration}
-GET  /api/agent/info?session=&question_id=&key=       one info key's value (scripts/info_context.py payload); POST /api/agent/questions/info
-                                                   {session,id,key,interaction_id?,source}: the info item a question was answered with
-                                                   at the question being answered, else at the frame the editor shows (POST /api/agent/state)
-POST /api/agent/placement-log {session,question_id,event}  debug: one placement event of an answer (agent/placement-log/q<id>.jsonl)
-POST /api/agent/responses {session,…}              UI/full text; text streams use {part:'text',stream:{seq,status}} snapshots
-Static files: the repository as it is laid out, its root the main page (index.html: Demo, Gallery, Vocabulary, About), the editor
+GET  /api/agent/context?session=&question_id=        what is known around a question: its words and moment, the conversation before it, where the
+                                                   user is and looks, what they selected
+GET  /api/agent/frame?session=&question_id=          the camera frame at the question (JPEG)
+GET  /api/agent/info?session=&question_id=&key=       one info key's value (scripts/info_context.py payload)
+GET  /api/video?session=&file=                     a source file of an RGB-only recording's video, with range requests
+                                                   (scripts/recording_video.py: in the recording's folder or its video store)
+POST /api/agent/responses {session,question_id,title,body}   an answer (plain text)
+Static files: the repository as it is laid out, its root the main page (index.html: Demo, Gallery, About), the editor
 under /system/editor/ (framed by the main page; opened on its own it goes to the main page), the Gallery's examples under
 /media/gallery/, About's text under /context/about/ (scripts/about.py); nothing else (no dot folders, private/, logs or agent-config.local.json). Started from a terminal, it opens the main
 page in the browser (--no-open: not).
@@ -65,7 +62,7 @@ GET  /api/vision/space?space=&revision=  /colors  /color?file=  /settings?headse
 POST /api/agent/questions in a live session (session.json live: true) carries {pose: {position, quaternion}} instead of a recorded frame;
 recordings must exist in private/<scene>/recordings/; a session is a scenario's spaces/<space>/scenarios/<take>/session.json.
 """
-import hmac, ipaddress, json, math, os, posixpath, re, secrets, shlex, shutil, signal, subprocess, sys, threading, time
+import hmac, ipaddress, json, math, mimetypes, os, posixpath, re, secrets, shlex, shutil, signal, subprocess, sys, threading, time
 from urllib.parse import urlsplit, parse_qs, unquote
 from functools import partial
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
@@ -73,9 +70,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]   # the editor (system/editor)
 SITE = ROOT.parents[1]                       # the repository, served as the site: the main page at its root
 sys.path.insert(0, str(ROOT/'scripts'))
-import reset_space, about, agent_store as store, gallery, spaces, composition, weather, findmy, hand_cache, info_context, layout, vision, location, modos_context, modos_registry, modos_twin, modos_parts, modos_prompts
+import about, agent_store as store, gallery, spaces, composition, hand_cache, info_context, layout, vision, location, twin_entities, recording_video, video_frames
 busy = threading.Lock()
-MOCK_CONTEXT = ROOT/'agent'/'mock-context.json'
 
 def session_dir(session):
     """Resolve a session's URL path to its folder, refusing anything else: relative to the editor (./spaces/<space>/scenarios/<take>/session.json,
@@ -147,7 +143,7 @@ def stop_bridges():
 # Speech to text for the ask box (scripts/asr-relay.mjs, design doc 12.8): one relay to Doubao's streaming recognition, on 127.0.0.1,
 # started when the editor first needs it; its keys are read by the relay from agent-config.local.json (doubaoAsr), never sent here.
 asr = {}
-ASR_PORT = 8767
+ASR_PORT = 8767   # the server's port + 1 (set on start)
 def start_asr():
     cfg = ROOT/'agent-config.local.json'
     try: keys = json.loads(cfg.read_text()).get('doubaoAsr') if cfg.is_file() else None
@@ -167,23 +163,22 @@ def frame_pose(d, frame):
     forward = [-(2*(x*z+y*w)), -(2*(y*z-x*w)), -(1-2*(x*x+y*y))]
     return dict(frame=frame, t=f['t'], position=f['position'], quaternion=f['quaternion'], forward=forward)
 
-def agent_context(session, groups=None, question_id=None):
+def agent_context(session, question_id):
+    """What is known around a question, for the agent: its words and moment, the conversation's questions and answers before it, where
+    the user is and looks (scripts/location.py), what they selected, and the user's pose then."""
     d = session_dir(session)
-    ctx = weather.context(d, groups)
     with store.lock:
-        conversation, running = store._find_question(d, question_id) if question_id is not None else store.running_question(d)
-        if question_id is not None and running is None: raise ValueError('Unknown question.')
-        live = store.editor_state.get(str(d))
-        ctx['conversation'] = store.conversation_context.snapshot(conversation, running)
-        # The information box the user selected when asking, and the info item of the previous turn (a follow-up may be about it).
-        if running and running.get('selection'): ctx['selection'] = running['selection']
-        # Where the user is: the zone they are in, one they face (scripts/location.py), and what "here" / "this lab" mean.
-        if running and running.get('location'): ctx['location'] = location.context(d, running['location'])
-        if store.active_info(conversation, running): ctx['active_info'] = store.active_info(conversation, running)
-    if running:
-        ctx['question'] = dict(id=running['id'], text=running['text'], asked_at_s=running['t'])
-        live = dict(frame=running['frame'], t=running['t'], **running['pose']) if running.get('pose') else frame_pose(d, running['frame'])
-    ctx['user'] = dict(ctx.get('user', {}), pose=live or 'editor not open on this scene')
+        c, q = store._find_question(d, question_id)
+        if q is None: raise ValueError('Unknown question.')
+        before = [x for x in c['questions'] if x.get('created', 0) < q.get('created', 0) and x.get('status') == 'answered' and not x.get('replay_of')]
+        said = lambda x: [dict(title=r.get('title') or '', body=r.get('body') or '') for r in c['responses'] if r.get('question_id') == x['id']]
+        ctx = dict(question=dict(id=q['id'], text=q['text'], t=q['t'], frame=q['frame']),
+                   conversation=[dict(text=x['text'], t=x['t'], answers=said(x)) for x in before][-12:])
+        if q.get('selection'): ctx['selection'] = q['selection']
+        if q.get('location'): ctx['location'] = location.context(d, q['location'])
+    sm = json.loads((d/'session.json').read_text())
+    if q.get('pose'): ctx['user'] = dict(pose=dict(frame=q['frame'], t=q['t'], **q['pose']))
+    elif sm.get('frames') and 'quaternion' in sm['frames'][0]: ctx['user'] = dict(pose=frame_pose(d, q['frame']))
     return ctx
 
 def next_question(session):
@@ -194,8 +189,7 @@ def next_question(session):
             q = store.take_next(d)
             if q: return q
             if time.time() >= deadline: return {}
-            soon = store.next_draft_in(d)   # a revision waiting for its turn (RECOMPUTE_S) is taken when it comes
-            store.lock.wait(max(.01, min(deadline-time.time(), soon if soon is not None else 1e9)))
+            store.lock.wait(max(.01, deadline-time.time()))
 
 def live_pose(value):
     """A head pose sent by a headset asking live: {position: [x, y, z], quaternion: [x, y, z, w]} in scene coordinates, with its forward."""
@@ -215,8 +209,9 @@ def ask(body, drafting=False):
     space = d.parent.parent; m = json.loads((space/'space.json').read_text()); sem_path = space/(m.get('semantic') or 'scan/semantic.json')
     sem = layout.migrate_information(json.loads(sem_path.read_text())) if sem_path.is_file() else {}
     selection = info_context.selection(space, sem, body.get('selection'), body.get('selection_mode', 'jev'), session=d) if body.get('selection') else None
-    # A recording asked about in the editor: where the recorded camera stands and looks (a headset sends its own).
-    where = location.check(d, body.get('location')) if body.get('location') is not None or sm.get('live') else location.from_camera(d, sm, frame)
+    # A recording asked about in the editor: where the recorded camera stands and looks (a headset sends its own); an RGB-only video
+    # has no camera pose, so nothing is known of where.
+    where = None if sm.get('kind') == 'rgb-video' else location.check(d, body.get('location')) if body.get('location') is not None or sm.get('live') else location.from_camera(d, sm, frame)
     with store.lock:
         if drafting: return store.draft(d, body.get('conversation'), body.get('id'), frame, float(body.get('t', 0)), text, bool(body.get('pause')), selection, pose, where, body.get('utterances'))
         return store.ask(d, body.get('conversation'), frame, float(body.get('t', 0)), text, body.get('live'), selection, pose, where)
@@ -227,11 +222,9 @@ def agent_get(path, session, q):
     with store.lock:
         store._prepare(d)
         if path == '/api/agent/conversations': return store.listing(d)
-        if path == '/api/agent/questions/rev': return store.revision(d, q.get('id', [''])[0])
-        if path == '/api/agent/questions/runs': return store.runs(d, q.get('id', [''])[0])
-        if path == '/api/agent/themes': return store.themes(d, q.get('id', [''])[0])
         if path == '/api/agent/conversations/export': return store.read(d, cid)
         if path == '/api/agent/status': return store.status(d, cid)
+    if path == '/api/agent/context': return agent_context(session, q.get('question_id', [''])[0])
     if path == '/api/agent/info':
         # One info key's value for the bridge (scripts/info_context.py payload): text, or a file's text or bytes.
         with store.lock:
@@ -247,32 +240,20 @@ def agent_post(path, body):
         store._prepare(d)
         if path == '/api/agent/state': store.editor_state[str(d)] = {k: body.get(k) for k in ('conversation', 'frame', 't', 'position', 'quaternion', 'forward')}; return dict(ok=True)
         if path == '/api/agent/conversations':
-            # a new session starts from the space's initial state (scripts/reset_space.py); a Gallery example asked again keeps the
-            # devices demos/gallery.mjs set for it
-            if not body.get('gallery_example') and (d.parents[1]/'modos'/'initial.json').is_file(): reset_space.reset(d.parents[1].name)
             return store.create(d, gallery_example=gallery.clean_tag(body['gallery_example']) if body.get('gallery_example') else None)
         if path == '/api/agent/conversations/delete': out = store.delete_conversation(d, cid); gallery.rebuild(); return out
         if path == '/api/agent/conversations/rename': return store.rename(d, cid, body.get('name'))
         if path == '/api/agent/conversations/import': return store.import_conversation(d, body.get('data'))
         if path == '/api/agent/questions/delete': out = store.delete_question(d, cid, body.get('id'), whole=bool(body.get('whole'))); gallery.rebuild(); return out
-        if path == '/api/agent/questions/replay': out = store.replay_question(d, cid, body.get('of'), body.get('new'), body.get('how') or 'replay-audio'); store.end_replay(d); gallery.rebuild(); return out
-        if path == '/api/agent/questions/start-replay': return store.start_replay(d, cid, body.get('of'))
-        if path == '/api/agent/questions/end-replay': return store.end_replay(d)
+        if path == '/api/agent/questions/replay': out = store.replay_question(d, cid, body.get('of'), body.get('new'), body.get('how') or 'replay-audio'); gallery.rebuild(); return out
         if path == '/api/agent/questions/pin': out = store.pin(d, cid, body.get('id')); gallery.rebuild(); return out
         if path == '/api/agent/questions/view': return store.view(d, cid, body.get('id'), body.get('root'))
         if path == '/api/agent/questions/trace': store.bridge_seen[str(d)] = time.time(); return store.add_trace(d, body.get('id'), body.get('step'))
-        if path == '/api/agent/placement-log': return store.log_placement(d, body.get('question_id'), body.get('event'))
-        if path == '/api/agent/questions/info': return store.set_info(d, body.get('id'), body.get('key'), body.get('interaction_id'), body.get('source'))
         if path == '/api/agent/questions/done': store.bridge_seen[str(d)] = time.time(); return store.finish(d, body.get('id'), body.get('message'), body.get('duration'))
         if path == '/api/agent/responses': return store.add_response(d, body)
-        # Answer while typing (store.draft): Enter asks the draft as typed; clearing the box drops it; the bridge withdraws parts
+        # A question typed or said (store.draft): Enter asks it as typed; ⊘ drops it
         if path == '/api/agent/drafts/ask': return store.finalize(d, cid, body.get('id'), body.get('text'), body.get('live'))
         if path == '/api/agent/drafts/cancel': return store.delete_question(d, cid, body.get('id'))
-        if path == '/api/agent/responses/retract': return store.retract(d, body.get('question_id'), body.get('keys'), body.get('rev'))
-        if path == '/api/agent/themes': return store.set_themes(d, body.get('question_id'), body.get('themes'))
-        if path == '/api/agent/responses/focus': return store.mark_focus(d, body.get('question_id'), body.get('keys'), body.get('focus') is not False, body.get('rev'))
-        if path == '/api/agent/responses/writing': return store.mark_writing(d, body.get('question_id'), body.get('keys'), body.get('writing', True) is not False, body.get('rev'))
-        if path == '/api/agent/responses/stale': return store.mark_stale(d, body.get('question_id'), body.get('keys'), body.get('stale', True) is not False, body.get('rev'))
     raise KeyError(path)
 
 class Server(ThreadingHTTPServer):
@@ -310,6 +291,26 @@ class Handler(SimpleHTTPRequestHandler):
         # Polls (the editor, the agent bridge, the headset's live sync) would drown everything else.
         polled = ('/api/agent/state', '/api/agent/status', '/api/agent/questions/next') + (('/api/vision/settings', '/api/vision/space') if self.command == 'GET' else ('/api/vision/room',))
         if not any(p in self.path for p in polled): super().log_message(fmt, *args)
+    def send_media(self, path, mime):
+        """A file with HTTP range requests (a video element seeks by them), streamed in pieces."""
+        size = path.stat().st_size; start, end = 0, size-1
+        m = re.fullmatch(r'bytes=(\d*)-(\d*)', (self.headers.get('Range') or '').strip())
+        if m and (m.group(1) or m.group(2)):
+            if m.group(1): start = int(m.group(1)); end = min(size-1, int(m.group(2))) if m.group(2) else size-1
+            else: start = max(0, size-int(m.group(2)))
+            if start > end or start >= size:
+                self.send_response(416); self.send_header('Content-Range', f'bytes */{size}'); self.send_header('Content-Length', '0'); self.end_headers(); return
+            self.send_response(206); self.send_header('Content-Range', f'bytes {start}-{end}/{size}')
+        else: self.send_response(200)
+        self.send_header('Content-Type', mime); self.send_header('Accept-Ranges', 'bytes'); self.send_header('Content-Length', str(end-start+1)); self.end_headers()
+        try:
+            with path.open('rb') as f:
+                f.seek(start); left = end-start+1
+                while left > 0:
+                    chunk = f.read(min(1 << 20, left))
+                    if not chunk: break
+                    self.wfile.write(chunk); left -= len(chunk)
+        except (BrokenPipeError, ConnectionResetError): self.close_connection = True   # the video element moved on to another range
     def reply(self, status, body):
         data = json.dumps(body).encode(); self.send_response(status)
         self.send_header('Content-Type', 'application/json'); self.send_header('Content-Length', str(len(data))); self.end_headers(); self.wfile.write(data)
@@ -353,48 +354,33 @@ class Handler(SimpleHTTPRequestHandler):
         if url.path == '/api/agent/command':
             try: return self.reply(200, dict(command=agent_command(session, self.headers.get('Host', '127.0.0.1:8766')), config_path=str(ROOT/'agent-config.local.json'), gemini_setup_command=' '.join(map(shlex.quote,[shutil.which('node') or 'node',str(ROOT/'scripts/gemini-setup.mjs')])), restart_command=' '.join(map(shlex.quote, ['npm', '--prefix', str(ROOT), 'start']))))
             except ValueError as e: return self.reply(400, dict(error=str(e)))
-        if url.path == '/api/modos/entities':
-            # The digital twin's one entity view (scripts/modos_twin.py) for the editor's Space tab (Entities): every entity with its kind,
-            # traits, parent and device, plus the knowledge items attached to it.
+        if url.path == '/api/video':
+            # a source file of an RGB-only recording's video (scripts/recording_video.py), only one its segments name
+            try:
+                d = session_dir(session); path = recording_video.source_path(d, json.loads((d/'session.json').read_text()), q.get('file', [''])[0])
+                return self.send_media(path, mimetypes.guess_type(path.name)[0] or 'video/mp4')
+            except (ValueError, OSError) as e: return self.reply(404, dict(error=str(e)))
+        if url.path == '/api/twin/entities':
+            # The digital twin's one entity view (scripts/twin_entities.py) for the editor's Space tab (Entities): every entity with its
+            # kind, traits, parent and device.
             try:
                 sp = spaces.space_dir(q.get('space', [''])[0]); d = session_dir(session) if session else None
-                ents = modos_twin.entities(sp, d)
-                its = modos_context.items(d or sp, modos_registry.installed(sp, set(ents)))
-                about = {}
-                for it in its:
-                    for a in it['about']: about.setdefault(a, []).append(dict(id=it['id'], type=it['type'], summary=it['summary']))
-                return self.reply(200, dict(entities=[dict(e, knowledge=about.get(e['id'], [])) for e in ents.values()],
-                                            kinds=list(modos_twin.KINDS), traits=list(modos_twin.TRAITS)))
+                return self.reply(200, dict(entities=[dict(e, knowledge=[]) for e in twin_entities.entities(sp, d).values()],
+                                            kinds=list(twin_entities.KINDS), traits=list(twin_entities.TRAITS)))
             except (ValueError, OSError) as e: return self.reply(400, dict(error=str(e)))
         if url.path == '/api/gallery':
             try:
                 with store.lock: return self.reply(200, dict(examples=gallery.rebuild()))
             except (ValueError, OSError) as e: return self.reply(400, dict(error=str(e)))
-        if url.path == '/api/modos/prompts':
-            # The prompts the decision model is asked (scripts/modos_prompts.py), for the pipeline page.
-            return self.reply(200, dict(prompts=modos_prompts.load()))
-        if url.path == '/api/modos/installed':
-            # The space's installed MODs as the pipeline reads them (effective: active variant, settled settings, declarations); the
-            # editor draws every part with these (src/current-mods.mjs).
-            try: return self.reply(200, dict(mods=modos_registry.installed(spaces.space_dir(q.get('space', [''])[0]))))
-            except (ValueError, OSError) as e: return self.reply(400, dict(error=str(e)))
-        if url.path == '/api/modos/mods':
-            # The space's MODs as the editor's MODs tab tailors them (scripts/modos_registry.py catalog).
-            try: return self.reply(200, dict(mods=modos_registry.catalog(spaces.space_dir(q.get('space', [''])[0]))))
-            except (ValueError, OSError) as e: return self.reply(400, dict(error=str(e)))
-        if url.path in ('/api/modos/context', '/api/modos/memory', '/api/modos/items'):   # /memory: the old name
-            # ModOS (modos-system-design.md): the catalog of the question being answered plus the space's MODs, entities and item
-            # summaries; or the bodies of chosen items.
+        if url.path == '/api/agent/frame':
+            # the camera frame at a question's moment (scripts/video_frames.py), for the agent
             try:
-                d = session_dir(session); qid = q.get('question_id', [None])[0]
-                if url.path in ('/api/modos/context', '/api/modos/memory'):
-                    ctx = agent_context(session, [], qid)
-                    keep = {k: ctx[k] for k in ('time', 'conversation', 'selection', 'location', 'active_info', 'question', 'user') if k in ctx}
-                    return self.reply(200, dict(keep, **modos_context.snapshot(d)))
-                mods = modos_context.snapshot(d)['mods']
-                ids = [i for i in q.get('ids', [''])[0].split('|') if i]
-                return self.reply(200, dict(items=[modos_context.body(d, i, mods) for i in ids]))
-            except (ValueError, OSError) as e: return self.reply(400, dict(error=str(e)))
+                d = session_dir(session)
+                with store.lock: _, asked = store._find_question(d, q.get('question_id', [''])[0])
+                if not asked: raise ValueError('Unknown question.')
+                data, mime = video_frames.image(d, asked['frame'])
+                self.send_response(200); self.send_header('Content-Type', mime); self.send_header('Content-Length', str(len(data))); self.end_headers(); self.wfile.write(data); return
+            except (ValueError, OSError, subprocess.SubprocessError) as e: return self.reply(400, dict(error=str(e)))
         if url.path.startswith('/api/agent/'):
             try: return self.reply(200, agent_get(url.path, session, q))
             except KeyError: return self.reply(404, dict(error='Not found'))
@@ -419,54 +405,17 @@ class Handler(SimpleHTTPRequestHandler):
                 with store.lock:
                     if path == '/api/gallery/add': return self.reply(200, gallery.add(session_dir(body.get('session')), body.get('conversation'), body.get('ids')))
                     if path == '/api/gallery/still': return self.reply(200, dict(example=gallery.save_still(session_dir(body.get('session')), body.get('conversation'), body.get('image'), body.get('example'))))
-                    out = gallery.replace(gallery.clean_tag(dict(name=body.get('name')))['name'], body.get('keep'))
-                    if body.get('session'): store.end_replay(session_dir(body['session']))   # the space as before the example was asked again
-                    return self.reply(200, out)
+                    return self.reply(200, gallery.replace(gallery.clean_tag(dict(name=body.get('name'), category='Asked'))['name'], body.get('keep')))
             except (ValueError, OSError, KeyError) as e: return self.reply(400, dict(error=str(e)))
-        if path == '/api/modos/entities':
+        if path == '/api/twin/entities':
             body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))) or b'{}')
             try:
                 sp = spaces.space_dir(body.get('space')); d = session_dir(body['session']) if body.get('session') else None
                 op = body.get('op')
-                if op == 'update': return self.reply(200, dict(entity=modos_twin.update(sp, body.get('id'), body.get('patch'), d)))
-                if op == 'add': return self.reply(200, dict(entity=modos_twin.add(sp, body.get('entity') or {}, d)))
-                if op == 'remove': modos_twin.remove(sp, body.get('id')); return self.reply(200, dict(ok=True))
+                if op == 'update': return self.reply(200, dict(entity=twin_entities.update(sp, body.get('id'), body.get('patch'), d)))
+                if op == 'add': return self.reply(200, dict(entity=twin_entities.add(sp, body.get('entity') or {}, d)))
+                if op == 'remove': twin_entities.remove(sp, body.get('id')); return self.reply(200, dict(ok=True))
                 return self.reply(400, dict(error='op is update, add or remove.'))
-            except (ValueError, OSError) as e: return self.reply(400, dict(error=str(e)))
-        if path == '/api/modos/actions':
-            # An action card's confirm button (Send's confirm): {space, action, message} → sent (mock: the space's outbox).
-            body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))) or b'{}')
-            try: return self.reply(200, modos_parts.send(spaces.space_dir(body.get('space')), body.get('action'), body.get('message')))
-            except (ValueError, OSError) as e: return self.reply(400, dict(error=str(e)))
-        if path == '/api/modos/devices':
-            # A connected device's input changed from its controls (IoTControl's panel): {space, id, key, op, value} → its device (mock protocol).
-            body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))) or b'{}')
-            try: return self.reply(200, dict(device=modos_parts.apply_action(spaces.space_dir(body.get('space')), body.get('id'), body.get('key'), body.get('op', 'set'), body.get('value'))))
-            except (ValueError, OSError) as e: return self.reply(400, dict(error=str(e)))
-        if path == '/api/modos/prompts':
-            # Edit the prompts' words {change: {decision: {prompt: words}}}: each keeps its placeholders (scripts/modos_prompts.py).
-            body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))) or b'{}')
-            try:
-                with store.lock: return self.reply(200, dict(prompts=modos_prompts.save(body.get('change'))))
-            except ValueError as e: return self.reply(400, dict(error=str(e)))
-        if path == '/api/modos/mods':
-            # Tailor a MOD: op customize {mod, change}, reset {mod}, fork {mod, id, name, description?}, remove {mod} (a fork),
-            # install / uninstall {mod}. Every change is validated by resolving the MOD before it is saved.
-            body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))) or b'{}')
-            try:
-                sp = spaces.space_dir(body.get('space')); op = body.get('op'); mid = body.get('mod')
-                if op == 'customize': modos_registry.customize(sp, mid, body.get('change') or {})
-                elif op == 'reset': modos_registry.reset(sp, mid)
-                elif op == 'fork': modos_registry.fork(sp, mid, body.get('id'), body.get('name'), body.get('description'))
-                elif op == 'remove': modos_registry.remove_fork(sp, mid)
-                elif op == 'install': modos_registry.install(sp, mid)
-                elif op == 'uninstall': modos_registry.uninstall(sp, mid)
-                else: return self.reply(400, dict(error='op is customize, reset, fork, remove, install or uninstall.'))
-                return self.reply(200, dict(mods=modos_registry.catalog(sp)))
-            except (ValueError, OSError) as e: return self.reply(400, dict(error=str(e)))
-        if path == '/api/modos/install':
-            body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))) or b'{}')
-            try: return self.reply(200, dict(installed=modos_registry.install(spaces.space_dir(body.get('space')), body.get('mod'))))
             except (ValueError, OSError) as e: return self.reply(400, dict(error=str(e)))
         if path == '/api/asr/relay':
             try: return self.reply(200, start_asr())
@@ -485,7 +434,6 @@ class Handler(SimpleHTTPRequestHandler):
             except (ValueError, OSError) as e: return self.reply(400, dict(error=str(e)))
         if path.startswith('/api/agent/'):
             try: return self.reply(200, agent_post(path, json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))) or b'{}')))
-            except store.Stale as e: return self.reply(409, dict(error=str(e), stale=True))
             except KeyError: return self.reply(404, dict(error='Not found'))
             except (ValueError, OSError, TypeError) as e: return self.reply(400, dict(error=str(e)))
         # With keep-alive, the body must always be read, or it would be parsed as the next request.
@@ -532,12 +480,10 @@ def lan_token():
 
 if __name__ == '__main__':
     # server.py [port] [--lan] [--no-open]: --lan also listens on the local network, for the Vision Pro app (visionos/), which may then use
-    # the agent API only, with the token; started from a terminal, the main page opens in the browser unless --no-open; each space with
-    # an initial state is reset to it.
+    # the agent API only, with the token; started from a terminal, the main page opens in the browser unless --no-open. The speech
+    # relay listens on the next port.
     args = [a for a in sys.argv[1:] if a not in ('--lan', '--no-open')]; lan = '--lan' in sys.argv[1:]
-    # every space with an initial state starts from it (scripts/reset_space.py): the same start for every recording
-    for name, done in reset_space.reset_all().items(): print(f'modos-system: {name} reset to its initial state' + (f': {len(done)} change(s): ' + '; '.join(done) if done else ' (no change)'), flush=True)
-    port = int(args[0]) if args else 8766
+    port = int(args[0]) if args else 8766; ASR_PORT = port+1
     for pid in stop_stale_bridges(): print(f'modos-system: stopped bridge {pid}, left running by a server before', flush=True)
     if lan: LAN_TOKEN = lan_token()
     http = Server(('0.0.0.0' if lan else '127.0.0.1', port), partial(Handler, directory=str(SITE)))

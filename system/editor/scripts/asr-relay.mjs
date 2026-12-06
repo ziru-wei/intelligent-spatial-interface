@@ -66,7 +66,7 @@ http.createServer((req,res)=>{
   if(req.method==='OPTIONS'){res.writeHead(204,{'Access-Control-Allow-Methods':'GET,POST','Access-Control-Allow-Headers':'Content-Type'}).end();return;}
   res.setHeader('Server','modos-speech');
   const reply=(code,data)=>{res.writeHead(code,{'Content-Type':'application/json'});res.end(JSON.stringify(data));};
-  if(req.method==='GET'&&u.pathname==='/')return reply(200,{name:'modos-speech',about:'speech to text for the ModOS editor (modos-system)'});
+  if(req.method==='GET'&&u.pathname==='/')return reply(200,{name:'modos-speech',about:'speech to text for the editor (modos-system)'});
   try{
     if(req.method==='POST'&&u.pathname==='/asr/open')return reply(200,{id:open({split:u.searchParams.get('split'),fillers:u.searchParams.get('fillers')})});
     const s=sessions.get(u.searchParams.get('id'));if(!s)return reply(404,{error:'No such recognition.'});

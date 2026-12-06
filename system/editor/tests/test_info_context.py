@@ -86,24 +86,6 @@ class PayloadAndSelectionTest(unittest.TestCase):
             self.assertRaises(ValueError, info_context.selection, self.d, sem, bad, 'jev')
         self.assertRaises(ValueError, info_context.selection, self.d, sem, dict(box_id='layout:custom_1', score=.9), 'always')
 
-class ActiveInfoTest(unittest.TestCase):
-    def test_follow_up_sees_the_last_answered_turn_only(self):
-        import agent_store
-        c = dict(questions=[dict(id=1, created=1, status='answered', info=dict(key='wifi', source='selection', interaction_id='i1')),
-                            dict(id=2, created=2, status='answered'), dict(id=3, created=3, status='running')])
-        self.assertIsNone(agent_store.active_info(c, c['questions'][2]))
-        self.assertEqual(agent_store.active_info(c, c['questions'][1]), dict(key='wifi', source='selection', interaction_id='i1', question_id=1))
-
-class ResponseInfoTest(unittest.TestCase):
-    def test_info_answer_is_tied_to_the_selected_box_of_its_key(self):
-        import agent_store
-        q1 = dict(id=1, created=1, selection=dict(box_id='b1', key='wifi')); q2 = dict(id=2, created=2); q3 = dict(id=3, created=3, selection=dict(box_id='b9', key='router'))
-        c = dict(questions=[q1, q2, q3])
-        self.assertEqual(agent_store.response_info(c, q2, dict(key='wifi')), dict(key='wifi', box_id='b1'))   # follow-up: the earlier selection
-        self.assertEqual(agent_store.response_info(c, q3, dict(key='router')), dict(key='router', box_id='b9'))
-        self.assertEqual(agent_store.response_info(c, q2, dict(key='manual')), dict(key='manual', box_id=None))
-        self.assertRaises(ValueError, agent_store.response_info, c, q2, dict(key=''))
-
 class CarriersPersistTest(unittest.TestCase):
     def test_a_scene_object_keeps_its_info_key_through_saving(self):
         import composition
@@ -129,17 +111,3 @@ class SceneObjectInfoTest(unittest.TestCase):
                 composition.update_object(space, 'mug', info='')
                 self.assertNotIn('info', json.loads((space/'components'/'mug'/'component.json').read_text()))
 
-class PlacementLogTest(unittest.TestCase):
-    def test_placement_events_append_per_question(self):
-        import agent_store
-        with tempfile.TemporaryDirectory() as tmp, agent_store.lock:
-            d = Path(tmp); c = agent_store.create(d); q = agent_store.ask(d, c['id'], 0, 0, 'what is this'); qid = q['id']
-            agent_store.log_placement(d, qid, dict(type='placed', pose=dict(kind='info-float')))         # being answered: logged
-            agent_store.log_placement(d, qid, dict(type='locked'))
-            lines = (d/'agent'/'placement-log'/f'q{qid}.jsonl').read_text().splitlines()
-            self.assertEqual([json.loads(l)['type'] for l in lines], ['placed', 'locked'])
-            self.assertRaises(ValueError, agent_store.log_placement, d, 'x', {})
-            self.assertRaises(ValueError, agent_store.log_placement, d, qid, dict(big='x'*70000))
-            x = agent_store.read(d, c['id']); x['questions'][0].update(status='answered', finished=time.time()-600); agent_store._write(d, x)
-            self.assertEqual(agent_store.log_placement(d, qid, dict(type='placed'))['logged'], False)      # replayed later: drawn, not logged
-            self.assertEqual(len((d/'agent'/'placement-log'/f'q{qid}.jsonl').read_text().splitlines()), 2)

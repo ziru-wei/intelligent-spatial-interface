@@ -71,20 +71,20 @@ def from_camera(session_dir, session, frame, reach=10.0, step=.1, near=.6, wall=
     """The location of a recorded frame's camera: {in, facing?}, or None outside every room. The gaze (the camera's horizontal
     heading) is followed out of the room: leaving through a door, window or opening, the first room it reaches is the one faced;
     leaving through a wall, nothing is; across an open boundary (one corridor into the next) it goes on."""
-    import modos_twin, math
+    import twin_entities, math
     space = Path(session_dir).parent.parent; m = json.loads((space/'space.json').read_text())
     sem_path = space/(m.get('semantic') or 'scan/semantic.json')
     if not sem_path.is_file(): return None
     sem = json.loads(sem_path.read_text())
-    R, p = modos_twin.camera_pose(session, frame)
+    R, p = twin_entities.camera_pose(session, frame)
     fx, fz = -R[0][2], -R[2][2]; n = math.hypot(fx, fz)
-    inside = modos_twin.room_at(sem, p)
+    inside = twin_entities.room_at(sem, p)
     out = {'in': inside} if inside else {}
     if n < 1e-6: return out or None
     fx, fz = fx/n, fz/n; openings = list(_openings(sem)); seen, exit_at = inside, None
     for k in range(1, int(reach/step)+1):
         q = (p[0]+fx*k*step, p[1], p[2]+fz*k*step)
-        r = modos_twin.room_at(sem, q, tolerance=0)
+        r = twin_entities.room_at(sem, q, tolerance=0)
         if r == seen: exit_at = None; continue
         if r is None:
             exit_at = exit_at or q; continue

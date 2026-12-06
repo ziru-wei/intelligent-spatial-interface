@@ -1,9 +1,8 @@
-"""A question's replay history: its answer as first given, and each one made again from the same input (a Rerun, a replay typed again
-by demos/live-replay.mjs, a Gallery example asked again). A version made again is a question of its own in the conversation, its
-answers and decision record its own, joined to the question it was made from (`replay_of`: that question's id, the root; `how`:
-'replay-audio' (a Rerun: its recording through speech to text and the pipeline again), 'replay-text' (demos/live-replay.mjs: the
-words as recognized, typed again in their rhythm) or 'replay-text-batch' (npm run gallery: the Gallery's examples typed again, a
-queue)); the root keeps the input (its recording, its words and their typing) and which version is the
+"""A question's replay history: its answer as first given, and each one made again from the same input (a Rerun, a replay typed again,
+a Gallery example asked again). A version made again is a question of its own in the conversation, its answers and trace its own,
+joined to the question it was made from (`replay_of`: that question's id, the root; `how`: 'replay-audio' (a Rerun: its recording
+through speech to text and the agent again), 'replay-text' (the words as recognized, typed again in their rhythm) or
+'replay-text-batch' (npm run gallery: the Gallery's examples typed again, a queue)); the root keeps the input (its recording, its words and their typing) and which version is the
 best (`pinned`). The version shown is the pinned one, else the newest. No dependencies."""
 
 def root_id(q): return q.get('replay_of') or q['id']

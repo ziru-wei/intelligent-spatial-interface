@@ -1,4 +1,4 @@
-// Jev (TypeSafe systemone): bounded judgments (a choice among options, or a 0-1 score) for ModOS's decision module (modos/decision.mjs).
+// Jev (TypeSafe systemone): bounded judgments (a choice among options, or a 0-1 score), for whatever decides with them.
 // One call answers many questions; every answer is checked against what was asked.
 export function createJev({apiKey=process.env.TYPESAFE_API_KEY,model=process.env.TYPESAFE_MODEL||'jev-latest',fetchImpl=fetch,trace=()=>{}}={}) {
   return async (stage,state,questions)=>{

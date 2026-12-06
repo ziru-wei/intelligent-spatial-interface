@@ -1,5 +1,4 @@
 import {createTransformHistory} from './transform-history.mjs';
-import {surfaceQuality} from './surface-quality.mjs';
 import {createRecordingHandCache} from './hand-perception/recording-cache.mjs';
 import {createLatestFrameJob} from './latest-frame-job.mjs';
 import {createHandCompositor} from './hand-perception/compositor.mjs';
@@ -7,10 +6,7 @@ import {createHandPerception} from './hand-perception/index.mjs';
 import {locateHands} from './hand-perception/spatial.mjs';
 import {selectInfoBox,FOVEA} from './user-selection.mjs';
 import {createSelectionMarks} from './selection-marks.mjs';
-import {createInfoVisual,arrowBetween,infoFacts} from './info-visual.mjs';
-import {pickStyle} from './legibility.mjs';
 import {labelRoom} from './layout-labels.mjs';
-import {weatherResponse} from './response-parts.mjs';
 import * as THREE from 'three';
 import {computeBoundsTree,disposeBoundsTree,acceleratedRaycast} from 'three-mesh-bvh';
 // Room meshes get a BVH (setRoom): raycasts and the triangles near a point in milliseconds instead of a scan of every triangle.
@@ -18,42 +14,22 @@ THREE.BufferGeometry.prototype.computeBoundsTree=computeBoundsTree;THREE.BufferG
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {setPose,frameAt} from './math.mjs';
-import {createWeatherSurfacePreview} from './weather-preview.mjs';
-import {keepInView} from './cluster-placement.mjs';
-import {createAttention} from './attention.mjs';
-import {createWeatherScene} from './weather-scene.mjs';
 import {createTwin} from './twin.mjs';
 import {createLayoutEditor,dropCenter} from './layout-editor.mjs';
 import {createTwinPanel} from './twin-panel.mjs';
-import {createModsPanel} from './mods-panel.mjs';
 import {path as labelPath} from './layout-tree.mjs';
 import {createOutline} from './layout-outline.mjs';
 import {createStructure} from './layout-structure.mjs';
 import {createAlignPanel} from './align-panel.mjs';
-import {load as loadUiSettings,answerSettings,modSetting,resumeOnFirstResponse,settingsControls,speechOptions} from './ui-settings.mjs';
+import {load as loadUiSettings,settingsControls,speechOptions} from './ui-settings.mjs';
 import {createComponentHost} from './components.mjs';
 import {visionMode,createVisionPanel} from './vision-panel.mjs';
-import {createAgentLayer,READING,formatSpeed,stepsAt,setTextBehavior,TEXT_BEHAVIOR,typedText} from './agent.mjs';
-import {questionClock} from './question-caption.mjs';
+import {createConversation,typedText} from './conversation.mjs';
 import {readModel,modelBounds,fitScale,boxFromModel,swapHTML,wireSwap} from './model-fit.mjs';
-import {createDiorama} from './diorama.mjs';
-import {createCueHost} from './cue-host.mjs';
-import {loadCurrentMods,currentText} from './current-mods.mjs';
-// A MOD was tailored (MODs tab): what is shown is drawn again with its new settings and declarations; no new answer is needed.
-addEventListener('modos-mods-changed',async()=>{if(!here[0])return;await loadCurrentMods(here[0]);agent?.refreshSettings();agent?.relayout?.();update();});
-import {partsToDraw} from '../modos/ui-rules.mjs';
-import {createDeviceCues} from './device-cues.mjs';
 import {isTyped,typedReplay} from './typed-replay.mjs';
-import {recomputeMarks,wordThemes} from './recompute-marks.mjs';
-import {createCueSet} from './spatial-ui/cue-set.mjs';
-import {createActionCues} from './action-cues.mjs';
-import * as cues from './spatial-ui/cues.mjs';
-import {renderPipeline,whereAt} from './pipeline-view.mjs';
 import {createBreaks,appendOnly,adds,spokenRevision} from './live-input.mjs';
 import {createSpeech} from './speech-input.mjs';
-import {questionCaption} from './question-caption.mjs';
-import {buildTextTargets,calibrate,applyOffsets} from './layout-surfaces.mjs';
-import {createRelationTracker,viewOf} from './spatial-relations.mjs';
+import {createRgbVideo} from './rgb-video.mjs';
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search);
 // A Gallery example's view (?example=; see exampleOpened): its question, the questions asked there, the stills already sent.
 const EXAMPLE=params.get('example')||null,askedHere=new Set(),stillsSent=new Set();
@@ -102,7 +78,7 @@ function aimShadow(){
   shadowFade.boxMin.value.copy(box.min);shadowFade.boxMax.value.copy(box.max);shadowFade.fade.value=THREE.MathUtils.clamp(r*.6,.05,.5);
 }
 const drawSize=new THREE.Vector2();let agent=null,connected=false,roomParts=null,alignScan=null,toSpace=null;
-let session,index=0,playing=false,start=0,startT=0,requested=0,room=null,roomName=null,roomData=null;
+let session,rgb=null,index=0,playing=false,start=0,startT=0,requested=0,room=null,roomName=null,roomData=null;
 rebuildCatchers();
 const textures=new Map(),depths=new Map(),textureLoads=new Map(),depthLoads=new Map();
 const loader=new GLTFLoader();
@@ -116,103 +92,13 @@ function buildLidarMesh(){lidarMesh.clear();const src=roomParts?.userData.parts?
 function syncLidarMesh(){lidarMesh.visible=$('video-lidar-mesh').checked&&!$('video-lidar-mesh').disabled;if(!lidarMesh.visible)return;
   for(const m of lidarMesh.children){const o=m.userData.source;o.updateWorldMatrix(true,false);m.matrix.copy(o.matrixWorld);m.matrixWorldNeedsUpdate=true;}}
 const twin=createTwin({canvas:$('twin'),scene,camera,anchor:null,getRoom:()=>room,onMove:o=>fromGizmo(o)});
-let weatherSurfacePreview=null;
-// An entity's box in the scene (a dialogue bubble's speaker, an info answer's thing). layout:<box> (furniture, doors, windows; its model when shown as one)
+// An entity's box in the scene (what the info selection weighs). layout:<box> (furniture, doors, windows; its model when shown as one)
 // or comp:<instance> (a placed object: its bounds, its model unless it is kept as a box).
 function entityBox(id){
   if(id.startsWith('layout:')){const b=layout.boxes.find(x=>x.id===id.slice(7));return b&&{center:b.center,size:b.size,yaw:b.yaw||0,model:b.object?.userData.model||null};}
   if(id.startsWith('comp:')){const i=components.get(id.slice(5));if(!i)return null;i.root.updateWorldMatrix(true,true);const box=new THREE.Box3().setFromObject(i.root);if(box.isEmpty())return null;
     const m=components.library.get(i.spec.component);return {center:box.getCenter(new THREE.Vector3()).toArray(),size:box.getSize(new THREE.Vector3()).toArray(),yaw:0,root:i.root,model:m?.kind==='box'?null:i.root};}
   return null;}
-// An info answer's target (src/placement.mjs): the thing the user selected when asking (layout:<box>, comp:<object>; an id without a
-// prefix is a layout box of an older answer), else the nearest thing carrying the same key; {id, center, size, yaw}. A zone has no box:
-// null (its answer is placed as any other).
-function infoTarget(r){
-  const id=r.info?.box_id&&(r.info.box_id.includes(':')?r.info.box_id:'layout:'+r.info.box_id);if(id?.startsWith('zone:'))return null;
-  const box=t=>{const g=entityBox(t);return g&&{id:t,center:g.center,size:g.size,yaw:g.yaw||0};};
-  if(id){const t=box(id);if(t)return t;}
-  const eye=frameCamera(r.frame).position,cands=infoCarriers().filter(c=>c.key===r.info?.key&&!c.id.startsWith('zone:')).map(c=>box(c.id)).filter(Boolean);
-  return cands.length?cands.reduce((x,y)=>eye.distanceTo(new THREE.Vector3(...y.center))<eye.distanceTo(new THREE.Vector3(...x.center))?y:x):null;
-}
-// An info answer's declared Mark on its thing and, once it is fixed in the room, its Text Arrow to it (src/info-visual.mjs).
-const infoVisual=createInfoVisual({onAnimate:()=>update()});
-function showInfoVisuals(){
-  const answers=!agent||!session?[]:[...agent.widgets.values()].filter(w=>w.visible&&w.userData.response.info?.key&&!w.userData.pose?.unreadable).map(w=>{
-    const d=w.userData,box=infoTarget({...d.response,frame:index});if(!box)return null;
-    w.updateWorldMatrix(true,true);const q=w.getWorldQuaternion(new THREE.Quaternion());
-    // The ink's rectangle (src/agent.mjs canvas.box: pixels of the text canvas), not the padded panel.
-    const img=d.text.material.map.image,b=img.box,ink=new THREE.Vector3(((b.x0+b.x1)/2/img.width-.5)*d.width,(.5-(b.y0+b.y1)/2/img.height)*d.height,0);
-    return {id:d.response.id,box,response:d.response,fixed:!d.fixedText&&!!(d.pose.infoSettled||d.pose.kind==='info-float'),
-      panel:{center:d.text.localToWorld(ink),right:new THREE.Vector3(1,0,0).applyQuaternion(q),up:new THREE.Vector3(0,1,0).applyQuaternion(q),width:(b.x1-b.x0)/img.width*d.width,height:(b.y1-b.y0)/img.height*d.height}};}).filter(Boolean);
-  showLocks();
-  camera.updateMatrixWorld();drawInfoArrows(infoVisual.update(answers,new THREE.Vector3().setFromMatrixPosition(camera.matrixWorld)));
-}
-// Locked answers (settled in the room: src/placement.mjs infoSettled) get a lock beside their text's top-right corner in the 3D view
-// (twin.helper: not drawn in the recorded camera), and their lock goes to the placement log once.
-const lockGroup=new THREE.Group();lockGroup.name='answer-locks';twin.helper.add(lockGroup);
-const lockMap=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='rgba(14,14,14,.85)';x.beginPath();x.arc(32,32,30,0,2*Math.PI);x.fill();
-  x.strokeStyle='#7fe0c6';x.fillStyle='#7fe0c6';x.lineWidth=5;x.beginPath();x.arc(32,26,9,Math.PI,0);x.stroke();x.fillRect(19,27,26,19);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;})();
-const locks=new Map(),lockLogged=new Set();
-function showLocks(){
-  const on=new Set();
-  for(const w of agent?.widgets.values()||[]){const d=w.userData;if(!w.visible||!d.pose?.infoSettled)continue;const id=d.response.id;on.add(id);
-    if(!lockLogged.has(id)){lockLogged.add(id);logPlacement(d.response,d.pose,index,'locked');}
-    let s=locks.get(id);if(!s){s=new THREE.Sprite(new THREE.SpriteMaterial({map:lockMap,depthTest:false,transparent:true}));s.renderOrder=31;lockGroup.add(s);locks.set(id,s);}
-    w.updateWorldMatrix(true,true);const size=Math.max(.03,d.width*.08);s.scale.set(size,size,1);
-    s.position.copy(d.text.localToWorld(new THREE.Vector3(d.width/2+size*.7,d.height/2,0)));}
-  for(const [id,s] of locks)if(!on.has(id)){lockGroup.remove(s);s.material.dispose();locks.delete(id);}
-}
-// Placement log (debug, scripts/agent_store.py log_placement): each new placement of an answer and its lock, with the scenario, the
-// recorded camera at that frame, the pose (kind, surface, line length, size, spot score, view metrics), the info shortlist weighed and
-// the answer text settings. One page load is one run (logRun).
-const logRun=new Date().toISOString();let logLast=new Map();
-function logPlacement(r,pose,frame,type='placed'){
-  if(r?.question_id==null||!session)return;
-  const r3=v=>v&&(Array.isArray(v)?v:v.toArray()).map(x=>+(+x).toFixed(3)),cam=frameCamera(frame),fwd=new THREE.Vector3(0,0,-1).applyQuaternion(cam.quaternion);
-  const p={kind:pose.kind,surface:pose.surfaceId??null,layout:pose.layout??null,position:r3(pose.position),width:pose.width&&+pose.width.toFixed(3),
-    settled:!!pose.infoSettled,unreadable:!!pose.unreadable,reason:pose.reason??null,spot:pose.infoSpot??null,
-    view:pose.viewMetrics&&{inView:pose.viewMetrics.inView,minPx:+(pose.viewMetrics.minPx??0).toFixed(2),visible:pose.viewMetrics.visible??null}};
-  const key=JSON.stringify([type,p.kind,p.position,p.width,p.settled]);if(logLast.get(r.id)===key)return;logLast.set(r.id,key);
-  const event={type,run:logRun,at:new Date().toISOString(),scenario:sessionURL.pathname,question_id:r.question_id,response_id:r.id,info:r.info??null,
-    frame,t:+session.frames[frame].t.toFixed(3),camera:{position:r3(cam.position),forward:r3(fwd)},pose:p,shortlist:pose.infoShortlist??null,
-    text:{...textBehavior},view:answerView()};
-  fetch(new URL('/api/agent/placement-log',location.href),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session:sessionURL.pathname,question_id:r.question_id,event})}).catch(()=>{});
-}
-// The view answers are sized for (src/text-view.mjs): a reference view ARROW_VIEW px wide with the camera panel's aspect, not the panel's
-// own pixels, so an answer covers the same part of the picture in the normal and the full-screen camera view.
-function answerView(){const c=$('stage'),w=c.clientWidth||ARROW_VIEW,h=c.clientHeight||ARROW_VIEW*.75;return {width:ARROW_VIEW,height:ARROW_VIEW*h/w};}
-// Info answers' arrows: the library's Text Arrow (src/spatial-ui/cues.mjs textArrow), drawn when the answer's MOD declares it
-// (`textArrow when text.apart`, modos/ui-rules.mjs; answers without a declaration keep one). Each frame the text's ink rectangle and the
-// box's face are projected; src/info-visual.mjs arrowBetween lays the arrow out on the line from the text's centre to the face's centre
-// (text.apart: they do not overlap and there is room); its ends go back into the room, on the text's plane and on the face's plane.
-// Not drawn if any part would leave the view.
-const ARROW_VIEW=686;
-const textArrowScene=new THREE.Scene(),textArrowSet=createCueSet(textArrowScene);
-function drawInfoArrows(arrows){
-  const specs=[];   // one Text Arrow per answer, made again only when its ends moved (src/spatial-ui/cue-set.mjs)
-  const c=$('stage'),W=c.offsetWidth,H=c.offsetHeight,w=ARROW_VIEW,h=ARROW_VIEW*H/Math.max(1,W);
-  const toRef=p=>{const q=p.clone().project(camera);return q.z>1||q.z<-1?null:new THREE.Vector2((q.x+1)/2*w,(1-q.y)/2*h);};
-  const inView=v=>v.x>=2&&v.y>=2&&v.x<=w-2&&v.y<=h-2;
-  const back=(v,corners)=>{const ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2(v.x/w*2-1,1-v.y/h*2),camera);
-    return ray.ray.intersectPlane(new THREE.Plane().setFromCoplanarPoints(corners[0],corners[1],corners[2]),new THREE.Vector3());};
-  for(const a of arrows){
-    const text=a.text.map(toRef),box=a.box.map(toRef);if(text.some(v=>!v)||box.some(v=>!v))continue;
-    const aim=toRef(a.aim),r=aim&&arrowBetween(text,box,{aim});
-    const resp=agent?.widgets.get(a.id)?.userData.response,ui=resp&&currentText(resp).text_ui;
-    if(ui&&!partsToDraw(ui,infoFacts(resp,!!r)).includes('textArrow'))continue;
-    if(!r||![r.start,r.end,...r.barbs].every(inView))continue;
-    const start=back(r.start,a.text),end=back(r.end,a.box);if(!start||!end)continue;
-    const r3=v=>v.toArray().map(x=>+x.toFixed(3));specs.push({key:`arrow:${a.id}`,props:{start:r3(start),end:r3(end),opacity:+a.opacity.toFixed(2)},make:p=>cues.textArrow(p.start,p.end,{opacity:p.opacity})});
-  }
-  textArrowSet.update(specs);
-}
-function renderTextArrows(renderer){const parts=textArrowSet.parts;if(!parts.length)return;for(const p of parts)p.update(performance.now(),camera);
-  const auto=renderer.autoClear;renderer.autoClear=false;try{renderer.clearDepth();renderer.render(textArrowScene,camera);}finally{renderer.autoClear=auto;}}
-const highlightScene=createCueHost({getRooms:()=>layoutRooms,getLayout:()=>layoutSem}),devicePanel=createDeviceCues();devicePanel.attach($('stage'),()=>camera,()=>update());
-const actionCard=createActionCues();actionCard.attach($('stage'),()=>camera,()=>update());
-const attention=createAttention();   // how parts look by the user's focus (src/attention.mjs)
-window.modosUI={actionCard,devicePanel};   // a script can press an action card's Send through this
-const dioramaScene=createDiorama({loader,lighting:{environment:scene.environment,lights:scene.children.filter(o=>o.isLight).map(l=>l.clone())}});
 const handPerception=createHandPerception();
 const handCompositor=createHandCompositor();
 let playbackGeneration=0;const preparingFrames=new Map();
@@ -251,22 +137,14 @@ const handJobs=createLatestFrameJob(perceiveHands,(i,result)=>{
  if(i===index){currentHandData=result;update();}
 });
 function showHandStatus(){
+ if(rgb){$('hand-status').textContent='Hands · not tracked in a video-only recording';return;}
  const result=currentHandData;$('hand-status').title=result?.error||'';
  $('hand-status').textContent=result?.status==='ready'?`Hands protected · ${result.landmarks.length} detected`:result?.status==='error'?'Hand protection unavailable · spatial effects hidden':'Hands · processing frame…';
 }
 const spatialHands=()=>locateHands({perception:currentHandData,depth:depths.get(index)?.image,camera,intrinsics:session.intrinsics});
-// What is adjusted outside MODs (src/ui-settings.mjs): the UI library's text and cue parameters, and the replay. A MOD's own choices
-// (when its highlight goes, whether its sky is locked, how long its text stays) are its settings, carried by each part (modSetting).
-const uiSettings=loadUiSettings(),forResponse=r=>answerSettings(uiSettings,r);
-const currentAnswers=()=>agent?[...agent.widgets.values()].filter(w=>w.visible).map(w=>w.userData.response):[];
-const weatherScene=createWeatherScene({scene,getStability:()=>0,   // the sky is Weather's own effect: its MOD's lock setting decides, not the library
-  getLock:()=>modSetting(weatherResponse(currentAnswers()),'weather','lock')==='lock',getCamera:()=>camera,getRoom:()=>roomParts?.userData.parts.space||room,getOccluders:()=>[roomParts?.userData.parts.space,roomParts?.userData.parts.recording].filter(Boolean),getDepthOccluder:c=>c===camera&&depths.has(index)?depthOccluder:null,getObjects:()=>components.instances.filter(i=>i.root.visible).map(i=>i.root),onAnimate:()=>update(),
-  onLabel:info=>{const el=$('weather-status');el.hidden=!info;if(info){const e=info.entry,label=`${e.label} · ${e.summary} · ${e.temp_c} °C${info.total>1?` · ${info.index}/${info.total}`:''}${info.target?'':' · Look at a layout surface'}`;if(el.textContent!==label)el.textContent=label;}}});
-settingsControls({root:$('text-placement'),group:'text',settings:uiSettings,before:$('text-placement').querySelector('.placement-stability'),onChange:(s,k)=>{if(k==='embed')agent?.relayout();else agent?.refreshSettings();update();}});   // the text form changed: placed again
-settingsControls({root:$('replay-settings'),group:'replay',settings:uiSettings});
+// The speech settings (Input › Speech, src/ui-settings.mjs).
+const uiSettings=loadUiSettings();
 settingsControls({root:$('speech-settings'),group:'speech',settings:uiSettings});
-weatherScene.setEnabled(true);
-twin.setOverlay(weatherScene);twin.setPresentation({get group(){return agent?.group;},get controls(){return weatherSurfacePreview?.mesh;},render:(r,c)=>{agent?.renderAfter(r,c,weatherSurfacePreview?.mesh,index,false);}});
 /** A gizmo moved, turned or scaled the selected component: its spec follows (scale stays one number while uniform; a box's stays its size). */
 function fromGizmo(o){if(fine&&o===fine.object){fineMoved(o);return;}if(layout.selected&&o===layout.selected.object){layout.fromGizmo();return;}const r=v=>+v.toFixed(4),d=v=>+THREE.MathUtils.radToDeg(v).toFixed(2),sc=o.scale.toArray().map(r);
   setSelected({position:o.position.toArray().map(r),rotation:[d(o.rotation.x),d(o.rotation.y),d(o.rotation.z)],scale:!Array.isArray(components.get(selected)?.spec.scale)&&Math.abs(sc[0]-sc[1])<1e-4&&Math.abs(sc[1]-sc[2])<1e-4?sc[0]:sc},{history:false});}
@@ -276,63 +154,23 @@ function placement(){return {version:2,components:components.specs(),selected,ro
 function applyPlacement(p){if(!Array.isArray(p.position)||p.position.length!==3||![...p.position,p.scale,p.yaw].every(Number.isFinite)||p.scale<=0)throw Error('Invalid placement');setSelected({position:p.position,scale:p.scale,yaw:p.yaw,visible:p.visible!==false});}
 let paintRequest=0,lastTwinPaint=0;
 function update(){if(!paintRequest)paintRequest=requestAnimationFrame(()=>{paintRequest=0;paint();});}
+// The recorded camera's frame: the room's components over the video (occluded by the scan and this frame's depth, with shadows), the
+// hands kept in front of them, and the user's question as a caption. How an answer becomes a spatial interface is left to what is
+// built next: nothing here draws one.
 function paint(){exampleStill();
   syncLidarMesh();components.update({t:session?session.frames[index].t:0,frame:index});syncGizmo();twin.helper.visible=false;
   const map=$('depth-occlude').checked?depths.get(index):null;depthOccluder.visible=!!map;
-  const weatherDepth=depths.get(index)||null;
-  if(map||weatherDepth){depthOccluder.material.uniforms.depthMap.value=map||weatherDepth;const e=camera.projectionMatrix.elements;depthOccluder.material.uniforms.proj.value.set(e[10],e[14]);}
-  agent?.update(session?session.frames[index].t:0);if(session)agent?.adapt(index);
-  if(!playing&&!hold&&session)showTypedAt(session.frames[index].t);
+  if(map){depthOccluder.material.uniforms.depthMap.value=map;const e=camera.projectionMatrix.elements;depthOccluder.material.uniforms.proj.value.set(e[10],e[14]);}
+  agent?.update(session?session.frames[index].t:0);
+  if(!playing&&session)showTypedAt(session.frames[index].t);
   document.body.classList.toggle('live-replay',!!typed);   // a typed or spoken question replayed: the halo as when it was asked
   showReplayedWords();   // a typed or spoken question replayed: the ask row is its words as they were then
-  showInfoVisuals();
-  const responses=agent?[...agent.widgets.values()].filter(w=>w.visible):[];
-  $('response-readability').hidden=!responses.some(w=>w.userData.placementHidden||w.userData.pose?.unreadable);
-  const currentResponses=responses.map(w=>w.userData.response);
-  const latestQuestion=currentResponses.at(-1)?.question_id;
-  const found=currentResponses.find(r=>r.question_id===latestQuestion&&r.findmy);
-  // A zone's animation (LabInfo's diorama): placed from where its question was asked, then played in a loop.
-  const animAnswer=currentResponses.find(r=>r.question_id===latestQuestion&&r.animation),animQuestion=animAnswer&&agent?.questions.find(q=>q.id===animAnswer.question_id);
-  let tables=[];try{tables=layout.boxes.filter(b=>/table|desk/.test(b.category||'')&&b.center&&b.size);}catch{}
-  dioramaScene.setResponse(animAnswer||null,animQuestion?frameCamera(animQuestion.frame):camera,tables).then(()=>{if(dioramaScene.active)requestAnimationFrame(update);}).catch(fail);
-  if(dioramaScene.active)requestAnimationFrame(update);
-  // ModOS parts that point at things of the twin: a highlight (ObjectStatus, Wayfinding, IoTControl) and a device's controls (IoTControl).
-  // FindMy's found container (unless a hand reached it) and the other MODs' highlights: one spatial Highlight renderer.
-  highlightScene.setResponse(currentResponses.find(r=>r.question_id===latestQuestion&&r.highlight)||found);if(highlightScene.active)requestAnimationFrame(update);if(infoVisual.active)requestAnimationFrame(update);   // its Mark breathes
-  const ctlAnswer=currentResponses.find(r=>r.question_id===latestQuestion&&r.control),ctlQuestion=ctlAnswer&&agent?.questions.find(q=>q.id===ctlAnswer.question_id);
-  const actAnswer=currentResponses.find(r=>r.question_id===latestQuestion&&r.action),actQuestion=actAnswer&&agent?.questions.find(q=>q.id===actAnswer.question_id);
-  actionCard.setResponse(actAnswer||null,actQuestion?frameCamera(actQuestion.frame):camera,here[0]);
-  devicePanel.setResponse(ctlAnswer||null,ctlQuestion?frameCamera(ctlQuestion.frame):camera,here[0]);if(devicePanel.active)requestAnimationFrame(update);   // live: a task's progress
-  const latest=weatherResponse(currentResponses);
-  weatherScene.setResponse(latest?.weather?latest:null);weatherScene.refresh();
-  // where the user's attention is (src/attention.mjs): a part whose theme is not the focus is drawn as background, easing between
-  const stateOf=(r,kind)=>r?.focus?.[kind]===false?'background':'focus',hl=currentResponses.find(r=>r.question_id===latestQuestion&&r.highlight)||found,at=performance.now();
-  attention.set(highlightScene.root,stateOf(hl,hl?.highlight?'highlight':'findmy'),at);attention.set(devicePanel.root,stateOf(ctlAnswer,'control'),at);
-  for(const root of actionCard.roots)attention.set(root,stateOf(actAnswer,'action'),at);
-  attention.set(weatherScene.group,stateOf(latest,'weather'),at);if(weatherSurfacePreview)attention.set(weatherSurfacePreview.mesh,stateOf(latest,'weather'),at);
-  for(const w of agent?.widgets.values()||[])attention.set(w,stateOf(w.userData.response,'text'),at);   // the text steps back with its theme too
-  if(attention.easing)requestAnimationFrame(update);
-  agent?.orient(camera);
-  const weatherWidget=latest?.weather?agent?.widgets.get(latest.id):null;
-  // the view stack (src/cluster-placement.mjs): UI on no real thing in view stands fixed in view, above the answer's text, bottom to top
-  // the view stack: each part at its one size, lowered when it would leave the view (keepInView)
-  // what came later stands lower (nearest the text), what came earlier above it; a background part smaller (src/attention.mjs)
-  const stack=[{since:latest?.since?.weather,place:top=>weatherSurfacePreview?weatherSurfacePreview.update(weatherWidget?.userData.text?weatherWidget:null,camera,top,attention.scaleOf(weatherSurfacePreview.mesh)):top},
-    {since:ctlAnswer?.since?.control,place:top=>devicePanel.place(camera,top,attention.scaleOf(devicePanel.root))},
-    {since:actAnswer?.since?.action,place:top=>actionCard.place(camera,top,attention.scaleOf(actionCard.roots[0]))}].sort((a,b)=>(b.since??0)-(a.since??0));
-  keepInView(agent?.viewTop(camera)??null,bottom=>stack.reduce((top,s)=>s.place(top),bottom));
   // Hide only during the recorded-camera render, including its shadow pass.
   const hidden=components.instances.filter(i=>i.root.visible&&!visibleInVideo(i)).map(i=>i.root);
   for(const r of hidden)r.visible=false;
   try{renderer.shadowMap.enabled=$('shadows').checked;if(renderer.shadowMap.enabled)aimShadow();catchers.visible=$('shadows').checked&&components.instances.some(i=>i.root.visible);ground.visible=!components.instances.some(i=>i.root.visible&&i.spec.mount==='wall');
-    const weatherVisible=weatherScene.group.visible,controls=weatherSurfacePreview?.mesh,controlVisible=controls?.visible;
-    if(agent)agent.group.visible=false;if(controls)controls.visible=false;weatherScene.group.visible=false;
-    renderer.render(scene,camera);weatherScene.group.visible=weatherVisible;weatherScene.render(renderer,camera);
-    if(controls)controls.visible=controlVisible;
-    dioramaScene.render(renderer,camera);highlightScene.render(renderer,camera);infoVisual.render(renderer,camera);devicePanel.render(renderer,camera);actionCard.render(renderer,camera);renderTextArrows(renderer);
-    handCompositor.render(renderer,scene.background,currentHandData);
-    // Response text/controls intentionally draw over hands; effects remain protected.
-    agent?.renderAfter(renderer,camera,controls,index,true);
+    renderer.render(scene,camera);
+    if(!rgb)handCompositor.render(renderer,scene.background,currentHandData);
     agent?.renderHud(renderer);showHandStatus();showTrace();showSelection();
   }finally{for(const r of hidden)r.visible=true;depthOccluder.visible=false;catchers.visible=false;}
   const now=performance.now();if(!playing||now-lastTwinPaint>=1000/15){lastTwinPaint=now;twin.render();}
@@ -341,12 +179,10 @@ function paint(){exampleStill();
 // finger and a touching hand; sent with each question. The fovea zone is drawn over the recorded camera (Video options: Fovea zone, on by
 // default). How the agent uses it (Agent panel, Info selection): Jev judgement or the score alone. Both remembered in this browser.
 const pref=(k,fallback)=>{try{return localStorage.getItem('spatial-take:'+k)??fallback;}catch{return fallback;}},keep=(k,v)=>{try{localStorage.setItem('spatial-take:'+k,v);}catch{}};
-let selectionMode=pref('selection-mode','jev')==='score'?'score':'jev',lastSelection='',lastMarks='';
+let lastSelection='',lastMarks='';
 $('show-selection').checked=pref('show-selection','on')!=='off';$('show-selection').onchange=()=>{keep('show-selection',$('show-selection').checked?'on':'off');selectionMarks.setEnabled($('show-selection').checked);twin.render();};
 $('fovea-zone').checked=pref('fovea-zone','off')==='on';   // off unless turned on
 $('fovea-zone').onchange=()=>{keep('fovea-zone',$('fovea-zone').checked?'on':'off');update();};
-for(const b of document.querySelectorAll('[data-selection]')){b.setAttribute('aria-pressed',b.dataset.selection===selectionMode);
-  b.onclick=()=>{selectionMode=b.dataset.selection;keep('selection-mode',selectionMode);for(const x of document.querySelectorAll('[data-selection]'))x.setAttribute('aria-pressed',x===b);};}
 function computeSelection(){
   if(!session||!layoutLoaded)return null;const carriers=infoCarriers();if(!carriers.length)return null;
   camera.updateMatrixWorld();const inv=camera.matrixWorld.clone().invert(),dm=depths.get(index)?.image,v=new THREE.Vector3();
@@ -404,32 +240,15 @@ function depthMap(i){
 }
 async function decodeDepth(i){const blob=await(await fetch(new URL(session.frames[i].depth,sessionURL))).blob();const bmp=await createImageBitmap(blob,{colorSpaceConversion:'none',premultiplyAlpha:'none'});const {width:w,height:h}=bmp;const ctx=new OffscreenCanvas(w,h).getContext('2d',{willReadFrequently:true});ctx.drawImage(bmp,0,0);bmp.close();const px=ctx.getImageData(0,0,w,h).data,m=new Float32Array(w*h);for(let k=0;k<w*h;k++)m[k]=(px[4*k]*256+px[4*k+1])/1000;return {data:m,width:w,height:h};}
 async function loadDepth(i){if(depths.has(i))return depths.get(i);const {data:m,width:w,height:h}=await decodeDepth(i);const tx=new THREE.DataTexture(m,w,h,THREE.RedFormat,THREE.FloatType);tx.needsUpdate=true;depths.set(i,tx);while(depths.size>8){const key=depths.keys().next().value;if(key===i)break;depths.get(key).dispose();depths.delete(key);}return tx;}
-// Agent text surfaces (src/layout-surfaces.mjs): the layout's faces, each moved to where this recording's LiDAR depth shows it.
-let textTargets=[],surfaceOffsets=null,textSurfaces=[],calibrationRun=0,calibrationTimer=null;
-function setTextLayout(sem){textTargets=buildTextTargets(sem);textSurfaces=applyOffsets(textTargets,surfaceOffsets);resetRelations();clearTimeout(calibrationTimer);calibrationTimer=setTimeout(calibrateSurfaces,300);}
-async function calibrateSurfaces(){
-  const run=++calibrationRun,frames=session?.frames.map((f,i)=>f.depth?i:-1).filter(i=>i>=0)||[];if(!frames.length||!toSpace||!textTargets.length)return;
-  try{const offsets=await calibrate(textTargets,{frames,readDepth:i=>decodeDepth(i).catch(()=>null),camera:frameCamera,intrinsics:session.intrinsics});
-    if(run!==calibrationRun)return;surfaceOffsets=offsets;textSurfaces=applyOffsets(textTargets,offsets);resetRelations();}catch(e){console.warn('surface calibration',e);}}
-// How the person stands to the room (src/spatial-relations.mjs), tracked over the frames as they are shown (with hysteresis): it names
-// the surface an answer is placed on (src/placement.mjs).
-const relationTracker=createRelationTracker(),relationByFrame=new Map();
-// The text surfaces changed (depth correction finished, layout saved): relations and every answer's placement are worked out again.
-function resetRelations(){relationTracker.reset();relationByFrame.clear();agent?.relayout();}
-// Metres along a world direction from frame i's camera to what its LiDAR depth saw (only when that depth is loaded already).
-function depthAlong(i,cam){const tx=depths.get(i);if(!tx)return null;const {data,width:w,height:h}=tx.image,fwd=cam.getWorldDirection(new THREE.Vector3());
-  return dir=>{const p=cam.position.clone().add(dir).project(cam);if(Math.abs(p.x)>1||Math.abs(p.y)>1)return null;
-    const d=data[Math.min(h-1,Math.floor((1-p.y)/2*h))*w+Math.min(w-1,Math.floor((p.x+1)/2*w))];const c=dir.dot(fwd);return d>0&&c>.05?d/c:null;};}
-function trackRelation(i){if(!textSurfaces.length)return null;const cam=frameCamera(i);cam.updateMatrixWorld(true);
-  const r=relationTracker.update(session.frames[i].t,viewOf(cam),textSurfaces,{depth:depthAlong(i,cam)});relationByFrame.set(i,r);return r;}
-// A frame not played yet (an answer replayed from a saved conversation, a seek): a fresh tracker over the 2 s before it, so the relation
-// has the same hysteresis as during playback.
-function relationAt(i){if(relationByFrame.has(i))return relationByFrame.get(i);if(!textSurfaces.length)return null;
-  const t=session.frames[i].t,tracker=createRelationTracker();let start=i,r=null;while(start>0&&session.frames[start-1].t>=t-2)start--;
-  for(let j=start;j<=i;j++){const cam=frameCamera(j);cam.updateMatrixWorld(true);r=tracker.update(session.frames[j].t,viewOf(cam),textSurfaces,{depth:depthAlong(j,cam)});}
-  // Kept only once this frame's depth is in (judged without it, the relation may differ: e.g. none, then the desk top).
-  if(depths.has(i))relationByFrame.set(i,r);return r;}
 async function setFrame(i,{realtime=false,preparedHands=null,generation=null}={}){
+ // An RGB-only recording: its video, no hands or depth (playing, the video runs on its own and is kept near the editor's clock).
+ if(rgb){
+  if(realtime&&i===index){update();return;}
+  const ticket=++requested;
+  try{await rgb.show(session.frames[i].t,{playing:realtime&&playing,rate:speed});}catch(e){fail(e);return;}
+  if(ticket!==requested)return;
+  index=i;currentHandData=null;scene.background=rgb.texture;present(i);return;
+ }
  if(realtime){
   if(i===index||preparingFrames.has(i))return;
   const epoch=playbackGeneration;
@@ -452,39 +271,25 @@ async function setFrame(i,{realtime=false,preparedHands=null,generation=null}={}
  const [tx,,hands]=await Promise.all([texture(i),needDepth?depthMap(i):null,preparedHands||handJobs.request(i)]);
  if(ticket!==requested||epoch!==playbackGeneration||!hands)return;
  index=i;currentHandData=hands;
- scene.background=tx;setPose(camera,session.frames[i],session.intrinsics);trackRelation(i);agent?.update(session.frames[i].t);
- await agent?.adapt(i);
- if(ticket!==requested||epoch!==playbackGeneration)return;
+ scene.background=tx;present(i);
+}
+/** Frame i is shown: the camera there, the conversation at its time, the timeline. */
+function present(i){
+ setPose(camera,session.frames[i],session.intrinsics);agent?.update(session.frames[i].t);
  agent?.report(userState());$('timeline').value=session.frames[i].t;$('timeline').style.setProperty('--p',`${session.frames[i].t/(session.frames.at(-1).t||1)*100}%`);$('time').textContent=session.frames[i].t.toFixed(2)+' s';
  if($('debug-lidar').checked)showLidar().catch(fail);update();
-}
-const qualityFrames=new Map();
-async function placementQuality(i){
- if(!qualityFrames.has(i)){
-  const job=Promise.all([texture(i),session.frames[i].depth?depthMap(i):null]).then(([tx,dm])=>{
-   const canvas=new OffscreenCanvas(384,Math.max(1,Math.round(384*tx.image.height/tx.image.width))),ctx=canvas.getContext('2d',{willReadFrequently:true});
-   ctx.drawImage(tx.image,0,0,canvas.width,canvas.height);const image=ctx.getImageData(0,0,canvas.width,canvas.height),cam=frameCamera(i);
-   return (pose,aspect)=>surfaceQuality(pose,aspect,cam,image,dm?.image);
-  });qualityFrames.set(i,job);while(qualityFrames.size>3)qualityFrames.delete(qualityFrames.keys().next().value);
- }
- return qualityFrames.get(i);
 }
 async function at(t,options){return setFrame(frameAt(session.frames,t),options);}
 const PLAY='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',PAUSE='<svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
 function playIcon(on){$('play').innerHTML=on?PAUSE:PLAY;$('play').setAttribute('aria-label',on?'Pause':'Play');}
-// Playback. When it reaches a question's frame the video holds (speed 0) for the agent's real time: thinking, the answer after the
-// measured latency, READ_S seconds of reading; then it moves on. Asking holds the same way, live.
-// h measures agent time; replay's typingDuration elapses before h reaches zero.
-// `held` = questions already held during this playback.
-// ?agentSpeed=0.4: a replay shows the agent's work in slow motion (demo recordings); the video, the answer's parts and the pipeline
-// view stay in step.
-const AGENT_SPEED=Math.min(1,Math.max(.05,Number(params.get('agentSpeed'))||1));
-const SPEEDS=[1,.5,.25];let speed=.5,playT=0,lastNow=0,hold=null,held=new Set(),replayFrom=null;
+// Playback. A typed or spoken question (Answer while typing) plays as it happened (src/typed-replay.mjs); any other question is passed
+// by (its caption shows a moment). How an answer is shown while the recording plays is left to what is built next.
+const SPEEDS=[1,.5,.25];let speed=.5,playT=0,lastNow=0,held=new Set(),replayFrom=null;
 // A typed question (Answer while typing) is not held: its line plays as it happened (src/typed-replay.mjs), the video moving as it moved
 // and its surface growing as it grew, on to its last part and reading time even when the video had stopped (at its end) meanwhile.
 // typed = {r, e} while it plays; stillTyped = where a paused one stopped (kept while the video stays on that frame).
 let typed=null,stillTyped=null;
-const typedOf=q=>typedReplay(q,[...(agent?.responses||[]),...(agent?.withdrawn||[])],{read_s:0,duration:session?.frames.at(-1).t??Infinity});   // no reading pause: the video goes on once it is answered
+const typedOf=q=>typedReplay(q,agent?.responses||[],{read_s:0,duration:session?.frames.at(-1).t??Infinity});   // no reading pause: the video goes on once it is answered
 function startTyped(q,e){q=agent?.questions.find(x=>x.id===q.id)||q;const r=typedOf(q);typed={r,q,e:Math.max(r.e0,e)};held.add(q.id);stillTyped=null;}
 // A spoken question's own voice (q.audio, kept in the space) plays with its line, in step: at e, its recording is at e − audio.at.
 // It is held whole in memory (a Blob): the server answers no byte ranges, and a media element cannot seek in what it cannot fetch by
@@ -510,7 +315,7 @@ function showTypedAt(t){
   const q=(agent?.questions||[]).filter(isTyped).map(typedOf).find(r=>r.t0<=t+1e-6&&t<r.t1-1e-6);
   agent?.setTyping(q?{id:q.id,e:q.eAt(t)}:null);
 }
-function pause(){if(typed){stillTyped={id:typed.r.id,e:typed.e,t:playT};typed=null;}voice.pause();playing=false;playbackGeneration++;preparingFrames.clear();endHold();playIcon(false);showSpeed();}
+function pause(){if(typed){stillTyped={id:typed.r.id,e:typed.e,t:playT};typed=null;}voice.pause();rgb?.pause();playing=false;playbackGeneration++;preparingFrames.clear();playIcon(false);showSpeed();}
 $('play').onclick=async()=>{if(playing){pause();return;}playing=true;playT=Number($('timeline').value);if(playT>=session.frames.at(-1).t){playT=0;try{await at(0);}catch(e){pause();fail(e);return;}if(!playing)return;}
   // Questions at or before the start are not held again, except the one a replay starts from.
   // (The slider rounds to 1 ms, so a replay starts exactly at its question's time.)
@@ -521,40 +326,10 @@ $('play').onclick=async()=>{if(playing){pause();return;}playing=true;playT=Numbe
   const inLine=agent?.typing&&agent.questions.find(q=>q.id===agent.typing.id);
   if(from&&isTyped(from))startTyped(from,typedOf(from).e0);else if(inLine&&isTyped(inLine))startTyped(inLine,agent.typing.e);
   lastNow=performance.now();playIcon(true);tick();};
-function showSpeed(){$('speed').textContent=formatSpeed(hold?0:speed);$('speed').classList.toggle('slowed',!!hold);}
+const formatSpeed=v=>`${+v.toFixed(2)}×`;
+function showSpeed(){$('speed').textContent=formatSpeed(speed);}
 $('speed').onclick=()=>{speed=SPEEDS[(SPEEDS.indexOf(speed)+1)%SPEEDS.length];showSpeed();};showSpeed();
-function startHold(q,{resume=true,live=false}={}){
-  playbackGeneration++;preparingFrames.clear();
-  playT=q.t;
-  const clock=questionClock(q,0,{live,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,agentSpeed:AGENT_SPEED});
-  hold={id:q.id,start:performance.now(),...clock,shownAt:null,resume,live,pulsed:false};held.add(q.id);agent?.setHold({id:q.id,...clock,shownAt:null,live});showSpeed();
-  if(!playing){playing=true;playIcon(true);lastNow=performance.now();requestAnimationFrame(tick);}
-}
-function endHold(continueDelivery=false){if(!hold)return;hold=null;agent?.setHold(null,{continueDelivery});setAskStatus('');}
-function holdStep(now){
-  const q=agent?.questions.find(q=>q.id===hold.id);
-  // Asked here, the question reaches agent.questions only with the next status poll: wait for it (10 s at most) instead of ending the hold.
-  if(!q&&hold.live&&now-hold.start<10000)return true;
-  if(!q||q.status==='failed'){const resume=hold.resume;endHold();return resume;}
-  Object.assign(hold,questionClock(q,(now-hold.start)/1000,{live:hold.live,typingDuration:hold.typingDuration,agentSpeed:AGENT_SPEED}));
-  // The answer shows after its real latency; live, it can only show once it has arrived (the next status poll).
-  if(q.status==='answered'&&hold.shownAt==null)hold.shownAt=hold.live?Math.max(q.latency||0,hold.h):q.latency||0;
-  if(hold.shownAt!=null&&!hold.pulsed&&hold.h>=hold.shownAt){hold.pulsed=true;agent.replay(q.response);}
-  const end=hold.shownAt==null?Infinity:hold.shownAt+(q.live?.read_s??READ_S);
-  const writing=agent.writing(q.id)||(hold.live&&q.parts?.text?.status==='streaming')||[...agent.widgets.values()].some(w=>w.visible&&w.userData.response.question_id===q.id&&w.userData.response.stream?.status==='streaming');
-  setAskStatus(hold.h<0?'Typing question…':writing&&hold.shownAt!=null&&hold.h>=hold.shownAt?'Writing answer…':hold.shownAt==null||hold.h<hold.shownAt?(writing?'Writing answer…':!hold.live?'Agent thinking':q.parts?.ui&&q.parts?.text?'Response ready…':q.parts?.ui?'UI ready · generating text…':q.parts?.text?'Text ready · preparing UI…':'Agent thinking'):`Reading… ${Math.max(1,Math.ceil(end-hold.h))} s`);
-  agent.setHold({id:hold.id,h:hold.h,typingElapsed:hold.typingElapsed,typingDuration:hold.typingDuration,shownAt:hold.shownAt,live:hold.live});
-  const first=[...agent.widgets.values()].find(w=>w.visible&&w.userData.response.question_id===q.id&&
-    (hold.live||w.userData.response.weather||w.userData.response.findmy||!w.userData.pose?.unreadable));
-  // Asked here (live): playback goes on as soon as the answer shows, whether the video was playing or paused when asking.
-  // (Live, the frame's hands need not be ready: the user is waiting on the answer, not on the hand overlay.)
-  if(hold.h>=0&&first&&(hold.live||currentHandData?.status==='ready'&&resumeOnFirstResponse(uiSettings))){endHold(true);return true;}
-  // A replay holds on until the answer is written (Response › Writing) as well.
-  if(hold.h>=end&&!agent.writing(q.id)){const resume=hold.resume||hold.live;endHold();return resume;}
-  return true;
-}
 async function tick(){if(!playing)return;const now=performance.now();
-  if(hold){const go=holdStep(now);lastNow=now;showSpeed();update();if(!go){pause();return;}requestAnimationFrame(tick);return;}
   if(typed){typed.e+=(now-lastNow)/1000;lastNow=now;const {r}=typed;
     if(typed.e>=r.e1){agent?.setTyping(null);typed=null;playT=Math.max(playT,r.t1);requestAnimationFrame(tick);return;}
     syncVoice();
@@ -564,9 +339,6 @@ async function tick(){if(!playing)return;const now=performance.now();
   // Reaching a typed question's line plays it as it happened (no hold).
   const line=(agent?.questions||[]).filter(q=>isTyped(q)&&!held.has(q.id)&&q.id!==again?.id).map(q=>[q,typedOf(q)]).filter(([,r])=>r.t0>=playT-1e-6&&r.t0<=next).sort((a,b)=>a[1].t0-b[1].t0)[0];
   if(line){playT=line[1].t0;startTyped(line[0],line[1].e0);requestAnimationFrame(tick);return;}
-  // Reaching an answered question's frame starts its hold.
-  const q=(agent?.questions||[]).filter(q=>q.status==='answered'&&!isTyped(q)&&!held.has(q.id)&&q.t>=playT-1e-6&&q.t<=next).sort((a,b)=>a.t-b.t)[0];
-  if(q){playT=q.t;const seek=at(q.t),epoch=playbackGeneration;await seek;if(!playing||epoch!==playbackGeneration)return;startHold(q);requestAnimationFrame(tick);return;}
   playT=next;await at(Math.min(playT,session.frames.at(-1).t),{realtime:true});if(playT>=session.duration){await at(session.frames.at(-1).t);if(playing&&playT>=session.duration)pause();return;}requestAnimationFrame(tick);}
 for(const key of ['trajectory','frustum','video','roomColors','spaceScan','recordingMesh'])$('debug-'+key).onchange=()=>twin.setDebug({[key]:$('debug-'+key).checked});
 $('debug-lidar').onchange=()=>{twin.setDebug({lidar:$('debug-lidar').checked});showLidar().catch(fail);};
@@ -724,90 +496,54 @@ async function surfaceAt(px,py,i=index){
 }
 // Use a pose snapshot: asynchronous depth loads must not observe a later camera frame.
 // Text tolerates 8 cm of scan registration/depth noise and ignores hand pixels; other consumers keep the strict 25 mm test.
-async function visibleIn(i,points,{text=false,staticSurface=false}={}){
-  const camera=frameCamera(i),inv=camera.matrixWorld.clone().invert(),dm=session.frames[i].depth?(await depthMap(i)).image:null,v=new THREE.Vector3();
-  const hands=text?(i===index?currentHandData:await recordingHands.read(i,handKey(i))):null;
-  const eye=camera.position,ray=new THREE.Raycaster();ray.firstHitOnly=true;
-  const results=[];let sliceStart=performance.now();
-  const check=p=>{
-    v.copy(p).applyMatrix4(inv);const d=-v.z;if(d<=0)return false;v.applyMatrix4(camera.projectionMatrix);
-    if(Math.abs(v.x)>1||Math.abs(v.y)>1)return false;
-    if(text&&hands?.mask&&hands.width&&hands.height){
-      const x=Math.min(hands.width-1,Math.floor((v.x+1)/2*hands.width)),y=Math.min(hands.height-1,Math.floor((1-v.y)/2*hands.height));
-      if(hands.mask[y*hands.width+x])return true;
-    }
-    if(dm){const x=Math.min(dm.width-1,Math.floor((v.x+1)/2*dm.width)),y=Math.min(dm.height-1,Math.floor((1-v.y)/2*dm.height));
-      const o=dm.data[y*dm.width+x];if(o>0&&o<d-(text ? (staticSurface ? .12 : .08) : .025))return false;}
-    // Both the space scan and recording mesh contribute, independently of inspection toggles.
-    if(room&&(!text||!dm)){const direction=p.clone().sub(eye),distance=direction.length();ray.set(eye,direction.normalize());ray.far=Math.max(0,distance-.015);
-      if(ray.far>0&&ray.intersectObject(room,true).length)return false;}
-    return true;
-  };
-  for(const p of points){
-    results.push(check(p));
-    if(performance.now()-sliceStart>4){await new Promise(resolve=>setTimeout(resolve,0));sliceStart=performance.now();}
-  }
-  return results;
-}
 // Hovering a response shows its question; clicking it goes back to the frame where it was asked. Works in the video and the 3D view.
 function ndcOf(e){const r=e.target.getBoundingClientRect();return new THREE.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);}
-function hoverResponse(e,cam){const r=agent?.pick(ndcOf(e),cam),tip=$('tooltip');e.target.style.cursor=r?'pointer':'';if(!r){tip.hidden=true;return null;}
-  tip.textContent=`${r.question||'(asked in the terminal)'} · ${r.t.toFixed(2)} s`;tip.hidden=false;tip.style.left=e.clientX+14+'px';tip.style.top=e.clientY+14+'px';return r;}
-// Replay a question: back to the frame it was asked at, then play through thinking, answer and reading time.
-// Replay audio, "Rerun" (a spoken question's line, picked on the timeline): its recording is heard again by speech recognition and answered by the
-// pipeline as it is now, from where it began, as if spoken again there, with Answer while typing on; once it has played, what was
-// recognized is asked, and the new question takes the place of the one it came from (that one is deleted; not replayed meanwhile:
-// `again`). Its line runs over the recording, as the original ran from Space down to Space up. The old question is deleted only once the
-// new one is answered (replacing: new id → old id; /api/agent/questions/replay: it joins the question's replay history as its newest
-// version, shown unless another is pinned); if nothing is recognized or the new one fails, nothing changes.
+// Replay audio, "Rerun" (a spoken question's line, picked on the timeline): its recording is heard again by speech recognition, from
+// where it began, as if spoken again there, with Answer while typing on; once it has played, what was recognized is asked, and once
+// the new question is answered it joins the question's replay history as its newest version (replacing: new id → old id;
+// /api/agent/questions/replay; not replayed meanwhile: `again`). If nothing is recognized or the new one fails, nothing changes.
 let again=null;const replacing=new Map();
-// A replay starts from the space as it was when the question was asked (its devices and outbox: its state, else the initial state;
-// /api/agent/questions/start-replay) and the space goes back to how it was once the new answer joins the question, or the replay ends.
-const startReplay=q=>agentApi('/api/agent/questions/start-replay',{conversation:agent.conversation,of:q.root??q.id}),endReplay=()=>agentApi('/api/agent/questions/end-replay',{}).catch(()=>{});
 async function rerun(q){
-  pause();stillTyped=null;$('tooltip').hidden=true;await startReplay(q);await at(typedOf(q).t0);
+  pause();stillTyped=null;$('tooltip').hidden=true;await at(typedOf(q).t0);
   again={id:q.id,wasLive:liveMode,mark:{t:session.frames[index].t,at:Date.now()}};liveMode=true;showLive();spoken={text:'',at:0,definite:0};$('ask-input').value='';showMic(true);
   // the video moves as it moved when asked: from Space down, the recording's pre-roll (video.at − at of the question's own recording,
   // input_audio: a version shown may be a Replay audio of it) after its first sound
   const input=q.input_audio||q.audio,preRoll=Math.max(0,(input.video?.at??input.at)-input.at),go=()=>{if(!again||again.id!==q.id)return;again.mark.at=Date.now();if(!playing)$('play').click();};
   const done=async()=>{if(!again)return;const was=again;again=null;was.mark.end={t:session.frames[index].t,at:Date.now(),rate:playing?speed:0};showMic(false);
     const text=(await speech.stop()).trim(),recording=speech.recording;liveMode=was.wasLive;showLive();$('ask-input').value='';
-    if(!text){dropDraft();endReplay();return;}
+    if(!text){dropDraft();return;}
     // the new answer's recording is the question's own (not kept again): what was played, when, and how it was heard
-    const nq=await askSpoken(text,recording,was.mark,was.id);if(nq)replacing.set(nq.id,{of:was.id,how:'replay-audio'});else endReplay();};   // the old one goes once the new one is answered
+    const nq=await askSpoken(text,recording,was.mark,was.id);if(nq)replacing.set(nq.id,{of:was.id,how:'replay-audio'});};   // the old one goes once the new one is answered
   try{await speech.start({from:new URL(input.file,sessionURL).href,onEnded:done,onPlay:()=>setTimeout(go,preRoll*1000)});}
-  catch(e){const was=again;again=null;showMic(false);endReplay();if(was){liveMode=was.wasLive;showLive();}$('ask-status').textContent='Speech: '+e.message;}
+  catch(e){const was=again;again=null;showMic(false);if(was){liveMode=was.wasLive;showLive();}$('ask-status').textContent='Speech: '+e.message;}
 }
 // The keyboard button (left of play) opens the typing row (the ask box and Answer while typing); closed, only the words said show.
 function showTyping(on){document.body.classList.toggle('typing-open',on);$('ask-open').setAttribute('aria-pressed',String(on));keep('typing-open',on?'on':'off');if(on)setTimeout(()=>$('ask-input').focus(),0);dispatchEvent(new Event('resize'));}
 $('ask-open').onclick=()=>showTyping(!document.body.classList.contains('typing-open'));document.body.classList.toggle('typing-open',pref('typing-open','off')==='on');$('ask-open').setAttribute('aria-pressed',String(document.body.classList.contains('typing-open')));
 $('show-caption').checked=pref('show-caption','on')==='on';$('show-caption').onchange=()=>{keep('show-caption',$('show-caption').checked?'on':'off');agent?.setCaption($('show-caption').checked);update();};
 // Replay text (a typed or spoken question's line, picked on the timeline): its words as they came (its revisions, typed or recognized)
-// entered again on their own clock through the pipeline as it is now, each at its moment of the recording, then asked as it was; once
+// entered again on their own clock to the agent as it is now, each at its moment of the recording, then asked as it was; once
 // answered, a new version in the question's replay history (replay-text; as demos/live-replay.mjs --from). Failing, nothing changes.
 async function replayText(q){
   const revs=(q.revisions||[]).filter(r=>!r.final);if(!revs.length)return;
   pause();$('tooltip').hidden=true;$('ask-status').textContent='Replaying the text…';
   const at=t=>Math.max(0,session.frames.findIndex(f=>f.t>=t-.001));let id=null;
-  try{await startReplay(q);const t0=performance.now();for(const r of revs){const wait=r.at*1000-(performance.now()-t0);if(wait>0)await new Promise(ok=>setTimeout(ok,wait));
+  try{const t0=performance.now();for(const r of revs){const wait=r.at*1000-(performance.now()-t0);if(wait>0)await new Promise(ok=>setTimeout(ok,wait));
       id=(await agent.draft(id,at(r.t),r.t,r.text,!!r.pause)).id;}
-    await agent.askDraft(id,q.text,null);replacing.set(id,{of:q.root??q.id,how:'replay-text'});$('ask-status').textContent='';}
-  catch(e){if(id!=null)agent.cancelDraft(id).catch(()=>{});endReplay();fail(e);}
+    await agent.askDraft(id,q.text);replacing.set(id,{of:q.root??q.id,how:'replay-text'});$('ask-status').textContent='';}
+  catch(e){if(id!=null)agent.cancelDraft(id).catch(()=>{});fail(e);}
 }
 function replayQuestion(q){q=agent?.questions.find(x=>x.id===q.id)||q;   // as it is now (the marker may hold it from before its recording came)
   pause();stillTyped=null;$('tooltip').hidden=true;Promise.all([isTyped(q)?at(typedOf(q).t0):setFrame(q.frame),q.audio&&loadVoice(q.audio).catch(()=>{})]).then(()=>{replayFrom=q.id;$('play').click();}).catch(fail);}   // its voice loaded first   // a typed one from its line's head
-function goToResponse(r){const q=agent?.questions.find(q=>q.id===r.question_id);if(q)replayQuestion(q);else{pause();$('tooltip').hidden=true;setFrame(r.frame).catch(fail);}}
-$('stage').onpointermove=e=>hoverResponse(e,camera);$('stage').onpointerleave=()=>$('tooltip').hidden=true;
-$('twin').addEventListener('pointermove',e=>hoverResponse(e,twin.camera));$('twin').addEventListener('pointerleave',()=>$('tooltip').hidden=true);
 let twinDown=null;$('twin').addEventListener('pointerdown',e=>twinDown=[e.clientX,e.clientY]);
 $('twin').addEventListener('click',e=>{if(!twinDown||Math.hypot(e.clientX-twinDown[0],e.clientY-twinDown[1])>4)return;
-  if(fine)return;const r=agent?.pick(ndcOf(e),twin.camera);if(r){goToResponse(r);return;}pickComponent(e,twin.camera);});
+  if(fine)return;pickComponent(e,twin.camera);});
 // A click on a component selects it, and an interactive component gets the click.
 // Objects and widgets are selected only while editing objects; persistent objects only in Layout Edit mode (src/layout-editor.mjs
 // pickOther). An interactive widget gets its click either way.
 function pickComponent(e,cam){const ray=new THREE.Raycaster();ray.setFromCamera(ndcOf(e),cam);const hit=components.pick(ray,i=>(cam===camera?visibleInVideo:visibleInTwin)(i)&&groupOf(i)!=='persistent');if(!hit)return false;
   if(objectsEditing)select(hit.instance.spec.id);hit.instance.runtime.onPointer?.({type:'click',point:hit.point,object:hit.object});update();return true;}
-$('stage').onclick=async e=>{if(fine)return;pause();const hitResponse=agent?.pick(ndcOf(e),camera);if(hitResponse){goToResponse(hitResponse);return;}pickComponent(e,camera);};
+$('stage').onclick=e=>{if(fine)return;pause();pickComponent(e,camera);};
 // Space: play/pause. Left/Right: one frame. Shift+Left/Right: one second. Ignored while typing in a field.
 document.addEventListener('keydown',e=>{
   if(!session||e.metaKey||e.ctrlKey||e.altKey||e.target.matches('input[type=number],input[type=text],select,textarea'))return;
@@ -1027,7 +763,6 @@ function applyToSpace(M){toSpace=M.clone();
   for(const f of session.frames){const p=new THREE.Vector3(),q=new THREE.Quaternion(),sc=new THREE.Vector3();
     new THREE.Matrix4().compose(new THREE.Vector3(...f.raw.position),new THREE.Quaternion(...f.raw.quaternion),new THREE.Vector3(1,1,1)).premultiply(M).decompose(p,q,sc);f.position=p.toArray();f.quaternion=q.toArray();}
   twin.trajectory.geometry.dispose();twin.trajectory.geometry=new THREE.BufferGeometry().setFromPoints(session.frames.map(f=>new THREE.Vector3(...f.position)));
-  clearTimeout(calibrationTimer);calibrationTimer=setTimeout(calibrateSurfaces,800);   // the frames moved: measure the surfaces again
   setFrame(index).catch(fail);}
 // The gizmo sits on a pivot at the centre of the recording's mesh (its own origin is where the recording started, often far off), the
 // mesh hanging under it; toSpace is the mesh's resulting world matrix.
@@ -1103,7 +838,7 @@ const layout=createLayoutEditor({group:twin.semantic,getRooms:()=>layoutRooms,ca
     // Saves carry the revision this page loaded; one saved from another window since is refused (409) instead of overwritten.
   onChange:data=>{showOutline();clearTimeout(layoutTimer);layoutTimer=setTimeout(async()=>{try{const r=await api('/api/layout',{space:here[0],revision:layoutRevision,...data});
     // The saved layout, with the doors and windows the server cut into the walls again: walls, effects and text surfaces follow.
-    const sem=await(await fetch(layoutURL,{cache:'no-store'})).json();structure.setData(sem);vision?.setLayout(sem);weatherScene.setLayout(sem);setTextLayout(sem);
+    const sem=await(await fetch(layoutURL,{cache:'no-store'})).json();structure.setData(sem);vision?.setLayout(sem);
     layoutRevision=r.revision;$('take-status').textContent='';await loadSpaces();twinPanel?.load();}catch(e){$('take-status').textContent=e.message;}},500);},
   onHistory:h=>{$('layout-undo').disabled=!h.undo;$('layout-redo').disabled=!h.redo;},
   onSelect:b=>{if(b&&selected)select(null);update();if(b)outlineView?.setSelected('layout:'+b.id);for(const id of ['box-label','box-yaw','box-type','box-delete','box-duplicate'])$(id).disabled=!b;
@@ -1297,10 +1032,10 @@ $('space-name').onkeydown=e=>{if(e.key==='Escape')$('space-create').hidden=true;
 $('space-name').onblur=()=>setTimeout(()=>{if(document.activeElement?.closest('#space-create'))return;$('space-create').hidden=true;},150);
 $('space-create').onsubmit=async e=>{e.preventDefault();try{const r=await api('/api/spaces',{name:$('space-name').value});$('space-create').hidden=true;await loadSpaces();$('space').value=r.name;showSpace();}catch(err){$('take-status').textContent=err.message;}};
 loadSpaces();
-// The ModOS agent (scripts/agent-bridge.mjs runs the pipeline); only when served by scripts/server.py.
+// The agent (scripts/agent-bridge.mjs answers each question with the model); only when served by scripts/server.py.
 // Questions and answers belong to a session of this scene (agent conversations, scripts/agent_store.py); each starts with an empty timeline.
-// Side panel, one tab at a time: Scene (scan, layout, objects, recordings), Agent (setup, session, replay), Input (info selection,
-// hands: what a request starts from), Twin, MODs (tailoring), Response (how answer text is sized, written and placed).
+// Side panel, one tab at a time: Space (scan, layout, objects, recordings), Agent (setup, session, a question's replay history), Input
+// (info selection, caption, speech, hands: what a request starts from).
 // The Space tab's two panes: Scene (its scan and recordings) and Entities (the twin's entities and the objects placed in this recording).
 const paneStore={get:k=>{try{return localStorage.getItem(k);}catch{return null;}},set:(k,v)=>{try{localStorage.setItem(k,v);}catch{}}};
 let spacePane=paneStore.get('spatialTake.spacePane')==='entities'?'entities':'scene';
@@ -1316,35 +1051,14 @@ showSpacePane(spacePane);
   document.addEventListener('mouseover',show);document.addEventListener('focusin',show);document.addEventListener('mouseout',hide);document.addEventListener('focusout',hide);
   document.addEventListener('click',e=>{if(e.target.closest?.('.help'))e.preventDefault();},true);}
 const agentTab=document.querySelector('[data-tab=agent]');
-function showTab(tab){if(tab==='behavior')tab='library';if(tab==='twin')tab='scene';if(!['scene','agent','input','mods','library','vision'].includes(tab))tab='scene';if((tab==='agent'&&agentTab.disabled)||(['mods'].includes(tab)&&document.querySelector(`[data-tab=${tab}]`).disabled))tab='scene';if(tab==='vision'&&!visionMode())tab='scene';for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',b.dataset.tab===tab);
-  for(const t of ['scene','agent','input','mods','library','vision'])$('tab-'+t).hidden=tab!==t;store.set('spatialTake.sideTab',tab);}
+function showTab(tab){if(tab==='twin')tab='scene';if(!['scene','agent','input','vision'].includes(tab))tab='scene';if(tab==='agent'&&agentTab.disabled)tab='scene';if(tab==='vision'&&!visionMode())tab='scene';for(const b of document.querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',b.dataset.tab===tab);
+  for(const t of ['scene','agent','input','vision'])$('tab-'+t).hidden=tab!==t;store.set('spatialTake.sideTab',tab);}
 // Vision Pro mode (?vision=1, /vision.html): the 3D view with the scan and boxes alone (the recorded camera hidden), and the headset's
 // settings in a tab of their own (src/vision-panel.mjs).
 const vision=visionMode()&&here[0]?createVisionPanel({space:here[0],$,onTune:()=>startHeadsetTune()}):null;
 if(vision){document.body.classList.add('vision');document.querySelector('[data-tab=vision]').hidden=false;vision.start();}
 for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>showTab(b.dataset.tab);
 const convKey='spatialTake.conversation:'+sessionURL.pathname,store={get:k=>{try{return localStorage.getItem(k);}catch{return null;}},set:(k,v)=>{try{localStorage.setItem(k,v);}catch{}}};
-// Response tab: lettering, writing, placement and Text Arrow (src/agent.mjs setTextBehavior), remembered in this browser; a change letters and places the answers again.
-let textBehavior={...TEXT_BEHAVIOR};try{textBehavior={...TEXT_BEHAVIOR,...JSON.parse(store.get('spatialTake.textBehavior')||'{}')};}catch{}
-let textRelayout=null;
-function showTextBehavior(){$('text-body-size').value=textBehavior.bodySize;$('text-body-size-value').textContent=`${(+textBehavior.bodySize).toFixed(2)}×`;
-  $('text-show-heading').checked=textBehavior.showHeading;$('text-heading-size').value=textBehavior.headingSize;$('text-heading-size-value').textContent=`${(+textBehavior.headingSize).toFixed(2)}×`;
-  $('text-heading-row').classList.toggle('off',!textBehavior.showHeading);$('text-heading-size').disabled=!textBehavior.showHeading;
-  $('text-writing').checked=textBehavior.writing;$('text-writing-strokes').checked=textBehavior.writingStrokes;$('text-writing-speed').value=textBehavior.writingSpeed;
-  $('text-writing-speed-value').textContent=`${Math.round(textBehavior.writingSpeed)} chars/s`;
-  for(const id of ['text-strokes-row','text-speed-row'])$(id).classList.toggle('off',!textBehavior.writing);$('text-writing-strokes').disabled=$('text-writing-speed').disabled=!textBehavior.writing;}
-function changeTextBehavior(fields){textBehavior={...textBehavior,...fields};store.set('spatialTake.textBehavior',JSON.stringify(textBehavior));setTextBehavior(textBehavior);showTextBehavior();
-  clearTimeout(textRelayout);textRelayout=setTimeout(()=>{agent?.relayout();update();},150);}
-setTextBehavior(textBehavior);showTextBehavior();
-$('text-body-size').oninput=()=>changeTextBehavior({bodySize:+$('text-body-size').value});
-$('text-heading-size').oninput=()=>changeTextBehavior({headingSize:+$('text-heading-size').value});
-$('text-show-heading').onchange=()=>changeTextBehavior({showHeading:$('text-show-heading').checked});
-// Writing changes no layout: applied from the next frame on.
-function changeWriting(fields){textBehavior={...textBehavior,...fields};store.set('spatialTake.textBehavior',JSON.stringify(textBehavior));setTextBehavior(textBehavior);showTextBehavior();update();}
-$('text-writing').onchange=()=>changeWriting({writing:$('text-writing').checked});
-$('text-writing-strokes').onchange=()=>changeWriting({writingStrokes:$('text-writing-strokes').checked});
-$('text-writing-speed').oninput=()=>changeWriting({writingSpeed:+$('text-writing-speed').value});
-$('text-reset').onclick=()=>changeTextBehavior({...TEXT_BEHAVIOR});
 const agentApi=async(path,body)=>{const u=new URL(path,location.href);u.searchParams.set('session',sessionURL.pathname);const r=await fetch(u,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session:sessionURL.pathname,...body})}:{});const d=await r.json();if(!r.ok)throw Error(d.error||r.statusText);return d;};
 const userState=()=>({conversation:agent?.conversation,frame:index,t:session.frames[index].t,position:session.frames[index].position,quaternion:session.frames[index].quaternion});
 let convNames=new Map();   // a session's name as stored (the list shows its count and star beside it)
@@ -1358,53 +1072,38 @@ async function openConversation(id){if(agent.conversation!==id){pause();replayFr
   await agent.setConversation(id);agent.report(userState());update();
   // a draft no one has typed into for a minute was left (the page reloaded while typing): dropped, as clearing the box would
   if(!EXAMPLE)for(const q of agent.questions)if(q.status==='drafting'&&q.id!==liveDraft.id&&Date.now()/1000-(q.created+(q.revisions?.at(-1)?.at||0))>60)agent.cancelDraft(q.id).catch(()=>{});}
-// A Gallery example (?example=<name>&conversation=<id>; scripts/gallery.py): only the recorded camera with the answer, the player, the
-// ask box and the pipeline, as the recordings looked, but live. It opens on the example's question (its first, when several were asked
-// one after another), replayed from where it was asked;
-// a question asked here and answered sends a still of the camera view to the Gallery (it becomes the example). Delete removes the
-// conversation's latest question. Its conversation may hold other questions: they stay on the timeline, to replay.
+// A Gallery example (?example=<name>&conversation=<id>; scripts/gallery.py): only the recorded camera, the player, the ask box and the
+// agent log, live. It opens on the example's question (its first, when several were asked one after another), replayed from where it
+// was asked; a question asked here and answered sends a still of the camera view to the Gallery (it becomes the example). Delete
+// removes the conversation's latest question. Its conversation may hold other questions: they stay on the timeline, to replay.
 async function exampleOpened(){
   for(let i=0;i<40&&!agent.questions.length;i++)await new Promise(r=>setTimeout(r,100));
   // its questions (tagged in their conversation; asked again: all of its own conversation's), several asked one after another
   // replayed from the first; the still is the last one's
   const answered=agent.questions.filter(x=>x.status==='answered'&&(!x.gallery||x.gallery.name===EXAMPLE)),mine=answered.filter(x=>x.gallery),q=(mine.length?mine:answered).at(-1);
-  if(mine.length)answered.splice(0,answered.length,...mine);if(q){replayQuestion(answered[0]);if(STILL_ONLY)replayStill={id:q.id,held:false};}
+  if(mine.length)answered.splice(0,answered.length,...mine);if(q){replayQuestion(answered[0]);if(STILL_ONLY)replayStill={id:q.id,t:isTyped(q)?typedOf(q).t1:q.t};}
 }
-// The still is taken once the answer is written and its text is in the camera view: when it stands outside the view at the moment it
-// was asked (by a thing the camera turns to later), the recording plays on until it comes into view (at most 12 s), then stops there.
-const stillWait=new Map();
-function answerInView(q){
-  camera.updateMatrixWorld(true);const p=new THREE.Vector3();
-  return [...agent.widgets.values()].some(w=>{if(!w.visible||w.userData.response.question_id!==q.id||w.userData.placementHidden||!w.userData.pose||w.userData.pose.unreadable)return false;
-    w.getWorldPosition(p);const v=p.project(camera);return v.z<1&&Math.abs(v.x)<.9&&Math.abs(v.y)<.9;});
-}
+// The still: once the replay has passed the question's moment (a typed or spoken one: its line's end), or once a question asked here
+// is answered; a moment later, where it stopped.
 function exampleStill(){
-  if(!EXAMPLE||!agent)return;
-  // the replayed example's still, once its replay has shown the answer: its hold began and ended, or (a Streaming question: typed or
-  // spoken, played as it happened, never held) its line played to its end
-  if(replayStill){const on=hold?.id===replayStill.id||typed?.q?.id===replayStill.id;if(on)replayStill.held=true;else if(!hold&&!typed&&replayStill.held){askedHere.add(replayStill.id);replayStill=null;}}
-  if(hold)return;
+  if(!EXAMPLE||!agent||!session)return;
+  const now=session.frames[index].t;
+  if(replayStill&&!typed&&now>=replayStill.t-.002){askedHere.add(replayStill.id);replayStill=null;}
   for(const id of askedHere){const q=agent.questions.find(x=>x.id===id);
-    if(!q||q.status!=='answered'||agent.writing(q.id)||stillsSent.has(id))continue;
-    const now=performance.now();if(!stillWait.has(id))stillWait.set(id,now+12000);
-    if(!answerInView(q)&&now<stillWait.get(id)){if(!playing)$('play').click();continue;}
+    if(!q||q.status!=='answered'||stillsSent.has(id))continue;
     stillsSent.add(id);if(playing)pause();
-    // a moment for the cues to settle where it stopped
     setTimeout(()=>{paint();agentApi('/api/gallery/still',{conversation:agent.conversation,example:EXAMPLE,image:$('stage').toDataURL('image/jpeg',.85)}).catch(fail);},1200);}
 }
 if(EXAMPLE)setInterval(exampleStill,500);   // also when the page is in the background (no frames drawn then)
 $('ask-delete').onclick=()=>{const q=agent&&[...agent.questions].reverse()[0];if(q)agent.deleteQuestion(q.id).catch(fail);};
 async function startAgent(){
-  if(here[0])await loadCurrentMods(here[0]);   // parts are drawn with their MODs' current declarations and settings
   if(EXAMPLE_ASK)agentApi('/api/agent/bridge',{}).catch(e=>console.warn('bridge',e));   // asked again by demos/gallery.mjs: its scene's bridge runs
   let command;try{const setup=await agentApi('/api/agent/command');command=setup.command;$('agent-command').textContent=command;$('agent-config-path').textContent=setup.config_path;$('editor-restart-command').textContent=setup.restart_command;$('gemini-setup-command').textContent=setup.gemini_setup_command||'';$('gemini-setup-copy').onclick=()=>navigator.clipboard.writeText(setup.gemini_setup_command||'');}catch{return;}
-  agent=createAgentLayer({scene,getStyleRevision:()=>weatherScene.playback.state.entry?.id,getSettings:forResponse,frames:session.frames,sessionPath:sessionURL.pathname,intrinsics:session.intrinsics,frameCamera,viewport:answerView,
-    visible:(i,pts,options)=>visibleIn(i,pts,{...options,text:true}),getStaticSurfaces:()=>textSurfaces,relationAt,entityBox,infoTarget,onPlacement:logPlacement,getSurfaceQuality:placementQuality,frameImage:async i=>(await texture(i)).image,
-    onChange:()=>update(),onAnimate:()=>update(),onStatus:showAgentStatus});
+  agent=createConversation({sessionPath:sessionURL.pathname,onChange:()=>update(),onStatus:showAgentStatus});
   agent.setCaption($('show-caption').checked);
   if(here[0]){
     twinPanel=createTwinPanel({addRoot:$('space-add'),space:here[0],session:sessionURL.pathname,onLoad:showOutline,onDetail:showEntityDetail});twinPanel.load();
-    const mt=document.querySelector('[data-tab=mods]');mt.disabled=false;mt.title='';createModsPanel({root:$('tab-mods'),space:here[0]}).load();}
+  }
   $('agent-panel').hidden=false;$('ask').hidden=false;agentTab.disabled=false;agentTab.title='';showTab(store.get('spatialTake.sideTab')||'scene');
   let id=await showConversations(params.get('conversation')||store.get(convKey));if(!id)id=await showConversations((await agentApi('/api/agent/conversations',{})).id);
   await openConversation(id);agent.start();
@@ -1415,7 +1114,7 @@ async function startAgent(){
   $('conv-delete').onclick=async()=>{
     const id=agent.conversation;if(!id)return;$('conv-delete').disabled=true;
     try{const result=await agentApi('/api/agent/conversations/delete',{conversation:id});
-      pause();replayFrom=null;agent.setHold(null);$('tooltip').hidden=true;
+      pause();replayFrom=null;$('tooltip').hidden=true;
       $('conv-name').hidden=true;$('conv').hidden=false;
       await openConversation(await showConversations(result.conversation));
     }catch(e){fail(e);}finally{$('conv-delete').disabled=false;}
@@ -1435,15 +1134,14 @@ async function startAgent(){
 let markersKey='';
 function showAgentStatus({connected:c,questions,responses}){
   if(c&&!connected){speech.warm();speech.prime();}   // the relay and the microphone ready before the first Space
-  connected=c;$('ask-input').disabled=!c;readMarks();
+  connected=c;
   for(const q of questions)if(q.audio)loadVoice(q.audio).catch(()=>{});
-  for(const [nid,{of,how}] of replacing){const nq=questions.find(x=>x.id===nid);if(!nq||nq.status==='failed'){replacing.delete(nid);endReplay();continue;}
+  for(const [nid,{of,how}] of replacing){const nq=questions.find(x=>x.id===nid);if(!nq||nq.status==='failed'){replacing.delete(nid);continue;}
     if(nq.status==='answered'){replacing.delete(nid);agentApi('/api/agent/questions/replay',{conversation:agent.conversation,of,new:nid,how}).catch(fail);}}   // a new version in its replay history   // ready before playback reaches its line (not fetched only then)
-  $('ask-input').placeholder=c?'Ask the assistant at this moment…':'Copy the agent command (Agent panel) and run it in a terminal to connect';
   const q=questions.at(-1);
-  if(!hold)setAskStatus(q?.status==='queued'?'Waiting for the agent…':q?.status==='running'&&q.parts?.text?.status==='streaming'?'Writing answer…':'');showTrace();
+  setAskStatus(q?.status==='queued'?(c?'Waiting for the agent…':'Queued: the agent is not connected (Agent tab › Copy command)'):q?.status==='running'?'Answering…':'');showTrace();
   const key=JSON.stringify(questions.map(q=>[q.id,q.status,q.t,...spanOf(q)])),duration=session.frames.at(-1).t||1;if(key===markersKey)return;markersKey=key;
-  const byQuestion=new Map();for(const r of responses)if(r.part!=='ui'||!byQuestion.has(r.question_id))byQuestion.set(r.question_id,r);$('markers').innerHTML='';
+  const byQuestion=new Map();for(const r of responses)byQuestion.set(r.question_id,r);$('markers').innerHTML='';
   for(const q of questions){
     // a question typed while the video played is a line, from where typing began to where it was asked
     const m=document.createElement('button'),r=byQuestion.get(q.id),[t0,t1]=spanOf(q);m.className='marker'+(t1-t0>.05?' span':'');m.type='button';m.dataset.status=q.status;
@@ -1467,14 +1165,14 @@ function showAgentStatus({connected:c,questions,responses}){
 // where Space went down to where it was let go.
 const spanOf=q=>{const v=q.audio?.video;return v?.t_end!=null?[v.t,Math.max(v.t,v.t_end)]:[Math.min(q.t,v?.t??Infinity,q.revisions?.[0]?.t??q.t),q.t];};
 // The picked questions (src/app.mjs markers): one shows × (delete it and its answer) and ★ (add it to the Gallery); several in a row
-// show ★ alone (they become one example, under the first one's MOD: scripts/gallery.py add). Escape or a click elsewhere (the
+// show ★ alone (they become one example: scripts/gallery.py add). Escape or a click elsewhere (the
 // user's, not the replay's own Play) lets go.
 let picked={from:null,ids:[],added:null};
 const STAR='<svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3 1.1-6.3-4.6-4.5 6.4-.9z"/></svg>';
 // A question's replay history (picked on the timeline): its answers, the first and each made again (Rerun, a replay, the Gallery asking
 // it again), newest first; the shown one marked. Picked, one is shown meanwhile (replayed); its pin makes it the question's best
 // answer (shown, and in the Gallery; again: unpinned, the newest shown); its × deletes it (not the last). scripts/versions.py.
-// how each was made: replay-audio (Rerun: the recording through speech to text and the pipeline again), replay-text (demos/live-replay.mjs:
+// how each was made: replay-audio (Rerun: the recording through speech to text and the agent again), replay-text (demos/live-replay.mjs:
 // the words as recognized, typed again in their rhythm), replay-text-batch (npm run gallery: the Gallery's examples typed again, a queue)
 const HOW={original:'Asked','replay-audio':'Replay audio','replay-text':'Replay text','replay-text-batch':'Replay text (batch)'};
 let viewingRoot=null;   // the question whose version picked in the history is shown meanwhile (none kept once it is no longer picked)
@@ -1482,8 +1180,8 @@ let viewingRoot=null;   // the question whose version picked in the history is s
 // text, Replay audio), add to the Gallery (★; several picked in a row: one example), delete it with its answers; then its answers.
 const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const RE=[['replay','Replay','Replay: play it back as it happened (nothing computed again)'],
-  ['text','Replay text','Replay text: its words as they came, typed again through the pipeline as it is now, a new answer in its history'],
-  ['audio','Replay audio','Replay audio: its recording through speech to text and the pipeline as they are now, a new answer in its history']];
+  ['text','Replay text','Replay text: its words as they came, typed again to the agent as it is now, a new answer in its history'],
+  ['audio','Replay audio','Replay audio: its recording through speech to text and the agent as they are now, a new answer in its history']];
 document.addEventListener('click',()=>{for(const m of document.querySelectorAll('.re-menu'))m.hidden=true;});   // a press elsewhere closes re's menu
 function questionActions(qs){
   const bar=$('question-actions');bar.innerHTML='';if(!qs.length)return;
@@ -1514,8 +1212,7 @@ function showHistory(qs){
   const icon={pin:'<svg viewBox="0 0 16 16"><path d="M6 2h4l-.5 4 2.5 2.5H4L6.5 6zM8 8.5V14"/></svg>',del:'<svg viewBox="0 0 10 10"><path d="M2.5 2.5l5 5M7.5 2.5l-5 5"/></svg>'};
   list.className='hist';list.innerHTML='';
   for(const v of vs){const li=document.createElement('li');li.classList.toggle('shown',v.shown);li.dataset.id=v.id;
-    const caps=(v.mods||[]).map(m=>`<span class="cap" title="${esc(m.name)}">${esc(m.short)}</span>`).join('');
-    li.innerHTML=`<span class="what">${HOW[v.how]||v.how} · ${when(v.created)}<small>${[v.title,v.status!=='answered'?v.status:'',v.asr?`${v.asr.split==='meaning'?'split by meaning':'split on silence'}${v.asr.fillers==='removed'?', fillers removed':''}${v.asr.compute==='final'?', computed once final':''}`:''].filter(Boolean).map(esc).join(' · ')||'&nbsp;'}</small>${caps?`<span class="caps">${caps}</span>`:''}</span>`;
+    li.innerHTML=`<span class="what">${HOW[v.how]||v.how} · ${when(v.created)}<small>${[v.title,v.status!=='answered'?v.status:'',v.asr?`${v.asr.split==='meaning'?'split by meaning':'split on silence'}${v.asr.fillers==='removed'?', fillers removed':''}${v.asr.compute==='final'?', computed once final':''}`:''].filter(Boolean).map(esc).join(' · ')||'&nbsp;'}</small></span>`;
     const b=(html,label,run,on=false,disabled=false)=>{const x=Object.assign(document.createElement('button'),{type:'button',innerHTML:html,title:label,disabled});x.classList.toggle('on',on);x.setAttribute('aria-label',label);x.onclick=e=>{e.stopPropagation();run();};li.append(x);};
     b(icon.pin,v.pinned?'Pinned as the best answer: unpin':'Pin as the best answer',()=>agentApi('/api/agent/questions/pin',{conversation:agent.conversation,id:v.id}).then(()=>agent.sync()).then(()=>showPicked()).catch(fail),v.pinned);
     b(icon.del,'Delete this answer',()=>agentApi('/api/agent/questions/delete',{conversation:agent.conversation,id:v.id}).then(()=>agent.sync()).then(()=>showPicked()).catch(fail),false,vs.length<2);
@@ -1540,8 +1237,8 @@ function takeStill({example,conversation}){
 }
 document.addEventListener('click',e=>{if(e.isTrusted&&picked.ids.length&&!e.target.closest?.('#markers,#history-sec')){picked={from:null,ids:[],added:null};showPicked();}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&picked.ids.length&&!e.target.closest?.('input,textarea')){picked={from:null,ids:[],added:null};showPicked();}});
-// The agent's work on the focused question (live while it answers, stored for replay): faint text under the question box, or (Pipeline)
-// the ModOS stages lit as the system reaches them. ?present=1 shows only the recorded camera and the pipeline (for recording demos).
+// The agent log under the camera or the twin: the focused question's work (its trace, live while it answers, stored for replay) and its
+// answers as text. ?present=1 shows only the recorded camera and the log (for recording demos).
 // The handle between the recorded camera and the 3D scene: drag (or arrow keys) to set how the width is split; remembered.
 {const views=$('views'),handle=$('views-splitter'),KEY='spatial-take:views-split-2';   // -2: the twin narrower by default (.62 to the camera)
   const set=f=>{f=Math.min(.8,Math.max(.2,f));views.style.setProperty('--split-l',`${f}fr`);views.style.setProperty('--split-r',`${1-f}fr`);handle.setAttribute('aria-valuenow',String(Math.round(f*100)));dispatchEvent(new Event('resize'));return f;};
@@ -1564,11 +1261,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&picked.ids.length&&
   handle.addEventListener('pointerup',end);handle.addEventListener('pointercancel',end);
   handle.addEventListener('keydown',e=>{const d=e.key==='ArrowLeft'?20:e.key==='ArrowRight'?-20:0;if(!d)return;e.preventDefault();width=set(width+d);save();});
   handle.addEventListener('dblclick',()=>{width=set(SIDE_W);save();});}
-let traceKey='';let traceMode=params.get('present')?'pipeline':(()=>{try{return localStorage.getItem('spatial-take:trace-mode')||'pipeline';}catch{return 'pipeline';}})();
 if(params.get('present'))document.body.classList.add('present');
 // The agent log (Log | Pipeline): under the digital twin by default, or under the recorded camera; its grip drags it from one to the
 // other (the column under the pointer is outlined), Enter or Space on the grip swaps it; remembered. The presentation and example views
-// keep it under the camera, where their layout puts the pipeline.
+// keep it under the camera, where their layout puts it.
 {const log=$('agent-log'),grip=$('agent-log-grip'),KEY='spatial-take:agent-log',fixed=document.body.classList.contains('present');
   const col=k=>$(k==='twin'?'twin-col':'camera-col'),put=k=>{if(k==='twin')col('twin').append(log);else $('ask-status').after(log);};
   const remember=k=>{put(k);try{localStorage.setItem(KEY,k);}catch{}dispatchEvent(new Event('resize'));};
@@ -1599,60 +1295,28 @@ if(params.get('present'))document.body.classList.add('present');
   line.addEventListener('pointerup',end);line.addEventListener('pointercancel',end);
   line.addEventListener('dblclick',()=>{try{localStorage.removeItem(KEY+(inTwin()?'twin':'camera'));}catch{}size(null);});
   line.addEventListener('keydown',e=>{const d=e.key==='ArrowUp'?-20:e.key==='ArrowDown'?20:0;if(!d)return;e.preventDefault();const h=Math.max(140,above().getBoundingClientRect().height+d);size(h);try{localStorage.setItem(KEY+(inTwin()?'twin':'camera'),String(Math.round(h)));}catch{}});}
-if(params.get('pipeline')==='bottom')document.body.classList.add('pipeline-bottom');   // the Pipeline view's layout (src/pipeline-view.css)
-for(const b of document.querySelectorAll('[data-trace]')){b.setAttribute('aria-pressed',b.dataset.trace===traceMode);
-  b.onclick=()=>{traceMode=b.dataset.trace;try{localStorage.setItem('spatial-take:trace-mode',traceMode);}catch{}for(const x of document.querySelectorAll('[data-trace]'))x.setAttribute('aria-pressed',x===b);traceKey='';showTrace();};}
-// Where the user is and looks: small, over the Digital Twin's top-right corner, shown as its display options say (Where the user is).
-// Presented (body.present), over the camera view (its own layout, src/pipeline-view.css).
-const whereHost=()=>document.body.classList.contains('present')?{col:cameraCol,view:$('stage')}:{col:$('twin-col'),view:$('twin')};
-function placeWhere(){const w=$('where'),{col,view}=whereHost();if(w.parentElement!==col)col.append(w);if(w.hidden)return;
-  const c=col.getBoundingClientRect(),r=view.getBoundingClientRect();w.style.top=`${r.top-c.top+10}px`;w.style.left='auto';w.style.right=`${c.right-r.right+10}px`;}
-$('show-where').checked=pref('show-where','on')==='on';$('show-where').onchange=()=>{keep('show-where',$('show-where').checked?'on':'off');traceKey='';showTrace();};
-addEventListener('resize',()=>placeWhere());
-// What the pipeline view lists before any question: the space's MODs and memory (the options the stages choose among).
-// A typed question replayed (or scrubbed to): the pipeline of the revision being answered at that moment, as far as it had gone
-// (its runs: GET /api/agent/questions/runs, loaded once per question and revision count).
-const runsCache=new Map();
-function runsOf(q){const k=`${q.id}@${q.rev}@${q.status}`,c=runsCache.get(q.id);if(c?.k===k)return c.runs;
-  runsCache.set(q.id,{k,runs:c?.runs||null});agent.runs(q.id).then(runs=>{if(runsCache.get(q.id)?.k===k){runsCache.set(q.id,{k,runs});traceKey='';showTrace();}}).catch(()=>{});return c?.runs||null;}
-function typedTrace(){
-  const ty=agent?.typing,q=ty&&agent.questions.find(x=>x.id===ty.id);if(!q)return null;
-  const run=[...(runsOf(q)||[])].reverse().find(r=>r.at<=ty.e+1e-6);
-  return {q:{...q,text:typedText(q,ty.e)},steps:run?run.steps.filter(s=>s.at/1000<=ty.e-run.at+1e-6):[]};
-}
+// The question in focus: the one replayed as it happened, else one being asked or answered now, else the latest asked by now.
+let traceKey='';
 function showTrace(){
-  // Only once the video has reached the question (or it is being asked / replayed now): before that the view shows the options only.
-  // After it, it stays on the latest question asked by now until the next one (the video plays on past its moment).
-  const now=session?session.frames[index].t:0,focused=agent&&session?agent.focus():null,tt=typedTrace();
-  const q=tt?tt.q:focused&&(hold?.id===focused.id||now>=focused.t-.002)?focused:agent?[...agent.questions].filter(x=>x.t<=now+.002).sort((a,b)=>a.t-b.t).at(-1)||null:null;
-  const clock=hold||agent?.delivery;
-  const replaying=!!hold&&!hold.live,steps=tt?tt.steps:q?stepsAt(q,clock?.id===q.id?clock.h:Infinity):[];
-  const tail=!q||tt?'':replaying?(hold.h<0?'Typing question…':hold.h<(q.latency||0)?`Processing… ${Math.floor(hold.h)} s`:''):q.status==='running'?`thinking… ${Math.max(0,Math.round(Date.now()/1000-q.started))} s`:q.status==='failed'?`no response: ${q.message||''}`:q.duration!=null?`${q.duration.toFixed(1)} s`:'';
-  // The pipeline view (the log's other mode): its question types as the caption does during a replay.
-  const typed=q&&replaying&&!tt?questionCaption(q,{clock:hold}).text:q?.text;
-  const key=JSON.stringify([q?.id,q?.label,steps.length,q?.status,tail,typed,traceMode]);if(key===traceKey)return;traceKey=key;
-  $('trace').hidden=traceMode!=='log';$('pipeline').hidden=traceMode!=='pipeline';
-  if(traceMode==='pipeline')renderPipeline($('pipeline'),q,steps,{slowed:AGENT_SPEED<1?AGENT_SPEED:null,
-    // the pipeline page: every decision of this question as a tree, following the newest question live
-    open:q?`pipeline.html?${new URLSearchParams({session:params.get('session')||'./spaces/demo/scenarios/demo/session.json',conversation:agent?.conversation||'',q:q.id,live:'1'})}`:null});
-  const where=q?whereAt(steps):null,w=$('where');w.hidden=!where||!(where.in||where.looking)||!$('show-where').checked&&!document.body.classList.contains('present');
-  placeWhere();
-  if(where)w.innerHTML=[where.in?`<span>In</span><b>${where.in.replace(/[<&]/g,'')}</b>`:'',where.looking?`<span>Looking at</span><b>${where.looking.replace(/[<&]/g,'')}</b>`:''].join('');placeWhere();
-  $('trace').replaceChildren(...(q?[...steps.map(s=>{const line=document.createElement('div');line.className='trace-'+s.kind;
-    line.textContent=s.kind==='reasoning'?`∴ ${s.text}`:s.kind==='tool'?`· ${s.tool}${s.text?'  '+s.text:''}`:s.kind==='error'?`✗ ${s.tool?s.tool+': ':''}${s.text}`:`→ ${s.text}`;return line;}),
-    Object.assign(document.createElement('div'),{className:'trace-tail',textContent:tail})]:[]));
+  const now=session?session.frames[index].t:0,qs=agent?.questions||[],ty=agent?.typing;
+  const open=qs.at(-1)&&['drafting','queued','running'].includes(qs.at(-1).status)?qs.at(-1):null;
+  const q=(ty&&qs.find(x=>x.id===ty.id))||open||qs.filter(x=>x.t<=now+.002).sort((a,b)=>a.t-b.t).at(-1)||null;
+  const answers=q?agent.answersOf(q.id):[];
+  const tail=!q?'':q.status==='running'?`answering… ${Math.max(0,Math.round(Date.now()/1000-q.started))} s`:q.status==='failed'?`no response: ${q.message||''}`:q.duration!=null?`${q.duration.toFixed(1)} s`:q.status==='queued'?'queued':'';
+  const key=JSON.stringify([q?.id,q?.text,q?.trace?.length,q?.status,tail,answers.map(r=>[r.id,r.title,r.body])]);if(key===traceKey)return;traceKey=key;
+  const line=(cls,text)=>Object.assign(document.createElement('div'),{className:cls,textContent:text});
+  $('trace').replaceChildren(...(q?[line('trace-question',q.text),
+    ...(q.trace||[]).map(s=>line('trace-'+s.kind,s.kind==='reasoning'?`∴ ${s.text}`:s.kind==='tool'?`· ${s.tool}${s.text?'  '+s.text:''}`:s.kind==='error'?`✗ ${s.tool?s.tool+': ':''}${s.text}`:`→ ${s.text}`)),
+    ...answers.map(r=>line('trace-answer',[r.title,r.body].filter(Boolean).join(' · '))),line('trace-tail',tail)]:[]));
 }
 setInterval(()=>{if(agent?.questions.some(q=>q.status==='running'))showTrace();},1000);
-// Asking holds the video on this frame until the agent has answered and READ_S seconds of reading have passed; a playing video then
-// continues; asked here (live), playback goes on once the answer shows, even if the video was paused when asking.
-const READ_S=READING.read_s;let askStatus='';
+let askStatus='';
 function setAskStatus(text){if(text!==askStatus){askStatus=text;$('ask-status').textContent=text;}}
-$('ask').onsubmit=async e=>{e.preventDefault();const text=$('ask-input').value.trim();if(!text||!agent||!connected)return;
-  const wasPlaying=playing;
+$('ask').onsubmit=async e=>{e.preventDefault();const text=$('ask-input').value.trim();if(!text||!agent)return;
   try{const sel=computeSelection()?.selected||null;let q;
-    if(liveDraft.id!=null||liveDraft.chain){await liveDraft.chain;q=liveDraft.id!=null?await agent.askDraft(liveDraft.id,text,{read_s:READ_S}):null;}   // the draft, asked as typed
-    q||=await agent.ask(index,session.frames[index].t,text,{read_s:READ_S},{selection:sel,selection_mode:selectionMode});
-    endDraft();$('ask-input').value='';if(EXAMPLE)askedHere.add(q.id);startHold(q,{resume:wasPlaying,live:true});
+    if(liveDraft.id!=null||liveDraft.chain){await liveDraft.chain;q=liveDraft.id!=null?await agent.askDraft(liveDraft.id,text):null;}   // the draft, asked as typed
+    q||=await agent.ask(index,session.frames[index].t,text,{selection:sel});
+    endDraft();$('ask-input').value='';if(EXAMPLE)askedHere.add(q.id);
     // a spoken question keeps what was said (its recording, in the space only)
     if(spokenAudio){const a=spokenAudio;spokenAudio=null;agent.setAudio(q.id,a.wav,a.started,null,a.asr).catch(err=>{$('ask-status').textContent='Recording not kept: '+err.message;});}
   }catch(err){$('ask-status').textContent='Error: '+err.message;}};
@@ -1661,9 +1325,9 @@ $('ask').onsubmit=async e=>{e.preventDefault();const text=$('ask-input').value.t
 // drops it. The video stays where it is while typing.
 let liveMode=pref('ask-live','off')==='on';const liveDraft={id:null,chain:null};let said='';   // typed while answered: what was typed so far (said, never taken back)
 // a revision of the draft: typed (src/live-input.mjs) or spoken (below)
-// utterances: a spoken one's sentences as speech to text cut them (modos/request.mjs sentencesOf); a typed one has none
-function revise(text,pause,utterances=null){if(!agent||!connected)return;const sel=computeSelection()?.selected||null;
-  liveDraft.chain=(liveDraft.chain||Promise.resolve()).then(()=>agent.draft(liveDraft.id,index,session.frames[index].t,text,pause,{selection:sel,selection_mode:selectionMode,...(utterances?{utterances}:{})}))
+// utterances: a spoken one's sentences as speech to text cut them; a typed one has none
+function revise(text,pause,utterances=null){if(!agent)return;const sel=computeSelection()?.selected||null;
+  liveDraft.chain=(liveDraft.chain||Promise.resolve()).then(()=>agent.draft(liveDraft.id,index,session.frames[index].t,text,pause,{selection:sel,...(utterances?{utterances}:{})}))
     .then(q=>{liveDraft.id=q.id;}).catch(err=>{$('ask-status').textContent='Error: '+err.message;});}
 const breaks=createBreaks({onRevision:(text,pause)=>revise(text,pause)});
 // Speech to text (the microphone in the ask box; src/speech-input.mjs, Doubao through scripts/asr-relay.mjs): the text fills the box as it
@@ -1684,12 +1348,12 @@ $('ask-mic').onclick=async()=>{
   try{spoken={text:'',at:0,definite:0};$('ask-status').textContent='';showMic(true);await speech.start();}
   catch(e){showMic(false);await speech.stop().catch(()=>{});$('ask-status').textContent='Speech: '+e.message;}};
 // Space: a tap plays or pauses; held, it speaks a question with Answer while typing on. What is heard is kept from the moment it goes
-// down (a tap is then dropped); held HOLD_MS, the ask row becomes the words as they are said, marked where ModOS computed again. Let go,
+// down (a tap is then dropped); held HOLD_MS, the ask row becomes the words as they are said. Let go,
 // the question is finished there (no send step: the video goes on), with its recording; the row is the ask box again, empty.
 const HOLD_MS=250,TAIL_MS=800;let spaceHold=null;   // TAIL_MS: heard on after Space is let go (the last word is often still being said)
 // the microphone is open only while the editor is in view
 document.addEventListener('visibilitychange',()=>{if(document.hidden)speech.release();else if(connected)speech.prime();});
-function listenWithSpace(h){if(!agent||!connected||speech.active)return;   // still hearing the last one's end: this press is a tap
+function listenWithSpace(h){if(!agent||speech.active)return;   // still hearing the last one's end: this press is a tap
   h.listening=true;h.mark={t:session.frames[index].t,at:Date.now()};liveMode=true;spoken={text:'',at:0,definite:0};$('ask-input').value='';
   speech.start().catch(async e=>{if(spaceHold!==h)return;$('ask-status').textContent='Speech: '+e.message;});}
 function holdingSpace(){const h=spaceHold;if(!h?.listening)return;h.speaking=true;$('ask-status').textContent='';showLive();showMic(true);showSpeaking(true);}
@@ -1702,54 +1366,24 @@ document.addEventListener('keyup',async e=>{
   $('ask-input').value='';if(text)askSpoken(text,recording,h.mark);else dropDraft();});
 // A spoken question finished as said: the draft asked (or asked anew if no revision went), its recording kept; nothing held or shown.
 async function askSpoken(text,recording,mark=null,of=null){   // of: the question whose recording this is (Replay audio)
-  try{await liveDraft.chain;const q=liveDraft.id!=null?await agent.askDraft(liveDraft.id,text,{read_s:READ_S})
-      :await agent.ask(index,session.frames[index].t,text,{read_s:READ_S},{selection:computeSelection()?.selected||null,selection_mode:selectionMode});
+  try{await liveDraft.chain;const q=liveDraft.id!=null?await agent.askDraft(liveDraft.id,text)
+      :await agent.ask(index,session.frames[index].t,text,{selection:computeSelection()?.selected||null});
     endDraft();if(EXAMPLE)askedHere.add(q.id);if(recording)await agent.setAudio(q.id,of!=null?null:recording.wav,recording.started,mark,recording.asr,of);return q;}
   catch(err){$('ask-status').textContent='Error: '+err.message;return null;}}
-// The words being said, their end in view, with the marks (src/recompute-marks.mjs) from the draft's runs, read again as it is revised.
-let speechMarks=[],speechThemes=[],marksTimer=null;
-// The same row replays with a typed or spoken question's line: its words and marks as they were at that moment (showReplayedWords).
+// The words being said, their end in view; the same row replays with a typed or spoken question's line: its words as they were at
+// that moment (showReplayedWords).
 let speaking=false,rowKey='';
-function showSpeaking(on){speaking=on;speechMarks=[];speechThemes=[];showRow(on);if(on)drawSpeech();}
+function showSpeaking(on){speaking=on;showRow(on);if(on)drawSpeech();}
 function showRow(on){document.body.classList.toggle('speaking',on);$('ask-speech').hidden=!on;if(!on)rowKey='';}
-function drawSpeech(){if(speaking)drawWords($('ask-input').value,speechMarks,speechThemes);}
-// Where ModOS computed again, as Lucide icons (lucide-static 1.77.0) in dark grey circles: a MOD came (layout-grid-plus, light pink;
-// the words after it begin a new line) or went (the grid with a minus), a part of a MOD that stays got new data (braces, light
-// orange), the text or a draft was written again (pencil-sparkles, light green).
-const lucide=paths=>`<svg viewBox="0 0 24 24" aria-hidden="true">${paths}</svg>`;
-const MARK={
-  mods:{title:'a MOD came',icon:lucide('<path d="M15 18h6"/><path d="M18 15v6"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="3" y="3" width="7" height="7" rx="1"/>')},
-  gone:{title:'a MOD went',icon:lucide('<path d="M15 18h6"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="3" y="3" width="7" height="7" rx="1"/>')},
-  ui:{title:'a part of a MOD got new data',icon:lucide('<path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/>')},
-  text:{title:'text written again',icon:lucide('<path d="M10 3H8"/><path d="m15.007 5.008 3.987 3.986"/><path d="M20 15v4"/><path d="M21.174 6.813a2.82 2.82 0 0 0-3.986-3.987L3.842 16.175a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="M22 17h-4"/><path d="M4 5v4"/><path d="M6 7H2"/><path d="M9 2v2"/>')}};
-// The words of one theme are shaded alike (its colour, no label); where the theme changes, or after a MOD came, the words go on on a
-// new line.
-function drawWords(text,marks,themes=[]){
-  const key=JSON.stringify([text,marks,themes]);if(key===rowKey)return;rowKey=key;
-  const el=$('ask-speech'),parts=[],len=text.length,segs=themes.filter(t=>t.from<len).map(t=>({...t,to:Math.min(t.to,len)}));
-  const cuts=[...new Set([0,len,...marks.map(m=>Math.min(m.at,len)),...segs.flatMap(t=>[t.from,t.to])])].sort((a,b)=>a-b);
-  let lastTheme=null,broke=true;const br=()=>{if(!broke){parts.push(document.createElement('br'));broke=true;}};
-  for(let i=0;i<cuts.length;i++){const a=cuts[i],b=cuts[i+1];
-    for(const m of marks.filter(m=>Math.min(m.at,len)===a))for(const k of m.kinds){const s=Object.assign(document.createElement('span'),{className:'mk '+k,title:MARK[k].title,innerHTML:MARK[k].icon});s.setAttribute('aria-label',MARK[k].title);parts.push(s);broke=false;if(k==='mods')br();}
-    if(b==null)break;
-    const seg=segs.find(t=>t.from<=a&&a<t.to),themeKey=seg?seg.themes.join():null;
-    if(seg&&a===seg.from&&lastTheme!=null&&themeKey!==lastTheme)br();
-    let words=text.slice(a,b);if(broke)words=words.replace(/^\s+/,'');if(!words)continue;
-    if(seg){const s=Object.assign(document.createElement('span'),{className:`th th${(seg.themes[0]-1)%6}`,textContent:words});s.title=`theme ${seg.themes.join(', ')}${seg.mods.length?': '+seg.mods.join(', '):''}`;parts.push(s);
-      lastTheme=themeKey;}
-    else parts.push(document.createTextNode(words));
-    broke=false;}
-  el.replaceChildren(...parts);
+function drawSpeech(){if(speaking)drawWords($('ask-input').value);}
+function drawWords(text){
+  if(text===rowKey)return;rowKey=text;const el=$('ask-speech');el.textContent=text;
   // left-aligned and wrapped, growing to five lines; longer, its end is kept in view (the lines above fade out)
   el.classList.toggle('over',el.scrollHeight>el.clientHeight+1);el.scrollTop=el.scrollHeight;}
 function showReplayedWords(){
   if(speaking)return;const ty=agent?.typing,q=ty&&agent.questions.find(x=>x.id===ty.id);
   if(!q){if(!$('ask-speech').hidden)showRow(false);return;}
-  if($('ask-speech').hidden)showRow(true);
-  const runs=(runsOf(q)||[]).filter(r=>r.at<=ty.e+1e-6).map(r=>({...r,steps:r.steps.filter(s=>s.at/1000<=ty.e-r.at+1e-6)}));
-  drawWords(typedText(q,ty.e),recomputeMarks(runs,(q.revisions||[]).filter(r=>r.at<=ty.e+1e-6)),wordThemes(runs));}
-function readMarks(){if(!speaking||liveDraft.id==null||marksTimer)return;   // at most every 300 ms
-  marksTimer=setTimeout(async()=>{marksTimer=null;const q=agent.questions.find(x=>x.id===liveDraft.id);if(!q)return;try{const runs=await agent.runs(q.id);speechMarks=recomputeMarks(runs,q.revisions||[]);speechThemes=wordThemes(runs);drawSpeech();}catch{}},300);}
+  if($('ask-speech').hidden)showRow(true);drawWords(typedText(q,ty.e));}
 function endDraft(){breaks.reset();liveDraft.id=null;liveDraft.chain=null;said='';setTimeout(showDrop);}
 async function dropDraft(){const id=(await liveDraft.chain?.catch(()=>{}),liveDraft.id);endDraft();if(id!=null)agent?.cancelDraft(id).catch(fail);}
 function showLive(){$('ask-live').setAttribute('aria-pressed',String(liveMode));document.body.classList.toggle('live-on',liveMode);fitHalo();}
@@ -1791,7 +1425,11 @@ async function sessionLoadError(status){
   recovery.hidden=!recordings.length;
   return Error(message);
 }
-try{const res=await fetch(sessionURL);if(!res.ok)throw await sessionLoadError(res.status);session=await res.json();if(session.version!==1||!session.frames.length)throw Error('Unsupported/empty session');renderer.setSize(session.intrinsics.width,session.intrinsics.height,false);$('timeline').max=session.frames.at(-1).t;
+try{const res=await fetch(sessionURL);if(!res.ok)throw await sessionLoadError(res.status);session=await res.json();if(session.version!==1||!session.frames.length)throw Error('Unsupported/empty session');
+// An RGB-only video (scripts/recording_video.py): no poses (the camera stays at the origin), no scan, depth or hands; the Digital Twin steps aside.
+if(session.kind==='rgb-video'){rgb=createRgbVideo({session,sessionPath:sessionURL.pathname});for(const f of session.frames){f.position=[0,0,0];f.quaternion=[0,0,0,1];}document.body.classList.add('rgb');
+  $('video-sound').checked=pref('video-sound','on')!=='off';rgb.setSound($('video-sound').checked);
+  $('video-sound').onchange=()=>{keep('video-sound',$('video-sound').checked?'on':'off');rgb.setSound($('video-sound').checked);};}renderer.setSize(session.intrinsics.width,session.intrinsics.height,false);$('timeline').max=session.frames.at(-1).t;
 // The scenario's frames move into the space's coordinates (toSpace, row-major 4x4, from scripts/register_scenario.py). The room is the
 // space scan (complete, maybe stale) plus this recording's own mesh (current, with holes); both occlude and both can be shown.
 let space=null;try{const r=await fetch(spaceURL);if(r.ok)space=await r.json();}catch{}
@@ -1809,7 +1447,7 @@ if(roomParts.children.length)setRoom(roomParts,null,null);buildLidarMesh();
 const hasPart=k=>!!roomParts.userData.parts[k];$('debug-spaceScan').disabled=!hasPart('space');$('debug-recordingMesh').disabled=!hasPart('recording');
 $('debug-recordingMesh').checked=!hasPart('space');twin.setDebug({spaceScan:true,recordingMesh:!hasPart('space')});
 // Layout boxes (scan/semantic.json), shown and edited in the 3D view.
-if(space?.scan?.semantic&&toSpace){try{layoutURL=new URL(space.scan.semantic,spaceURL);const sem=await(await fetch(layoutURL)).json();vision?.setLayout(sem);layoutRevision=sem.boxesRevision??sem.revision??0;layoutRooms=sem.rooms||[];layoutSem=sem;twin.setFloorRooms(layoutRooms);layout.setData(sem);loadInfo();structure.setData(sem);weatherScene.setLayout(sem);setTextLayout(sem);loadFurnitureModels(sem);layoutLoaded=true;showOutline();showSpace();}catch(e){console.warn('layout',e);}}
+if(space?.scan?.semantic&&toSpace){try{layoutURL=new URL(space.scan.semantic,spaceURL);const sem=await(await fetch(layoutURL)).json();vision?.setLayout(sem);layoutRevision=sem.boxesRevision??sem.revision??0;layoutRooms=sem.rooms||[];layoutSem=sem;twin.setFloorRooms(layoutRooms);layout.setData(sem);loadInfo();structure.setData(sem);loadFurnitureModels(sem);layoutLoaded=true;showOutline();showSpace();}catch(e){console.warn('layout',e);}}
 try{const floor=JSON.parse(localStorage.getItem('spatial-take:floors:'+spaceURL.pathname)||'null');if(floor)showCut(twin.restoreFloor(floor));showFloor();}catch{}
 if(!(session.depth&&session.frames.every(f=>f.depth)))$('depth-occlude').checked=false;
 else{$('depth-occlude').disabled=false;}
@@ -1824,8 +1462,7 @@ sceneRevision=sceneSaved?.revision||0;compositionRevision=saved?.revision||0;
 const sceneSpecs=(sceneSaved?.components||[]).map(c=>({...c,scope:'scene'})),takeSpecs=(saved?.components||[]).map(c=>({...c,scope:'recording'}));
 if(saved||sceneSpecs.length)await setComposition([...sceneSpecs,...takeSpecs],null);
 // The calibration cube (a reference for checking placement, occlusion and shadows) only where there is no scene to check against: the demo.
-if(!saved&&!params.has('placement')&&!toSpace){await addComponent({component:'calibration-cube',position:[0,0,-2.5]});}
+if(!saved&&!params.has('placement')&&!toSpace&&!rgb){await addComponent({component:'calibration-cube',position:[0,0,-2.5]});}
 if(params.has('placement')){const u=new URL(params.get('placement'),location.href);if(u.origin!==location.origin)throw Error('Placement URL must use this server');const response=await fetch(u);if(!response.ok)throw Error('Placement not found');await loadPlacement(await response.json());}
-weatherSurfacePreview=await createWeatherSurfacePreview(scene,weatherScene.playback,()=>update());weatherSurfacePreview.attach($('stage'),()=>camera);weatherSurfacePreview.attach($('twin'),()=>twin.camera);
 await startAgent();new ResizeObserver(()=>update()).observe($('stage'));if(vision)showCut(twin.setView({mode:'orbit'}));   // Vision Pro mode: the whole space, to edit its boxes
-window.replay={ready:true,agent,devicePanel,get textSurfaces(){return textSurfaces;},get surfaceOffsets(){return surfaceOffsets;},relationAt,get handData(){return currentHandData;},handPerception,recordingHands,handCompositor,spatialHands,entityBox,weatherScene,weatherSurfacePreview,layout,editLayout,components,addComponent,loadGLB:glb,select,setSelected,editObjects,get selected(){return selected;},get anchor(){return anchor;},fineTune:{start:startFineTune,end:endFineTune,get state(){return fine;}},setFrame,at,placement,applyPlacement,loadPlacement,depthMap,surfaceAt,visibleIn,session,renderer,camera,twin};}catch(e){fail(e);window.replay={ready:false,error:e.message};}
+window.replay={ready:true,agent,get handData(){return currentHandData;},handPerception,recordingHands,handCompositor,spatialHands,entityBox,layout,editLayout,components,addComponent,loadGLB:glb,select,setSelected,editObjects,get selected(){return selected;},get anchor(){return anchor;},fineTune:{start:startFineTune,end:endFineTune,get state(){return fine;}},setFrame,at,placement,applyPlacement,loadPlacement,depthMap,surfaceAt,session,renderer,camera,twin};}catch(e){fail(e);window.replay={ready:false,error:e.message};}

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Ask the Gallery's examples again: replay-text-batch (demos/gallery-examples.json; scripts/gallery.py; each answer a new version in its
-// question's replay history, scripts/versions.py). A tool around the editor, not part of ModOS.
+// question's replay history, scripts/versions.py). A tool around the editor.
 //   npm run gallery                         every example
-//   npm run gallery -- weather findmy-x     these: a name is an example, a MOD, or a name prefix
+//   npm run gallery -- streaming what-is    these: a name is an example, a category (Streaming, Asked), or a name prefix
 //   --server URL                            the system elsewhere (npm start)
 //   --stills                                only take the stills again, from each example's replay (nothing asked, no model:
 //                                           for a change in how answers are drawn, not in what they are)
@@ -23,12 +23,12 @@ const args=process.argv.slice(2),flag=k=>{const i=args.indexOf(k);return i<0?nul
 const spec=JSON.parse(readFileSync(path.join(EDITOR,'demos/gallery-examples.json'),'utf8'));
 const stillsOnly=args.includes('--stills');if(stillsOnly)args.splice(args.indexOf('--stills'),1);
 const serverFlag=flag('--server');if(serverFlag||process.env.SERVER)spec.server=serverFlag||process.env.SERVER;
-const picks=args.map(a=>a.toLowerCase()),matches=(c,a)=>c.name===a||String(c.mod||'').toLowerCase()===a||c.name.startsWith(a+'-');
+const picks=args.map(a=>a.toLowerCase()),matches=(c,a)=>c.name===a||String(c.category||'').toLowerCase()===a||c.name.startsWith(a+'-');
 const examples=spec.examples.filter(c=>!picks.length||picks.some(a=>matches(c,a)));
 const unknown=picks.filter(a=>!spec.examples.some(c=>matches(c,a)));
-if(unknown.length){console.error(`No example or MOD named: ${unknown.join(', ')}`);process.exit(1);}
+if(unknown.length){console.error(`No example or category named: ${unknown.join(', ')}`);process.exit(1);}
 const [W,H]=spec.viewport||[1920,1080];
-const session=c=>`./spaces/${spec.space}/scenarios/${c.recording}/session.json`;
+const session=c=>`./spaces/${c.space||spec.space}/scenarios/${c.recording}/session.json`;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // an example's questions: one (ask_at, question), or several asked one after another (questions: [{ask_at, question}]); typed: its
 // revisions in Answer while typing ({at, t, text, pause}), typed again as they came
@@ -51,31 +51,25 @@ async function api(p,body,s=null){
 
 let bridge=null,bridgeFor=null;
 async function startBridge(c){
-  if(bridgeFor===c.recording)return;
+  if(bridgeFor===session(c))return;
   stopBridge();
   const b=spec.bridge||{};
   bridge=spawn(process.execPath,[path.join(EDITOR,'scripts/agent-bridge.mjs'),'--url',spec.server,'--session',session(c),'--config',path.join(EDITOR,'agent-config.local.json'),
     '--provider',b.provider||'gemini','--model',b.model||'gemini-3.5-flash-lite','--effort',b.effort||'minimal'],{cwd:EDITOR,stdio:['ignore','pipe','pipe']});
   let warm=false;bridge.stdout.on('data',d=>{if(/warm:/.test(d))warm=true;if(process.env.VERBOSE)process.stdout.write(d);});
   bridge.stderr.on('data',d=>process.stderr.write(d));
-  bridgeFor=c.recording;for(const until=Date.now()+20000;!warm&&Date.now()<until;)await sleep(250);   // the bridge warms up its language model
+  bridgeFor=session(c);for(const until=Date.now()+20000;!warm&&Date.now()<until;)await sleep(250);   // the bridge warms up its language model
 }
 function stopBridge(){if(bridge){bridge.kill();bridge=null;bridgeFor=null;}}
 
 async function ask(browser,c){
   const s=session(c);
-  // the space as it was when the example was first asked (its question's state; else the initial state), then the devices it needs
-  const was=(await api('/api/gallery')).examples.find(x=>x.name===c.name);
-  await api('/api/agent/questions/start-replay',{conversation:was?.conversation||null,of:was?.first_question_id??null},s);
-  for(const [id,st] of Object.entries(c.devices||{}))for(const [key,value] of Object.entries(typeof st==='string'?{power:st}:st))
-    await api('/api/modos/devices',{space:spec.space,id,key,op:'set',value}).catch(e=>console.log('  device:',e.message));
-  for(const [mod,change] of Object.entries(c.setup||{}))await api('/api/modos/mods',{space:spec.space,op:'customize',mod,change});
-  const conv=await api('/api/agent/conversations',{gallery_example:{name:c.name,mod:c.mod}},s);
+  const conv=await api('/api/agent/conversations',{gallery_example:{name:c.name,category:c.category}},s);
   const ctx=await browser.newContext({viewport:{width:W,height:H},deviceScaleFactor:1});
   try{
     const page=await ctx.newPage();page.on('pageerror',e=>console.log('  page error:',e.message));
     await page.goto(`${spec.server}/system/editor/?${new URLSearchParams({session:s,conversation:conv.id,example:c.name,ask:'1'})}`);   // ask=1: the example view's ask box, for this tool
-    await page.waitForFunction(()=>!document.getElementById('ask-input').disabled,null,{timeout:60000});await page.waitForTimeout(1500);
+    await page.waitForFunction(()=>!!window.replay,null,{timeout:60000});await page.waitForTimeout(1500);
     await page.evaluate(()=>{for(const id of ['fovea-zone','show-selection','video-twins','video-objects']){const x=document.getElementById(id);if(x?.checked){x.checked=false;x.dispatchEvent(new Event('change'));}}});
     // its questions in order, each once the one before is answered; the still is the last one's (the editor sends one per answer)
     const qs=questionsOf(c);let askedAt=0;
@@ -110,8 +104,8 @@ async function ask(browser,c){
         if(e?.still_at&&e.still_at>=askedAt-1&&(e.questions||[e.question]).length===qs.length)return {conv,example:e};
       }
     }
-  }catch(e){await api('/api/agent/conversations/delete',{conversation:conv.id},s).catch(()=>{});await api('/api/agent/questions/end-replay',{},s).catch(()=>{});throw e;}
-  finally{await ctx.close();for(const mod of Object.keys(c.setup||{}))await api('/api/modos/mods',{space:spec.space,op:'reset',mod}).catch(()=>{});}
+  }catch(e){await api('/api/agent/conversations/delete',{conversation:conv.id},s).catch(()=>{});throw e;}
+  finally{await ctx.close();}
 }
 
 // The still of an existing example, from its replay in the example view (?still=1).
@@ -130,12 +124,12 @@ async function still(browser,c){
 }
 
 const health=await fetch(spec.server).catch(()=>null);
-if(!health?.ok){console.error(`ModOS is not running at ${spec.server} (npm start).`);process.exit(1);}
+if(!health?.ok){console.error(`The system is not running at ${spec.server} (npm start).`);process.exit(1);}
 const browser=await chromium.launch({executablePath:chromePath(),headless:true,args:['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist']});
 const done=[],failed=[];
 try{
   for(const c of [...examples].sort((a,b)=>a.recording.localeCompare(b.recording)))try{
-    console.log(`${c.name} (${c.mod||''}) · ${c.recording} · ${questionsOf(c).map(q=>`@ ${q.ask_at}s "${q.question}"`).join(' → ')}`);
+    console.log(`${c.name} (${c.category||''}) · ${c.recording} · ${questionsOf(c).map(q=>`@ ${q.ask_at}s "${q.question}"`).join(' → ')}`);
     if(stillsOnly){const e=await still(browser,c);console.log(`  still taken: ${e.still}`);done.push(c.name);continue;}
     await startBridge(c);let result=null;
     for(let attempt=1;!result;attempt++){   // a model call can fail now and then: ask again

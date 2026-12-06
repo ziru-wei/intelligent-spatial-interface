@@ -28,7 +28,8 @@ def _source(d, refresh=False):
         return old
     session = json.loads((d/'session.json').read_text())
     paths, signatures = [], []
-    for f in session['frames']:
+    # a video-only recording (kind 'rgb-video') has no frame images: no hands are cached for it
+    for f in session['frames'] if session.get('kind') != 'rgb-video' else []:
         p = (d/f['image']).resolve()
         if not p.is_relative_to(d):
             raise ValueError('Frame image is outside this recording')

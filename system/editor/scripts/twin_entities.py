@@ -1,16 +1,16 @@
-"""ModOS digital twin: one entity view over everything the space holds (modos-system-design.md 3.6).
+"""The digital twin's entities: one entity view over everything the space holds.
 
 The source files stay as they are, because the scan pipeline and the layout editor write them:
   scan/semantic.json       rooms (zone:<id>), boxes (layout:<id>), doors and windows (layout:<id>)
   composition.json         scene objects (comp:<id>), for the space and for a recording
   the user context         registered belongings (stored_items), until they are authored in the twin
-On top, spaces/<space>/modos/entities.json holds what ModOS adds and what people author in the editor's Space tab (Entities):
+On top, spaces/<space>/twin/entities.json holds what people author in the editor's Space tab (Entities):
 
     {"version": 1,
      "entities": {<id>: {kind?, category?, traits?, parent?, place?, device?, name?}},   overrides of the derived view
      "added":    [{id, kind, name, ...}]}                                               entities with no source file (items, devices)
 
-Every ModOS module reads entities from here, never from the source files:
+Whatever reads the twin's things reads them from here, never from the source files:
 
     {id, kind, category, traits, parent, place, name, aliases?, device?, info?, source}
 
@@ -18,7 +18,7 @@ kind     layout: place · fixture: structure (walls, ceilings), opening (doors, 
          object: item, artifact (a poster, a booklet, a book), device
 traits   what representations can attach to: container, surface, window, door, display, iot, content (carries something to read)
 device   only for connected devices (trait iot): {protocol, class?, inputs: {name: typed value}, outputs: {name: typed value}}, value types
-         toggle, level, choice, color, command, time, reading, task, queue, alert, media (modos-system-design.md 3.7)
+         toggle, level, choice, color, command, time, reading, task, queue, alert, media
 No dependencies beyond the other scripts: used by the server and tests."""
 import json, math, re
 from pathlib import Path
@@ -31,8 +31,8 @@ KINDS = ('place', 'structure', 'opening', 'furniture', 'item', 'artifact', 'devi
 LAYER = {'place': 'layout', 'structure': 'fixture', 'opening': 'fixture', 'furniture': 'fixture', 'item': 'object', 'artifact': 'object', 'device': 'object'}
 LAYOUT_KINDS = ('place',)
 TRAITS = ('container', 'surface', 'window', 'door', 'display', 'iot', 'content')
-# content: the thing carries something the user reads (a poster, a book, a screen), so a cue marks it without covering it (Corner
-# Brackets, modos-system-design.md 4.4). Derived from its name and scan category by default; set or cleared in the editor.
+# content: the thing carries something the user reads (a poster, a book, a screen), so what marks it should not
+# cover it. Derived from its name and scan category by default; set or cleared in the editor.
 CONTENT = re.compile(r'poster|flyer|booklet|book|paper|document|sign|notice|board|screen|monitor|tv|television|display|menu|map', re.I)
 ID = re.compile(r'^(zone|layout|comp|item|device):[A-Za-z0-9][A-Za-z0-9 _.\-/]{0,95}$')
 
@@ -67,7 +67,7 @@ def space_root(d):
     return d if (d/'space.json').is_file() else d.parent.parent
 
 def _path(space):
-    return Path(space)/'modos'/'entities.json'
+    return Path(space)/'twin'/'entities.json'
 
 def _store(space):
     s = _json(_path(space), {})
@@ -157,7 +157,7 @@ def _derived(space, session=None):
     return out
 
 def entities(space, session=None):
-    """{id: entity} of the space: derived from the source files, overridden and extended by modos/entities.json."""
+    """{id: entity} of the space: derived from the source files, overridden and extended by twin/entities.json."""
     space = Path(space); store = _store(space); out = _derived(space, session)
     for e in out.values():
         if CONTENT.search(f"{e.get('category') or ''} {e.get('name') or ''}") and 'content' not in e['traits']: e['traits'] = [*e['traits'], 'content']
@@ -241,19 +241,7 @@ def remove(space, eid):
     if len(store['added']) == before and store['entities'].pop(eid, None) is None: raise ValueError('Nothing authored for that entity.')
     _save(space, store)
 
-def belongings(space, session=None):
-    """Items and the container each one is in, for FindMy (findmy.catalog's shape)."""
-    ents = entities(space, session); sem = _semantic(Path(space)); boxes = {o['id'] for o in sem.get('objects', [])}
-    out = []
-    for e in ents.values():
-        if e['kind'] != 'item' or not e.get('parent') or e.get('source') == 'composition': continue
-        box = e['parent'].split(':', 1)[1] if e['parent'].startswith('layout:') else None
-        out.append(dict(item_id=e['id'].split(':', 1)[1], label=e['name'], aliases=e.get('aliases', []), box_id=box,
-                        box_label=ents.get(e['parent'], {}).get('name', box), available=box in boxes))
-    return out
-
-
-# ——— the scene's boxes and the recorded camera (used by modos_parts and location) ———
+# ——— the scene's boxes and the recorded camera (used by location) ———
 ROOT = Path(__file__).resolve().parents[1]
 
 def _vec(v): return isinstance(v, list) and len(v) == 3 and all(isinstance(x, (int, float)) and math.isfinite(x) for x in v)

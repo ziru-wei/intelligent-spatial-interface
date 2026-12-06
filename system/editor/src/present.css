@@ -1,0 +1,19 @@
+/* The presentation view (?present=1: the recorded camera with the agent log beside it, for recording demos) and a Gallery example's
+   view (?example=, src/app.mjs exampleOpened): the same, with the player under the camera to play it; the ask box (and Delete) only
+   for demos/gallery.mjs (ask=1, body.asking). */
+body.present{overflow:hidden}
+body.present #camera-col{position:fixed;inset:0;z-index:100;background:#0b0c0e;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:24px;padding:0 24px 0 0;box-sizing:border-box;align-items:center}
+body.present #camera-col>*{display:none!important}
+/* the agent log block only carries its log here: its own box steps aside (its head stays hidden) */
+body.present #camera-col>#agent-log{display:contents!important}body.present #agent-log>:not(#trace){display:none!important}
+body.present #camera-col>#stage{display:block!important;grid-column:1;grid-row:1;height:100vh!important;width:auto!important;border-radius:0}
+body.present #camera-col #trace{display:block!important;grid-column:2;grid-row:1;align-self:start;margin:56px 0 0;font-size:14px}
+#ask-delete{display:none}
+body.example #camera-col{grid-template-rows:minmax(0,1fr) auto auto;align-items:stretch;row-gap:8px;padding:0 24px 12px 0}
+body.example #camera-col>#stage{grid-row:1;height:min(calc(100vh - 104px),calc(64vw * .75))!important;align-self:center}
+body.example #camera-col>.player{display:flex!important;grid-column:1;grid-row:2;align-items:center;gap:8px;padding:0 14px}
+body.example.asking #camera-col>#ask{display:flex!important;grid-column:1;grid-row:3;gap:6px;margin:0 14px}
+body.example.asking #camera-col>#ask .ask-box{flex:1}
+body.example.asking #ask-delete{display:inline-flex;align-items:center;padding:0 12px}
+body.example #camera-col #trace{grid-row:1 / span 3}
+body.example:not(.asking) #camera-col>#ask{display:none!important}

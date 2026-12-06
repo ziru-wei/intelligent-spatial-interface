@@ -1,4 +1,4 @@
-// The Space tab's Entities: one place to manage the entities of the digital twin (scripts/modos_twin.py), whatever file they come from.
+// The Space tab's Entities: one place to manage the entities of the digital twin (scripts/twin_entities.py), whatever file they come from.
 // Three layers, kept apart:
 //   Layout    places, which may lie in larger places
 //   Fixtures  per place: large static furniture (nested: a shelf of a bookcase), doors and windows, walls and ceilings
@@ -17,7 +17,7 @@ export function createTwinPanel({addRoot,space,session,onLoad=()=>{},onDetail=()
   let data={entities:[],kinds:[],traits:[]},selected=null,filter='',status='';
   const byId=()=>new Map(data.entities.map(e=>[e.id,e]));
   async function call(method,body){
-    const u=new URL('/api/modos/entities',location.href);
+    const u=new URL('/api/twin/entities',location.href);
     if(method==='GET'){u.searchParams.set('space',space);if(session)u.searchParams.set('session',session);}
     const r=await fetch(u,method==='GET'?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({space,session,...body})});
     const d=await r.json();if(!r.ok)throw Error(d.error||r.statusText);return d;

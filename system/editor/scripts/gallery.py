@@ -1,7 +1,8 @@
 """The main page's Gallery: examples that are questions asked in the editor, not recordings.
 
-A gallery example is answered questions of a conversation, tagged where they are with `gallery` = {name, mod} (scripts/agent_store.py;
-the conversation shows a star): usually one; several asked one after another make one example, under the first one's MOD. Asking it
+A gallery example is answered questions of a conversation, tagged where they are with `gallery` = {name, category} (scripts/agent_store.py;
+the conversation shows a star): usually one; several asked one after another make one example. Its category is how it was asked:
+Streaming (typed or said, its revisions kept) or Asked (asked whole). Asking it
 again (demos/gallery.mjs, a queue) asks it in a conversation of its own, tagged `gallery_example`; once answered, those questions join
 the example's questions' replay histories (replace, as a Rerun does; scripts/versions.py). The example shows each question's version
 shown: the pinned one, else the newest. Each example has a still of the camera view at its answer, sent by the editor (`?example=`) when a
@@ -15,14 +16,16 @@ import spaces, agent_store as store, versions
 GALLERY = Path(__file__).resolve().parents[3]/'media'/'gallery'
 NAME = re.compile(r'^[a-z0-9][a-z0-9-]{0,63}$')
 
+TYPED, ASKED = 'Streaming', 'Asked'   # how an example's questions were asked: typed or said as they came (revisions kept), or whole
+
 def clean_tag(value):
-    """{name, mod}: the example's name (lowercase, dashes) and the MOD it shows."""
-    if not isinstance(value, dict) or not NAME.match(str(value.get('name') or '')): raise ValueError('A gallery example needs a name like weather-lab.')
-    mod = str(value.get('mod') or '').strip()[:40]
-    return dict(name=value['name'], mod=mod)
+    """{name, category}: the example's name (lowercase, dashes) and how it was asked (TYPED or ASKED)."""
+    if not isinstance(value, dict) or not NAME.match(str(value.get('name') or '')): raise ValueError('A gallery example needs a name like what-is-this.')
+    category = value.get('category') if value.get('category') in (TYPED, ASKED) else ASKED
+    return dict(name=value['name'], category=category)
 
 def _text(c, q):
-    r = next((r for r in reversed(c['responses']) if r.get('question_id') == q['id'] and r.get('part') == 'text'), None)
+    r = next((r for r in reversed(c['responses']) if r.get('question_id') == q['id']), None)
     return dict(title=r.get('title') or '', body=r.get('body') or '') if r else None
 
 def _groups(c):
@@ -48,12 +51,12 @@ def entries():
             for name, (tag, asked, since) in _groups(c).items():
                 if name in out and out[name]['since'] > since: continue
                 q = asked[-1]; still = GALLERY/f"{name}.jpg"
-                out[name] = dict(name=name, mod=tag.get('mod', ''), question=asked[0]['text'], answer=_text(c, q),
+                out[name] = dict(name=name, category=tag.get('category') or ASKED, question=asked[0]['text'], answer=_text(c, q),
                     questions=[x['text'] for x in asked], first_question_id=asked[0]['id'], first_t=min([asked[0]['t']]+[r['t'] for r in asked[0].get('revisions', [])[:1]]),   # typed: where typing began
                     session='./'+str(scenario.relative_to(spaces.SPACES.parent)/'session.json'), conversation=c['id'], question_id=q['id'],
                     question_ids=[x['id'] for x in asked], frame=q['frame'], t=q['t'], latency=q.get('latency'), since=since,
                     still=still.name if still.is_file() else None, still_at=round(still.stat().st_mtime) if still.is_file() else None)
-    return sorted(out.values(), key=lambda e: (e['mod'], e['name']))
+    return sorted(out.values(), key=lambda e: (e['category'], e['name']))
 
 def rebuild():
     """Write the examples for the page; returns them."""
@@ -98,22 +101,6 @@ def replace(name, keep):
     rebuild(); return out
 
 SPEC = Path(__file__).resolve().parents[1]/'demos'/'gallery-examples.json'
-MODS = Path(__file__).resolve().parents[1]/'modos'/'mods'
-
-def _mod_of(c, q, space):
-    """The MOD an answer shows (its parts' MOD, else its text's), by its name: the first answer's MOD names a group."""
-    rs = [r for r in c['responses'] if r.get('question_id') == q['id']]
-    mid = next((r['mod']['id'] for r in rs if isinstance(r.get('mod'), dict) and r['mod'].get('id')), None) \
-        or next((m.get('id') if isinstance(m, dict) else m for r in rs for m in (r.get('mods') or {}).values() if m), None) \
-        or next((r['text_mod']['id'] for r in rs if isinstance(r.get('text_mod'), dict) and r['text_mod'].get('id')), None)
-    if not mid: raise ValueError('That answer shows no MOD.')
-    for folder in (MODS, spaces.SPACES/space/'modos'/'mods'):
-        f = folder/f'{mid}.json'
-        if f.is_file(): return json.loads(f.read_text()).get('name') or mid
-    return mid
-
-TYPED = 'Streaming'   # the Gallery's category of examples asked as they were typed or said (Answer while typing, design doc 12)
-
 def _slug(text, n=28):
     """Lowercase words joined by dashes, as many whole words as fit in n letters."""
     out = ''
@@ -124,7 +111,7 @@ def _slug(text, n=28):
 
 def add(session_dir, cid, ids):
     """An example made in the editor: one answered question, or several asked one after another (ids, consecutive in the
-    conversation), tagged where they are as an example (named after the first one's MOD and words) and added to
+    conversation), tagged where they are as an example (named after the first one's words) and added to
     demos/gallery-examples.json, so `npm run gallery` asks them again like the others (in order, in one conversation)."""
     c = store.read(session_dir, cid)
     # the questions (a version picked stands for its question: the tag goes on the question, its replay history's root)
@@ -138,16 +125,15 @@ def add(session_dir, cid, ids):
     if any(versions.shown(hist[q['id']]).get('status') != 'answered' for q in qs): raise ValueError('Every question must be answered.')
     space, recording = session_dir.parents[1].name, session_dir.name
     spec = json.loads(SPEC.read_text())
-    # a question typed in Answer while typing (its revisions kept) is an example of that mode: its own category, typed again on re-asking
-    typed = any(q.get('revisions') for q in qs)
-    mod = TYPED if typed else _mod_of(c, versions.shown(hist[qs[0]['id']]), space)
+    # a question typed or said with its revisions kept is Streaming: typed again on re-asking
+    category = TYPED if any(q.get('revisions') for q in qs) else ASKED
     taken = {e['name'] for e in spec['examples']} | {e['name'] for e in entries()}
-    base = f"{_slug(mod, 16)}-{_slug(qs[0]['text'])}"; name = base; n = 2
+    base = _slug(qs[0]['text']); name = base; n = 2
     while name in taken: name = f'{base}-{n}'; n += 1
-    tag = clean_tag(dict(name=name, mod=mod))
+    tag = clean_tag(dict(name=name, category=category))
     for q in qs: q['gallery'] = tag
     store._write(session_dir, c)
-    entry = dict(name=name, mod=mod, recording=recording)
+    entry = dict(name=name, category=category, space=space, recording=recording)
     def asked(q):
         one = dict(ask_at=round(q['t'], 2), question=q['text'])
         if q.get('revisions'):   # typed: each revision's text at its moment in the recording and in the typing (pause: the user stopped)

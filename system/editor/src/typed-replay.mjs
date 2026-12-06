@@ -4,8 +4,8 @@
 // had stopped (paused, or at the recording's end) while the typing and answering went on, it stays on its frame and the replay goes on.
 // No dependencies.
 
-/** Whether q is replayed this way: typed (it has revisions) and answered. */
-export const isTyped=q=>!!q?.revisions?.length&&q.status==='answered';
+/** Whether q is replayed this way: typed or spoken (it has revisions) and no longer being typed. */
+export const isTyped=q=>!!q?.revisions?.length&&q.status!=='drafting';
 
 /** The replay of q: e0..e1 (from its first revision to its last part, plus reading time), tAt(e) (video time) and eAt(t) (the first
  *  moment the video reached t). parts: q's parts and withdrawn parts ({created, withdrawn_at?, stream?.updates}). duration: the

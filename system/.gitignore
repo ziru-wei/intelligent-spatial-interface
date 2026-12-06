@@ -1,20 +1,22 @@
 .DS_Store
 **/__pycache__/
-**/.venv/
-**/.venv-mesh/
-**/node_modules/
+**/.venv
+**/.venv-mesh
+**/node_modules
 **/sessions/
 # The scene data (editor/spaces) is synced, but not its 3D models, nor the home scene (needed here only), nor the camera frames of recordings the Gallery does not use
 editor/spaces/home/
 editor/spaces/**/*.glb
 editor/spaces/*/scenarios/*/frames/
+# an RGB-only recording's own video files (scripts/recording_video.py)
+editor/spaces/*/scenarios/*/video/
 !editor/spaces/atlas/scenarios/atlas_rec_1/frames/
 !editor/spaces/atlas/scenarios/atlas_rec_2/frames/
 !editor/spaces/atlas/scenarios/atlas_rec_3/frames/
 !editor/spaces/atlas/scenarios/atlas_rec_4/frames/
 !editor/spaces/atlas/scenarios/atlas_rec_5/frames/
 **/exports/
-**/private/
+**/private
 *.mp4
 *.log
 
