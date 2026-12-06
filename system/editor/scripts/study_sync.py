@@ -19,7 +19,7 @@ import base64, json, re, shutil, sys, threading, time
 from datetime import datetime
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import agent_store as store, recording_video, spaces, study_media, versions
+import agent_store as store, depth, recording_video, spaces, study_media, versions
 
 SPACE = spaces.SPACES/'study'
 FPS = recording_video.FPS
@@ -106,7 +106,7 @@ def sync(force=False):
     by_name, summary = {}, dict(clips=0, participants=0, added=0, updated=0, removed=0, kept_removed=0, no_clip=0)
     for n, clip in enumerate(clips):
         d = SPACE/'scenarios'/slug(clip['name'])
-        _write_json(d/'session.json', _clip_session(s, clip)); (d/'agent').mkdir(exist_ok=True)
+        _write_json(d/'session.json', depth.attach(d, _clip_session(s, clip))); (d/'agent').mkdir(exist_ok=True)   # its estimated depth kept
         by_name[Path(clip['name']).stem] = (d, n, Path(clip['name']).stem); summary['clips'] += 1
     people = list(_participants(s))
     with store.lock:

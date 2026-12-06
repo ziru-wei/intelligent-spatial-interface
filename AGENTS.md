@@ -98,6 +98,50 @@ The study's videos and requests are kept in step with the study interface folder
 - A request removed from the study takes its question with it, unless the question has versions made here (then it is kept, marked
   `study.removed`). A question asked here in a study conversation is never touched.
 
+### 4.1 The study MVP: answering the study's requests
+
+The first version of the new method (the spec's three layers, single path, no tracking yet) answers study requests on RGB-only clips:
+
+- **Layer 1** (`scripts/layer1.py`): the state a conversation carries (task_state, user_profile, active_ui_state), never stored: folded
+  from the answers shown, in the order of their moments in the clip. A question sees only what came before its moment (`before`); the
+  editor draws from `timeline` (in `GET /api/agent/status` as `layer1`).
+- **Layer 2** (`scripts/composer.mjs`, `scripts/composer-ir.mjs`): Gemini, from the question's frame and earlier keyframes (never a later
+  one; `GET /api/agent/frame?t=`), the context and Layer 1's state, returns the Spatial IR: a reply, up to 5 components of the 7
+  primitives with their placement, and a task_state_patch. A target is a box on a frame it was shown (`visual_ref.bbox_2d_norm`, x/y
+  0–1). Like the study agent, it simulates personal context (lists, calendar, purchases). The scene name goes in the context; the
+  participant's design and the study agent's answer never do. Stored on the response (`composition`).
+- **Layer 3** (`src/realizer-2d.mjs`): the IR in 2D over the recorded camera. Playing, the video holds 5 s at an answered request's
+  moment (`frozen at ts_ms`); a target is drawn as its outline (a contour with a glow, never a box when an outline is known). Then the
+  target is followed as the video goes on (a track) while it is in view; a part meant on a thing not in view stands beside the view
+  with a crop of the frame its box was given on. Video options › IR labels shows each part's primitive.
+  The round (the question just asked and its answer, one at a time) is one plain panel in the view's lower left, where the
+  caption was: the question on top, the answer under it, left-aligned, no blur or colour taken from the video; no caption is drawn in
+  the frame. Reply-Area parts stack above it. When it would cover a marked thing it stands in the lower right instead.
+  The round's panel is dark; every other part is light, at most half as wide as before (narrower when it says less); the panel at most
+  3/4 as wide. A part asking to confirm an action breathes. A thing marked is colour only (soft-edged, breathing; no outline drawn), and
+  its label hangs on a leader from a point on it, toward the side of the view with more room.
+- **Grounding** (`scripts/segment.py`, `scripts/sam_worker.py`, `.venv-sam`, see system/README.md): SAM 2.1 through transformers on
+  Apple's GPU, one long-lived worker. The bridge asks for the outlines of an answer's targets before posting it (`POST
+  /api/agent/segment`); a track is asked for by the editor when it draws a followed part (`GET /api/agent/track`: SAM's video model
+  over the frames after the box's, worked out once in the background). Both are kept in the recording's `agent/sam/`.
+- **Depth** (`scripts/depth.py`, the same worker): the study videos have none, so it is estimated frame by frame with Depth Anything
+  V2's metric models (indoor, or outdoor for an outdoor clip; Large) through transformers: the most used way that runs here with no
+  other code. Written as a LiDAR recording's is (`depth/<frame>.png`, png-rg-uint16-mm; `depth/manifest.json` as it goes) and added to
+  the session once complete (`estimated: true`; a study sync keeps it). Video models that keep depth steady across frames (Video Depth
+  Anything, DepthCrafter) need their own code and are not used. Nothing reads it yet.
+- **Actions** (the user, 2026-12-06): a consequential action (ordering, sending, spending) is only proposed until the user confirms
+  it. The IR's `action` comes first; normalize keeps a consequential action proposed when none was pending, and adds a card to confirm
+  it; Layer 1 holds it as `pending_action` for the next request, which settles it (confirmed, cancelled, replaced, or lapsed when the
+  user goes on to something else); the parts asking for it (Confirm / Cancel) go then.
+- **Answering a scene again**: `node scripts/study-run.mjs --clip <clip> --participant <id> --url <server>` asks one participant's
+  valid requests on a clip again, in order, each a `replay-text-batch` version of its request. Two representative scenes are used, not
+  the whole study (the user, 2026-12-06): Shopping 03 · Pilot03, Home 04 · Pilot03 and, for directions, Outdoor 01 · Pilot02 (a request
+  for directions). They are listed in `system/editor/study-tests.json`; the Space tab of a study recording lists them (Test
+  videos: each opens its conversation, and says whether it has depth), with Apply depth for those without (`GET /api/study/tests`,
+  `POST /api/study/depth`, `src/study-tests.mjs`).
+- **Review**: a request picked on the timeline shows, in the Agent tab, the participant's design (words, sketch, voice, the study
+  agent's answer) beside the system's IR.
+
 ## 5. Space data
 
 `editor/spaces/` (the atlas twin, recordings and their conversations) is in git, except the home scene (`spaces/home/`), the 3D models (`*.glb`), the study
@@ -141,7 +185,8 @@ npm test            # everything (needs .venv)
 - `src/app.mjs` wires the editor. `src/twin.mjs`, `src/layout-*.mjs`, `src/floor-view.mjs`: the twin and layout. `src/rgb-video.mjs`:
   RGB-only playback. `src/live-input.mjs`, `src/speech-input.mjs`, `src/typed-replay.mjs`: Answer while typing, speech, replay of a
   typed question. `src/hand-perception/`: hands. `src/conversation.mjs`: the agent log. `src/ui-settings.mjs`: editor settings.
-- The agent's answer is shown only as text in the agent log for now: drawing it in the view is the new method's job.
+- `scripts/layer1.py`, `scripts/composer.mjs`, `scripts/composer-ir.mjs`, `src/realizer-2d.mjs`, `scripts/segment.py`, `scripts/sam_worker.py`,
+  `scripts/study-run.mjs`, `scripts/depth.py`, `src/study-tests.mjs`, `study-tests.json`: the study MVP (§4.1).
 
 ## 9. Decisions to keep (from the user)
 

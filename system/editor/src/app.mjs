@@ -24,12 +24,14 @@ import {createAlignPanel} from './align-panel.mjs';
 import {load as loadUiSettings,settingsControls,speechOptions} from './ui-settings.mjs';
 import {createComponentHost} from './components.mjs';
 import {visionMode,createVisionPanel} from './vision-panel.mjs';
-import {createConversation,typedText} from './conversation.mjs';
+import {createConversation,typedText,captionAt} from './conversation.mjs';
 import {readModel,modelBounds,fitScale,boxFromModel,swapHTML,wireSwap} from './model-fit.mjs';
 import {isTyped,typedReplay} from './typed-replay.mjs';
 import {createBreaks,appendOnly,adds,spokenRevision} from './live-input.mjs';
 import {createSpeech} from './speech-input.mjs';
 import {createRgbVideo} from './rgb-video.mjs';
+import {createRealizer} from './realizer-2d.mjs';
+import {showStudyTests} from './study-tests.mjs';
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search);
 // A Gallery example's view (?example=; see exampleOpened): its question, the questions asked there, the stills already sent.
 const EXAMPLE=params.get('example')||null,askedHere=new Set(),stillsSent=new Set();
@@ -78,7 +80,7 @@ function aimShadow(){
   shadowFade.boxMin.value.copy(box.min);shadowFade.boxMax.value.copy(box.max);shadowFade.fade.value=THREE.MathUtils.clamp(r*.6,.05,.5);
 }
 const drawSize=new THREE.Vector2();let agent=null,connected=false,roomParts=null,alignScan=null,toSpace=null;
-let session,rgb=null,index=0,playing=false,start=0,startT=0,requested=0,room=null,roomName=null,roomData=null;
+let session,rgb=null,realizer=null,hold=null,index=0,playing=false,start=0,startT=0,requested=0,room=null,roomName=null,roomData=null;
 rebuildCatchers();
 const textures=new Map(),depths=new Map(),textureLoads=new Map(),depthLoads=new Map();
 const loader=new GLTFLoader();
@@ -171,7 +173,10 @@ function paint(){exampleStill();
   try{renderer.shadowMap.enabled=$('shadows').checked;if(renderer.shadowMap.enabled)aimShadow();catchers.visible=$('shadows').checked&&components.instances.some(i=>i.root.visible);ground.visible=!components.instances.some(i=>i.root.visible&&i.spec.mount==='wall');
     renderer.render(scene,camera);
     if(!rgb)handCompositor.render(renderer,scene.background,currentHandData);
-    agent?.renderHud(renderer);showHandStatus();showTrace();showSelection();
+    if(!realizer)agent?.renderHud(renderer);showHandStatus();showTrace();showSelection();
+    // an RGB-only recording: the question and its answer are the realizer's panel (no caption drawn in the frame)
+    if(realizer){const t=session?session.frames[index].t:0,on=$('show-caption').checked;
+      realizer.render({t,timeline:agent?.layer1,responses:agent?.responses||[],questions:agent?.questions||[],question:on?captionAt(agent?.questions||[],t,agent?.typing):null,showQuestion:on,held:!!hold});}
   }finally{for(const r of hidden)r.visible=true;depthOccluder.visible=false;catchers.visible=false;}
   const now=performance.now();if(!playing||now-lastTwinPaint>=1000/15){lastTwinPaint=now;twin.render();}
 }
@@ -315,7 +320,7 @@ function showTypedAt(t){
   const q=(agent?.questions||[]).filter(isTyped).map(typedOf).find(r=>r.t0<=t+1e-6&&t<r.t1-1e-6);
   agent?.setTyping(q?{id:q.id,e:q.eAt(t)}:null);
 }
-function pause(){if(typed){stillTyped={id:typed.r.id,e:typed.e,t:playT};typed=null;}voice.pause();rgb?.pause();playing=false;playbackGeneration++;preparingFrames.clear();playIcon(false);showSpeed();}
+function pause(){hold=null;if(typed){stillTyped={id:typed.r.id,e:typed.e,t:playT};typed=null;}voice.pause();rgb?.pause();playing=false;playbackGeneration++;preparingFrames.clear();playIcon(false);showSpeed();}
 $('play').onclick=async()=>{if(playing){pause();return;}playing=true;playT=Number($('timeline').value);if(playT>=session.frames.at(-1).t){playT=0;try{await at(0);}catch(e){pause();fail(e);return;}if(!playing)return;}
   // Questions at or before the start are not held again, except the one a replay starts from.
   // (The slider rounds to 1 ms, so a replay starts exactly at its question's time.)
@@ -329,7 +334,12 @@ $('play').onclick=async()=>{if(playing){pause();return;}playing=true;playT=Numbe
 const formatSpeed=v=>`${+v.toFixed(2)}×`;
 function showSpeed(){$('speed').textContent=formatSpeed(speed);}
 $('speed').onclick=()=>{speed=SPEEDS[(SPEEDS.indexOf(speed)+1)%SPEEDS.length];showSpeed();};showSpeed();
+// An answered question with a composition holds the video at its moment (HOLD_S, real time) while its interface shows: no tracking yet,
+// so On-Object parts stay on the frame their boxes were given on (the MVP's `frozen at ts_ms`; spec §5).
+const HOLD_S=5;
+const composedAt=q=>!isTyped(q)&&Object.values(agent?.layer1||{}).some(e=>Math.abs(e.t-q.t)<1e-3);
 async function tick(){if(!playing)return;const now=performance.now();
+  if(hold){if(now<hold.until){lastNow=now;requestAnimationFrame(tick);return;}hold=null;lastNow=now;update();}
   if(typed){typed.e+=(now-lastNow)/1000;lastNow=now;const {r}=typed;
     if(typed.e>=r.e1){agent?.setTyping(null);typed=null;playT=Math.max(playT,r.t1);requestAnimationFrame(tick);return;}
     syncVoice();
@@ -339,6 +349,9 @@ async function tick(){if(!playing)return;const now=performance.now();
   // Reaching a typed question's line plays it as it happened (no hold).
   const line=(agent?.questions||[]).filter(q=>isTyped(q)&&!held.has(q.id)&&q.id!==again?.id).map(q=>[q,typedOf(q)]).filter(([,r])=>r.t0>=playT-1e-6&&r.t0<=next).sort((a,b)=>a[1].t0-b[1].t0)[0];
   if(line){playT=line[1].t0;startTyped(line[0],line[1].e0);requestAnimationFrame(tick);return;}
+  const stop=rgb&&(agent?.questions||[]).filter(q=>!held.has(q.id)&&q.t>=playT-1e-6&&q.t<=next&&composedAt(q)).sort((a,b)=>a.t-b.t)[0];
+  if(stop){held.add(stop.id);playT=stop.t;rgb.pause();const epoch=playbackGeneration;await at(stop.t);if(!playing||epoch!==playbackGeneration)return;
+    hold={id:stop.id,until:performance.now()+HOLD_S*1000};update();requestAnimationFrame(tick);return;}
   playT=next;await at(Math.min(playT,session.frames.at(-1).t),{realtime:true});if(playT>=session.duration){await at(session.frames.at(-1).t);if(playing&&playT>=session.duration)pause();return;}requestAnimationFrame(tick);}
 for(const key of ['trajectory','frustum','video','roomColors','spaceScan','recordingMesh'])$('debug-'+key).onchange=()=>twin.setDebug({[key]:$('debug-'+key).checked});
 $('debug-lidar').onchange=()=>{twin.setDebug({lidar:$('debug-lidar').checked});showLidar().catch(fail);};
@@ -1218,6 +1231,27 @@ function showHistory(qs){
     b(icon.del,'Delete this answer',()=>agentApi('/api/agent/questions/delete',{conversation:agent.conversation,id:v.id}).then(()=>agent.sync()).then(()=>showPicked()).catch(fail),false,vs.length<2);
     li.onclick=()=>(viewingRoot=q.root??q.id,agentApi('/api/agent/questions/view',{conversation:agent.conversation,id:v.id})).then(()=>agent.sync()).then(()=>{const now=agent.questions.find(x=>x.id===v.id);if(now){picked={from:now.id,ids:[now.id],added:null};replayQuestion(now);}}).catch(fail);
     list.append(li);}
+  showReview(q);
+}
+// A study request picked: what the participant designed for it (their words, sketch and voice) beside what the composer made of it (the
+// version shown: its reply, components and task_state_patch), to compare.
+function showReview(q){
+  const box=$('review'),st=q?.study,resp=q&&agent.responses.find(r=>r.question_id===q.id),ir=resp?.composition;box.hidden=!st&&!ir;if(box.hidden)return;
+  const key=`${q.id}:${resp?.id}`;if(box.dataset.key===key)return;box.dataset.key=key;   // drawn again only when it changes (a voice playing goes on)
+  const file=p=>new URL(p,sessionURL).href,d=st?.design,clips=a=>(a||[]).map(c=>`<audio controls preload="none" src="${esc(file(c.file))}"></audio>`).join('');
+  const design=st?`<div><h4>Participant's design · ${esc(st.participant)}${st.valid===false?' · invalid':''}</h4>
+    ${d?.description?`<p>${esc(d.description)}</p>`:'<p class="muted">No design.</p>'}${clips(d?.audio?.description)}
+    ${Object.entries(d?.answers||{}).map(([k,v],n)=>`<div class="qa-pair"><b>${esc(k)}</b><p>${esc(v)}</p>${clips(Object.values(d?.audio?.answers||{})[n])}</div>`).join('')}
+    ${d?.sketch?`<img src="${esc(file(d.sketch))}" alt="The participant's sketch">`:''}
+    ${st.answer?`<div class="qa-pair"><b>Study agent's answer</b><p>${esc(st.answer)}</p></div>`:''}</div>`:'';
+  const comps=ir?.components||[],patch=ir?.task_state_patch;
+  const system=ir?`<div><h4>System · Spatial IR${q.latency?` · ${q.latency} s`:''}</h4>
+    <p><b>${esc(ir.reply?.title||'')}</b> ${esc(ir.reply?.text||'')}</p>
+    ${comps.map(c=>`<div class="ir-row"><code>${esc(c.op)} ${esc(c.primitive)} @${esc(c.placement)}${c.visual_ref?` · box@${c.visual_ref.frame_t}s`:''}</code><span>${esc(c.title||'')}${c.items?.length?` · ${c.items.length} items`:''}${c.actions?.length?` · ${c.actions.map(a=>a.label).map(esc).join(', ')}`:''}</span></div>`).join('')||'<p class="muted">No components: the reply alone.</p>'}
+    ${patch&&(patch.active_task||patch.stage||patch.subgoals?.length)?`<p class="muted">task: ${esc([patch.active_task,patch.stage,patch.subgoals?.map(g=>`${g.label} (${g.status})`).join(', ')].filter(Boolean).join(' · '))}</p>`:''}
+    ${ir.dropped?.length?`<p class="muted">dropped: ${esc(ir.dropped.join('; '))}</p>`:''}
+    <details><summary>IR</summary><pre>${esc(JSON.stringify(ir,null,1))}</pre></details></div>`:'<p class="muted">Not composed yet.</p>';
+  box.innerHTML=design+system;
 }
 function showPicked(questions=agent?.questions||[]){
   const root=$('markers'),duration=session.frames.at(-1).t||1;root.querySelector('.marker-actions')?.remove();root.querySelector('.marker-range')?.remove();
@@ -1427,7 +1461,12 @@ async function sessionLoadError(status){
 }
 try{const res=await fetch(sessionURL);if(!res.ok)throw await sessionLoadError(res.status);session=await res.json();if(session.version!==1||!session.frames.length)throw Error('Unsupported/empty session');
 // An RGB-only video (scripts/recording_video.py): no poses (the camera stays at the origin), no scan, depth or hands; the Digital Twin steps aside.
-if(session.kind==='rgb-video'){rgb=createRgbVideo({session,sessionPath:sessionURL.pathname});for(const f of session.frames){f.position=[0,0,0];f.quaternion=[0,0,0,1];}document.body.classList.add('rgb');
+if(session.kind==='rgb-video'){rgb=createRgbVideo({session,sessionPath:sessionURL.pathname});showStudyTests($('study-tests'),sessionURL.pathname);
+  // Layer 3 in 2D over the recorded camera (src/realizer-2d.mjs); a Replica's picture is the frame its question's composer was shown
+  realizer=createRealizer({host:$('camera-col'),stage:$('stage'),frameURL:(id,t)=>{const u=new URL('/api/agent/frame',location.href);u.searchParams.set('session',sessionURL.pathname);u.searchParams.set('question_id',id);u.searchParams.set('t',t);u.searchParams.set('width',640);return u.href;},
+    trackURL:(ref,seconds)=>{const u=new URL('/api/agent/track',location.href);u.searchParams.set('session',sessionURL.pathname);u.searchParams.set('frame_t',ref.frame_t);u.searchParams.set('box',ref.bbox_2d_norm.join(','));u.searchParams.set('seconds',seconds);return u.href;},onTrack:()=>update()});
+  $('ir-labels').checked=pref('ir-labels','on')!=='off';realizer.setDebug($('ir-labels').checked);
+  $('ir-labels').onchange=()=>{keep('ir-labels',$('ir-labels').checked?'on':'off');realizer.setDebug($('ir-labels').checked);update();};for(const f of session.frames){f.position=[0,0,0];f.quaternion=[0,0,0,1];}document.body.classList.add('rgb');
   $('video-sound').checked=pref('video-sound','on')!=='off';rgb.setSound($('video-sound').checked);
   $('video-sound').onchange=()=>{keep('video-sound',$('video-sound').checked?'on':'off');rgb.setSound($('video-sound').checked);};}renderer.setSize(session.intrinsics.width,session.intrinsics.height,false);$('timeline').max=session.frames.at(-1).t;
 // The scenario's frames move into the space's coordinates (toSpace, row-major 4x4, from scripts/register_scenario.py). The room is the

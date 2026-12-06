@@ -36,7 +36,7 @@ function captionTexture(text,{tail=false}={}){
 }
 
 export function createConversation({sessionPath,onChange,onStatus}){
-  let conversation=null,generation=0,questions=[],responses=[],typing=null,time=0,timer=null,reportTimer=null,pending=null,syncing=null,showCaption=true,lastKey='';
+  let conversation=null,generation=0,questions=[],responses=[],timeline={},typing=null,time=0,timer=null,reportTimer=null,pending=null,syncing=null,showCaption=true,lastKey='';
   const hudScene=new THREE.Scene(),hudCamera=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
   const caption=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({transparent:true,toneMapped:false,depthTest:false,depthWrite:false}));
   caption.visible=false;hudScene.add(caption);let captionKey='';
@@ -46,8 +46,8 @@ export function createConversation({sessionPath,onChange,onStatus}){
     if(!conversation)return null;const gen=generation;
     const res=await fetch(url('/api/agent/status'));const status=await res.json();if(!res.ok)throw Error(status.error);
     if(gen!==generation)return null;   // another conversation opened meanwhile
-    questions=status.questions;responses=status.responses;
-    const key=JSON.stringify([questions.map(q=>[q.id,q.status,q.text,q.trace?.length||0]),responses.map(r=>[r.id,r.title,r.body])]);
+    questions=status.questions;responses=status.responses;timeline=status.layer1||{};
+    const key=JSON.stringify([questions.map(q=>[q.id,q.status,q.text,q.trace?.length||0]),responses.map(r=>[r.id,r.title,r.body]),Object.keys(timeline)]);
     if(key!==lastKey){lastKey=key;onChange?.();}
     onStatus?.(status);return status;
   }
@@ -55,9 +55,11 @@ export function createConversation({sessionPath,onChange,onStatus}){
     get conversation(){return conversation;},
     get questions(){return questions;},
     get responses(){return responses;},
+    /** Layer 1's state after each answer (scripts/layer1.py timeline): {shown version id: {t, task_state, active_ui_state}}. */
+    get layer1(){return timeline;},
     /** The answers to a question (plain text the agent gave; how they are shown in the room is not decided here). */
     answersOf(id){return responses.filter(r=>r.question_id===id);},
-    setConversation(id){if(id===conversation)return;conversation=id;generation++;questions=[];responses=[];lastKey='';typing=null;onChange?.();return layer.sync();},
+    setConversation(id){if(id===conversation)return;conversation=id;generation++;questions=[];responses=[];timeline={};lastKey='';typing=null;onChange?.();return layer.sync();},
     sync:()=>syncing??=sync().finally(()=>{syncing=null;}),
     start(interval=1000){const loop=()=>layer.sync().catch(()=>{}).finally(()=>{timer=setTimeout(loop,questions.some(q=>['running','queued','drafting'].includes(q.status))?250:interval);});loop();},
     stop(){clearTimeout(timer);},

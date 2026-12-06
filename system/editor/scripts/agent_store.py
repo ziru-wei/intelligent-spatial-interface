@@ -10,7 +10,7 @@ running, answered, failed, or asked (kept as interaction input only: a question 
 from the earlier system, whose answer is not kept). All access goes through `lock`; the bridge long-polls on it."""
 import json, re, threading, time
 from pathlib import Path
-import versions
+import layer1, versions
 from datetime import datetime
 
 lock = threading.Condition()
@@ -137,11 +137,18 @@ def running_question(d):
     if not running: return None, None
     _, c, q = max(running, key=lambda x: x[0]); return c, q
 
-def ask(d, cid, frame, t, text, live=None, selection=None, pose=None, location=None):
+def ask(d, cid, frame, t, text, live=None, selection=None, pose=None, location=None, replay_for=None, how=None):
     """live = {read_s}: asked in the editor, which held the video on the question's frame while the agent answered and for `read_s`
-    real seconds after the answer appeared; replays hold the same way, using the measured latency."""
+    real seconds after the answer appeared; replays hold the same way, using the measured latency. replay_for: the question this one
+    answers again (a batch run, scripts/study-batch.mjs): once answered it joins that question's replay history (`how`); meanwhile the
+    agent sees the conversation as that question would (scripts/layer1.py before)."""
     c = read(d, cid)
+    if replay_for is not None:
+        of = next((x for x in c['questions'] if str(x['id']) == str(replay_for)), None)
+        if not of: raise ValueError('Unknown question to answer again.')
+        replay_for = versions.root_id(of)
     now = time.time(); q = dict(id=_next_qid(d), label=_label(d, now), text=text[:500], frame=frame, t=t, status='queued', created=now)
+    if replay_for is not None: q.update(replay_for=replay_for, replay_how=str(how or 'replay-text-batch')[:40])
     if isinstance(live, dict):
         read_s = float(live.get('read_s', 5))
         if not 0 <= read_s <= 30: raise ValueError('Bad live timing.')
@@ -256,7 +263,10 @@ def finish(d, qid, message, duration=None):
         q.update(status='answered' if answered else 'failed', message=str(message or 'The agent finished without a response.')[:300])
     q['finished'] = time.time()
     q['duration'] = round(float(duration), 1) if isinstance(duration, (int, float)) else round(q['finished']-q.get('started', q['finished']), 1)
-    _write(d, c); return q
+    _write(d, c)
+    if q['status'] == 'answered' and q.get('replay_for') is not None:   # answered again for another question: it joins its history
+        add_versions(d, c['id'], c['id'], [q['id']], [q['replay_for']], q.get('replay_how') or 'replay-text-batch')
+    return q
 
 def _drop_audio(d, gone):
     """Recordings no question refers to any more (a question or conversation deleted; a Gallery copy may still refer to one)."""
@@ -344,10 +354,13 @@ def view(d, cid, qid=None, root=None):
     lock.notify_all(); return dict(ok=True)
 
 def add_response(d, body):
-    """An answer to a question: {question_id, title, body} (plain text; how it is shown is left to what is built next). Asked in the
+    """An answer to a question: {question_id, title, body, composition}: its text, and (the composer, scripts/composer.mjs) the spatial
+    interface it composed (the IR, normalized; drawn by src/realizer-2d.mjs, folded into Layer 1 by scripts/layer1.py). Asked in the
     terminal (no question_id): in the conversation and at the frame the editor shows."""
     title, text = str(body.get('title') or '')[:512], str(body.get('body') or '')[:8000]
-    if not (title or text): raise ValueError('A response needs a title or body.')
+    composition = body.get('composition')
+    if composition is not None and (not isinstance(composition, dict) or len(json.dumps(composition)) > 200_000): raise ValueError('Bad composition.')
+    if not (title or text or composition): raise ValueError('A response needs a title, body or composition.')
     c, q = _find_question(d, body.get('question_id')) if body.get('question_id') is not None else (None, None)
     if body.get('question_id') is not None and not q: raise ValueError('Unknown question.')
     if q: at = q
@@ -355,7 +368,8 @@ def add_response(d, body):
         at = editor_state.get(str(d)) or {}
         convs = _all(d); c = next((x for x in convs if x['id'] == at.get('conversation')), None) or (max(convs, key=lambda x: x['created']) if convs else create(d))
     r = dict(id=max([r['id'] for r in c['responses']]+[c.get('retired_id', 0)])+1, created=time.time(), frame=at.get('frame', 0), t=at.get('t', 0),
-        question=q['text'] if q else str(body.get('question') or ''), question_id=q['id'] if q else None, title=title, body=text)
+        question=q['text'] if q else str(body.get('question') or ''), question_id=q['id'] if q else None, title=title, body=text,
+        **({'composition': composition} if composition is not None else {}))
     c['responses'].append(r)
     # Real seconds from the agent starting on the question to its answer.
     if q: q.update(response=r['id'], latency=round(r['created']-q.get('started', r['created']), 2), status='answered')
@@ -374,7 +388,7 @@ def status(d, cid):
     for rid, vs in versions.groups(c['questions']).items():
         root = next((x for x in vs if not x.get('replay_of')), vs[0]); q = versions.shown(vs, look.get(rid)); show.add(q['id'])
         out = dict(q)
-        for k in ('audio', 'gallery'):
+        for k in ('audio', 'gallery', 'study'):
             if root.get(k) is not None and out.get(k) is None: out[k] = root[k]
         # a version answered again from the question's input plays on the input's clock
         if q is not root and root.get('revisions'): out['clock'] = [dict(at=r['at'], t=r['t']) for r in root['revisions']]
@@ -386,4 +400,5 @@ def status(d, cid):
         questions_out.append(out)
     known = {q['id'] for q in c['questions']}
     responses = [r for r in c['responses'] if r.get('question_id') in show or r.get('question_id') not in known]
-    return dict(connected=busy or time.time()-bridge_seen.get(str(d), 0) < 40, questions=questions_out, responses=responses)
+    return dict(connected=busy or time.time()-bridge_seen.get(str(d), 0) < 40, questions=questions_out, responses=responses,
+                layer1=layer1.timeline(c), user_profile=layer1.empty(c)['user_profile'])

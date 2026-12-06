@@ -2,6 +2,7 @@
 **/__pycache__/
 **/.venv
 **/.venv-mesh
+**/.venv-sam
 **/node_modules
 **/sessions/
 # The scene data (editor/spaces) is synced, but not its 3D models, nor the home scene (needed here only), nor the camera frames of recordings the Gallery does not use

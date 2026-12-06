@@ -1,0 +1,8 @@
+{
+ "about": "The study videos the MVP is tested on: a clip of the formative study and the participant whose requests are asked (scripts/study-run.mjs). Shown in the editor's Space tab with whether each has depth (scripts/depth.py).",
+ "tests": [
+  {"clip": "shopping-03-supermarket-shopping-and-checkout", "participant": "Pilot03"},
+  {"clip": "home-04-breakfast-and-coffee", "participant": "Pilot03"},
+  {"clip": "outdoor-01-roadside-flowers", "participant": "Pilot02", "why": "directions"}
+ ]
+}

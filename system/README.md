@@ -18,6 +18,15 @@ framed by the main page) and the Gallery's media (`/media/gallery/`). Keys for t
 the study folder, go in `editor/agent-config.local.json` (copy `agent-config.example.json`; never committed). The agent bridge
 (`editor/scripts/agent-bridge.mjs`) answers one recording's questions.
 
+Outlines and tracks of an answer's targets use SAM 2.1 (`editor/scripts/sam_worker.py`) in an environment of their own, with Python
+3.10 or newer (the model, about 900 MB, downloads on first use; without the environment, targets are drawn as boxes). The same
+environment estimates a study video's depth (`editor/scripts/depth.py`: Depth Anything V2 metric, indoor and outdoor, about 1.3 GB each):
+
+```sh
+cd editor
+uv venv .venv-sam --python 3.12 && uv pip install --python .venv-sam/bin/python torch torchvision transformers accelerate opencv-python-headless pillow
+```
+
 ## Layout
 
 ```

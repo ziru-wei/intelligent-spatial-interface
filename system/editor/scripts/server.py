@@ -46,8 +46,12 @@ GET  /api/agent/status?session=&conversation=       bridge connected + the conve
 GET  /api/agent/questions/next?session=            bridge long-poll (≤25 s); POST /api/agent/questions/trace {session,id,step}, …/done {session,id,message,duration}
 GET  /api/agent/context?session=&question_id=        what is known around a question: its words and moment, the conversation before it, where the
                                                    user is and looks, what they selected
-GET  /api/agent/frame?session=&question_id=          the camera frame at the question (JPEG)
+GET  /api/agent/frame?session=&question_id=[&t=][&width=]  the camera frame at the question, or at an earlier moment t (JPEG)
 GET  /api/agent/info?session=&question_id=&key=       one info key's value (scripts/info_context.py payload)
+POST /api/agent/segment {session,question_id,refs}  outlines of an answer's targets ({frame_t, bbox_2d_norm}: SAM, scripts/segment.py)
+GET  /api/agent/track?session=&frame_t=&box=&seconds=  a target followed on from its frame (SAM's video model; on demand, kept)
+GET  /api/study/tests              the study videos the MVP is tested on (study-tests.json), each with its conversation and its depth
+POST /api/study/depth {clips?}     estimate depth for those test videos (all without it, by default): scripts/depth.py, in the background
 GET  /api/video?session=&file=                     a source file of an RGB-only recording's video, with range requests
                                                    (scripts/recording_video.py: in the recording's folder or its video store)
 POST /api/agent/responses {session,question_id,title,body}   an answer (plain text)
@@ -70,7 +74,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]   # the editor (system/editor)
 SITE = ROOT.parents[1]                       # the repository, served as the site: the main page at its root
 sys.path.insert(0, str(ROOT/'scripts'))
-import about, agent_store as store, gallery, spaces, composition, hand_cache, info_context, layout, vision, location, twin_entities, recording_video, video_frames, study_media, study_sync
+import about, agent_store as store, layer1, versions, gallery, spaces, composition, hand_cache, info_context, layout, vision, location, twin_entities, recording_video, video_frames, study_media, study_sync, segment, depth
 busy = threading.Lock()
 
 def session_dir(session):
@@ -164,19 +168,33 @@ def frame_pose(d, frame):
     return dict(frame=frame, t=f['t'], position=f['position'], quaternion=f['quaternion'], forward=forward)
 
 def agent_context(session, question_id):
-    """What is known around a question, for the agent: its words and moment, the conversation's questions and answers before it, where
-    the user is and looks (scripts/location.py), what they selected, and the user's pose then."""
+    """What is known around a question, for the agent (the System Input Bus and Layer 1, context/genspatialui_technical_specification.md
+    §2, §3): its words and moment, the conversation's questions before its moment (causal: never one asked later in the recording) with
+    the answers shown for them, Layer 1's state then (scripts/layer1.py), the recording (its kind and length), where the user is and
+    looks (scripts/location.py), what they selected, and the user's pose then."""
     d = session_dir(session)
     with store.lock:
         c, q = store._find_question(d, question_id)
         if q is None: raise ValueError('Unknown question.')
-        before = [x for x in c['questions'] if x.get('created', 0) < q.get('created', 0) and x.get('status') == 'answered' and not x.get('replay_of')]
+        ref = q.get('replay_for') or versions.root_id(q); own = {versions.root_id(q), ref}; t = float(q.get('t', 0))
+        shown = {rid: versions.shown(vs) for rid, vs in versions.groups(c['questions']).items()}
+        earlier = sorted(((rid, v) for rid, v in shown.items() if rid not in own
+                          and (float(v.get('t', 0)) < t-1e-6 or (abs(float(v.get('t', 0))-t) <= 1e-6 and rid < ref))), key=lambda x: (float(x[1].get('t', 0)), x[0]))
         said = lambda x: [dict(title=r.get('title') or '', body=r.get('body') or '') for r in c['responses'] if r.get('question_id') == x['id']]
+        state = layer1.before(c, q)
         ctx = dict(question=dict(id=q['id'], text=q['text'], t=q['t'], frame=q['frame']),
-                   conversation=[dict(text=x['text'], t=x['t'], answers=said(x)) for x in before][-12:])
+                   conversation=[dict(text=v['text'], t=v['t'], answers=said(v)) for _, v in earlier][-12:],
+                   state=dict(task_state=state['task_state'], user_profile=state['user_profile'], pending_action=state['pending_action'],
+                              active_ui_state=[dict(ui_id=u['ui_id'], primitive=u['primitive'], placement=u['placement'], bound_task=u['bound_task'],
+                                                    title=u['component'].get('title') or '', created_t=u['created_t']) for u in state['active_ui_state']]))
+        # a study request: the scene the participant was shown (only its name; never their design or the study agent's answer)
+        st = next((x.get('study') for x in c['questions'] if x['id'] == ref and isinstance(x.get('study'), dict)), None)
+        if st and st.get('scenario'): ctx['scene'] = dict(scenario=st['scenario'], environment=st.get('environment') or '')
         if q.get('selection'): ctx['selection'] = q['selection']
         if q.get('location'): ctx['location'] = location.context(d, q['location'])
     sm = json.loads((d/'session.json').read_text())
+    ctx['recording'] = dict(kind=sm.get('kind') or 'record3d', duration=sm['frames'][-1]['t'] if sm.get('frames') else 0,
+                            depth=bool(sm.get('frames') and sm['frames'][0].get('depth')))
     if q.get('pose'): ctx['user'] = dict(pose=dict(frame=q['frame'], t=q['t'], **q['pose']))
     elif sm.get('frames') and 'quaternion' in sm['frames'][0]: ctx['user'] = dict(pose=frame_pose(d, q['frame']))
     return ctx
@@ -214,7 +232,8 @@ def ask(body, drafting=False):
     where = None if sm.get('kind') == 'rgb-video' else location.check(d, body.get('location')) if body.get('location') is not None or sm.get('live') else location.from_camera(d, sm, frame)
     with store.lock:
         if drafting: return store.draft(d, body.get('conversation'), body.get('id'), frame, float(body.get('t', 0)), text, bool(body.get('pause')), selection, pose, where, body.get('utterances'))
-        return store.ask(d, body.get('conversation'), frame, float(body.get('t', 0)), text, body.get('live'), selection, pose, where)
+        return store.ask(d, body.get('conversation'), frame, float(body.get('t', 0)), text, body.get('live'), selection, pose, where,
+                         body.get('replay_for'), body.get('how'))
 
 def agent_get(path, session, q):
     if path == '/api/agent/questions/next': return next_question(session)
@@ -232,10 +251,40 @@ def agent_get(path, session, q):
         return info_context.payload(d, q.get('key', [''])[0])
     raise KeyError(path)
 
+def study_tests():
+    """The test videos (study-tests.json): each clip with its title, session, the participant's conversation and its depth's state."""
+    tests = json.loads((ROOT/'study-tests.json').read_text()).get('tests', []) if (ROOT/'study-tests.json').is_file() else []
+    out = []
+    for t in tests:
+        d = study_sync.SPACE/'scenarios'/str(t.get('clip'))
+        if not (d/'session.json').is_file(): out.append(dict(t, missing=True)); continue
+        conv = None
+        for f in sorted((d/'agent').glob('*.json')):
+            try: c = json.loads(f.read_text())
+            except (OSError, ValueError): continue
+            if (c.get('study') or {}).get('participant') == t.get('participant'): conv = c.get('id') or f.stem; break
+        out.append(dict(t, title=json.loads((d/'session.json').read_text()).get('title'), session=f'./spaces/study/scenarios/{d.name}/session.json',
+                        conversation=conv, depth=depth.status(d)))
+    return dict(tests=out)
+
+def segment_refs(d, body):
+    """Outlines of an answer's targets (scripts/segment.py): refs [{frame_t, bbox_2d_norm}] on frames at or before the question's."""
+    with store.lock:
+        _, q = store._find_question(d, body.get('question_id'))
+        if q is None: raise ValueError('Unknown question.')
+    frames = json.loads((d/'session.json').read_text())['frames']; refs = []
+    for r in body.get('refs') or []:
+        t, box = float(r['frame_t']), [float(v) for v in r['bbox_2d_norm']]
+        if not math.isfinite(t) or t > float(q['t'])+1e-3: raise ValueError('Only a frame at or before the question.')
+        if len(box) != 4 or not all(0 <= v <= 1 for v in box): raise ValueError('A box is [x0, y0, x1, y1] in 0-1.')
+        refs.append((max([i for i, f in enumerate(frames) if f['t'] <= t+1e-6] or [0]), box))
+    return dict(outlines=segment.outlines(d, refs))
+
 def agent_post(path, body):
     if path == '/api/agent/questions': return ask(body)
     if path == '/api/agent/drafts': return ask(body, drafting=True)
     d = session_dir(body.get('session')); cid = body.get('conversation')
+    if path == '/api/agent/segment': return segment_refs(d, body)
     with store.lock:
         store._prepare(d)
         if path == '/api/agent/state': store.editor_state[str(d)] = {k: body.get(k) for k in ('conversation', 'frame', 't', 'position', 'quaternion', 'forward')}; return dict(ok=True)
@@ -350,6 +399,9 @@ class Handler(SimpleHTTPRequestHandler):
         if url.path == '/api/info':
             try: return self.reply(200, info_context.read(spaces.space_dir(q.get('space', [''])[0])))
             except (ValueError, OSError) as e: return self.reply(400, dict(error=str(e)))
+        if url.path == '/api/study/tests':
+            try: return self.reply(200, study_tests())
+            except (ValueError, OSError) as e: return self.reply(400, dict(error=str(e)))
         if url.path == '/api/spaces': return self.reply(200, dict(spaces=spaces.listing(), takes=spaces.takes(), meshAvailable=spaces.MESH_PYTHON.is_file()))
         if url.path == '/api/agent/command':
             try: return self.reply(200, dict(command=agent_command(session, self.headers.get('Host', '127.0.0.1:8766')), config_path=str(ROOT/'agent-config.local.json'), gemini_setup_command=' '.join(map(shlex.quote,[shutil.which('node') or 'node',str(ROOT/'scripts/gemini-setup.mjs')])), restart_command=' '.join(map(shlex.quote, ['npm', '--prefix', str(ROOT), 'start']))))
@@ -378,9 +430,28 @@ class Handler(SimpleHTTPRequestHandler):
                 d = session_dir(session)
                 with store.lock: _, asked = store._find_question(d, q.get('question_id', [''])[0])
                 if not asked: raise ValueError('Unknown question.')
-                data, mime = video_frames.image(d, asked['frame'])
+                # t: an earlier moment (the composer's keyframes, a Replica's frame), never after the question's own (causal, §2.2)
+                frame = asked['frame']
+                if q.get('t'):
+                    want = float(q['t'][0])
+                    if not math.isfinite(want) or want > float(asked['t'])+1e-3: raise ValueError('Only a frame at or before the question.')
+                    frames = json.loads((d/'session.json').read_text())['frames']
+                    frame = max([i for i, f in enumerate(frames) if f['t'] <= want+1e-6] or [0])
+                width = int(q.get('width', ['0'])[0] or 0)
+                data, mime = video_frames.image(d, frame, width)
                 self.send_response(200); self.send_header('Content-Type', mime); self.send_header('Content-Length', str(len(data))); self.end_headers(); self.wfile.write(data); return
             except (ValueError, OSError, subprocess.SubprocessError) as e: return self.reply(400, dict(error=str(e)))
+        if url.path == '/api/agent/track':
+            # a target followed over the frames after the one its box was given on: drawing the answer as the video goes on
+            try:
+                d = session_dir(session); frames = json.loads((d/'session.json').read_text())['frames']
+                t, box, secs = float(q['frame_t'][0]), [float(v) for v in q['box'][0].split(',')], min(20., float(q.get('seconds', ['8'])[0]))
+                if len(box) != 4 or not all(0 <= v <= 1 for v in box) or not math.isfinite(t) or not secs > 0: raise ValueError('Bad target.')
+                frame = max([i for i, f in enumerate(frames) if f['t'] <= t+1e-6] or [0])
+                fps = (len(frames)-1)/max(1e-6, frames[-1]['t']-frames[0]['t']) if len(frames) > 1 else 10
+                out = segment.track(d, frame, box, max(1, round(secs*fps)+1))
+                return self.reply(200, dict(out, t0=frames[frame]['t'], times=[f['t'] for f in frames[frame:frame+len(out.get('frames') or [])]]))
+            except (KeyError, ValueError, OSError) as e: return self.reply(400, dict(error=str(e)))
         if url.path.startswith('/api/agent/'):
             try: return self.reply(200, agent_get(url.path, session, q))
             except KeyError: return self.reply(404, dict(error='Not found'))
@@ -416,6 +487,14 @@ class Handler(SimpleHTTPRequestHandler):
                 if op == 'add': return self.reply(200, dict(entity=twin_entities.add(sp, body.get('entity') or {}, d)))
                 if op == 'remove': twin_entities.remove(sp, body.get('id')); return self.reply(200, dict(ok=True))
                 return self.reply(400, dict(error='op is update, add or remove.'))
+            except (ValueError, OSError) as e: return self.reply(400, dict(error=str(e)))
+        if path == '/api/study/depth':
+            body = json.loads(self.rfile.read(int(self.headers.get('Content-Length', 0))) or b'{}')
+            try:
+                want = set(body.get('clips') or [])
+                for t in study_tests()['tests']:
+                    if not t.get('missing') and (not want or t['clip'] in want): depth.start(study_sync.SPACE/'scenarios'/t['clip'])
+                return self.reply(200, study_tests())
             except (ValueError, OSError) as e: return self.reply(400, dict(error=str(e)))
         if path == '/api/asr/relay':
             try: return self.reply(200, start_asr())
