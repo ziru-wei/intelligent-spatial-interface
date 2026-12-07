@@ -100,3 +100,37 @@ class GalleryTest(unittest.TestCase):
                   self.assertEqual([(r['t'], r['text'], r.get('pause', False)) for r in e['typed']], [(1.0, 'is it', False), (3.0, 'is it gonna rain', True)])
                   self.assertEqual(next(x for x in gallery.entries() if x['name'] == e['name'])['first_t'], 1.0)   # where typing began
             finally: spaces.SPACES, gallery.GALLERY, gallery.SPEC = old
+
+class GallerySessionTest(unittest.TestCase):
+    _answer = GalleryTest._answer
+
+    def test_a_whole_session_is_an_example_and_a_private_scene_stays_out_of_the_published_examples(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); old = spaces.SPACES, gallery.GALLERY, gallery.SPEC
+            spaces.SPACES = root/'spaces'; gallery.GALLERY = root/'gallery'; gallery.SPEC = root/'spec.json'
+            gallery.SPEC.write_text(json.dumps(dict(space='lab', examples=[])))
+            try:
+              with store.lock:
+                  d = spaces.SPACES/'study'/'scenarios'/'clip'; d.mkdir(parents=True); (d/'session.json').write_text('{}')
+                  c = store.create(d, name='Pilot09 · Clip'); a = self._answer(d, c['id'], 'what is this'); b = self._answer(d, c['id'], 'and that?', 2)
+                  one = gallery.add(d, c['id'], [a])['example']['name']
+                  r = gallery.add(d, c['id'], None, whole=True); name = r['example']['name']
+                  self.assertEqual((name, r['example']['category']), ('pilot09', 'Session'))
+                  self.assertEqual(next(x for x in store.listing(d) if x['id'] == c['id'])['gallery_session'], name)
+                  later = self._answer(d, c['id'], 'one more', 3)   # a question answered later joins the session's example
+                  e = {x['name']: x for x in gallery.rebuild()}
+                  self.assertEqual((e[name]['question_ids'], e[name]['title'], e[one]['question_ids']), ([a, b, later], 'Pilot09 · Clip', [a]))
+                  # the study's examples: only in local/, never in the published examples or the re-ask list
+                  self.assertEqual(json.loads((gallery.GALLERY/'examples.json').read_text())['examples'], [])
+                  self.assertEqual({x['name'] for x in json.loads((gallery.GALLERY/'local'/'examples.json').read_text())['examples']}, {name, one})
+                  self.assertEqual(json.loads(gallery.SPEC.read_text())['examples'], [])
+                  gallery.save_still(d, c['id'], 'data:image/jpeg;base64,AAAA', name)
+                  self.assertTrue((gallery.GALLERY/'local'/f'{name}.jpg').is_file())
+                  # starred again: the session leaves the Gallery, with its still; its question's own example stays
+                  self.assertEqual(gallery.add(d, c['id'], None, whole=True)['removed'], name)
+                  self.assertEqual([x['name'] for x in gallery.rebuild()], [one])
+                  self.assertFalse((gallery.GALLERY/'local'/f'{name}.jpg').exists())
+                  # a question starred again leaves the Gallery too
+                  self.assertEqual(gallery.add(d, c['id'], [a])['removed'], one)
+                  self.assertEqual(gallery.rebuild(), []); self.assertNotIn('gallery', store.read(d, c['id'])['questions'][0])
+            finally: spaces.SPACES, gallery.GALLERY, gallery.SPEC = old

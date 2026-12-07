@@ -10,7 +10,7 @@ running, answered, failed, or asked (kept as interaction input only: a question 
 from the earlier system, whose answer is not kept). All access goes through `lock`; the bridge long-polls on it."""
 import json, re, threading, time
 from pathlib import Path
-import layer1, versions
+import versions
 from datetime import datetime
 
 lock = threading.Condition()
@@ -83,7 +83,18 @@ def create(d, name=None, questions=(), responses=(), gallery_example=None):
 def listing(d):
     _prepare(d)
     return sorted((dict(id=c['id'], name=c['name'], created=when(c), questions=len(c['questions']), responses=len(c['responses']), starred=any(q.get('gallery') for q in c['questions']), rerun=any(q.get('replay_of') for q in c['questions']),
+        key=bool(c.get('key')), **({'gallery_session': c['gallery_session']['name']} if c.get('gallery_session') else {}), **({'participant': c['study']['participant']} if (c.get('study') or {}).get('participant') else {}),
         **({'gallery_example': c['gallery_example']} if c.get('gallery_example') else {})) for c in _all(d)), key=lambda c: c['created'])
+
+def set_key(d, cid):
+    """Make a conversation the recording's key session (the one it opens on), or no longer (asked again): one at most."""
+    on = not read(d, cid).get('key')
+    for c in _all(d):
+        if bool(c.get('key')) != (on and c['id'] == cid):
+            if on and c['id'] == cid: c['key'] = True
+            else: c.pop('key', None)
+            _write(d, c)
+    return dict(key=cid if on else None)
 
 def rename(d, cid, name):
     c = read(d, cid); name = str(name or '').strip()[:80]
@@ -141,7 +152,7 @@ def ask(d, cid, frame, t, text, live=None, selection=None, pose=None, location=N
     """live = {read_s}: asked in the editor, which held the video on the question's frame while the agent answered and for `read_s`
     real seconds after the answer appeared; replays hold the same way, using the measured latency. replay_for: the question this one
     answers again (a batch run, scripts/study-batch.mjs): once answered it joins that question's replay history (`how`); meanwhile the
-    agent sees the conversation as that question would (scripts/layer1.py before)."""
+    agent sees the conversation as that question would (src/genui/memory.mjs before)."""
     c = read(d, cid)
     if replay_for is not None:
         of = next((x for x in c['questions'] if str(x['id']) == str(replay_for)), None)
@@ -274,6 +285,47 @@ def _drop_audio(d, gone):
     for f in gone:
         if f and f not in used: (Path(d)/f).unlink(missing_ok=True)
 
+COMMAND_OPS = ('press',)
+ACTION_KINDS = ('confirm', 'cancel', 'do')   # src/genui/vocabulary.mjs
+COMMAND_TARGETS = ('part', 'pending')         # src/genui/interaction.mjs
+
+def add_command(d, cid, frame, cmd):
+    """A direct-manipulation command the apparatus sent back at recording time t ({op, ui_id, kind, n, target, t}:
+    src/genui/interaction.mjs command: what the pressed action means, never the words on its button). The platform only keeps it, in the session's event log;
+    what it does is the core's (src/genui/memory.mjs folds it in by its moment; one acting on nothing then does nothing). This session's alone: nothing of it reaches another conversation."""
+    c = read(d, cid)
+    op, ui_id, kind, n, target = cmd.get('op'), str(cmd.get('ui_id') or '')[:60], cmd.get('kind'), cmd.get('n', 0), cmd.get('target', 'part')
+    try: t = float(cmd.get('t'))
+    except (TypeError, ValueError): t = -1
+    if (op not in COMMAND_OPS or not ui_id or kind not in ACTION_KINDS or type(n) is not int or n < 0 or target not in COMMAND_TARGETS
+            or not t >= 0): raise ValueError('Bad command.')
+    events = c.setdefault('events', [])
+    ev = dict(id=max((e['id'] for e in events), default=0)+1, op=op, ui_id=ui_id, kind=kind, n=n, target=target, t=t, frame=int(frame), created=time.time())
+    events.append(ev); _write(d, c); return ev
+
+def event_log(c):
+    """The session's event log, what the GenUI core folds memory from (src/genui/memory.mjs): {profile, answers: [{id: the question's
+    own (its root), question_id: the answer shown for it, t, query, ir: the IR as the model wrote it}], commands: [{id, op, ui_id,
+    kind, n, target, t}]}, answers in the order of their moments."""
+    comps = {r.get('question_id'): r['composition'] for r in c.get('responses', []) if isinstance(r.get('composition'), dict)}
+    answers = []
+    for rid, vs in versions.groups(c['questions']).items():
+        v = versions.shown(vs)
+        if v.get('status') == 'answered' and v['id'] in comps:
+            root = next((x for x in vs if not x.get('replay_of')), vs[0])
+            answers.append(dict(id=rid, question_id=v['id'], t=float(root.get('t', 0)), query=root.get('text') or v.get('text') or '', ir=comps[v['id']]))
+    answers.sort(key=lambda a: (a['t'], a['id']))
+    commands = [dict(id=e['id'], op=e['op'], ui_id=e.get('ui_id'), kind=e['kind'], n=int(e.get('n') or 0), target=e.get('target') or 'part',
+                     t=float(e.get('t', 0)))
+                for e in c.get('events') or [] if e.get('op') in COMMAND_OPS and e.get('kind') in ACTION_KINDS]
+    return dict(profile=c.get('user_profile') or {}, answers=answers, commands=commands)
+
+def delete_event(d, cid, eid):
+    c = read(d, cid); before = len(c.get('events') or [])
+    c['events'] = [e for e in c.get('events') or [] if str(e['id']) != str(eid)]
+    if len(c['events']) == before: raise ValueError('Unknown command.')
+    _write(d, c); return dict(ok=True)
+
 def delete_question(d, cid, qid, whole=False):
     """A question deleted (whole: with every version of its replay history), or one version of its history: the original's goes and the
     oldest version left takes its place as the question (its recording, its Gallery tag and the version pinned passed on)."""
@@ -354,12 +406,15 @@ def view(d, cid, qid=None, root=None):
     lock.notify_all(); return dict(ok=True)
 
 def add_response(d, body):
-    """An answer to a question: {question_id, title, body, composition}: its text, and (the composer, scripts/composer.mjs) the spatial
-    interface it composed (the IR, normalized; drawn by src/realizer-2d.mjs, folded into Layer 1 by scripts/layer1.py). Asked in the
-    terminal (no question_id): in the conversation and at the frame the editor shows."""
+    """An answer to a question: {question_id, title, body, composition, composer, grounding}: its text; the spatial interface the
+    composer wrote (composition: the Spatial IR as the model wrote it, src/genui/ir.mjs; the event log's, event_log); what the composer was
+    shown and what it could not keep (composer: {observations, dropped}); and the apparatus's grounding of the IR's boxes (grounding:
+    {frame_ts:box: {contour, score}}, src/apparatus/rgb-2d/ground.mjs), kept beside the IR, never in it. Asked in the terminal (no
+    question_id): in the conversation and at the frame the editor shows."""
     title, text = str(body.get('title') or '')[:512], str(body.get('body') or '')[:8000]
     composition = body.get('composition')
     if composition is not None and (not isinstance(composition, dict) or len(json.dumps(composition)) > 200_000): raise ValueError('Bad composition.')
+    extra = {k: body[k] for k in ('composer', 'grounding') if isinstance(body.get(k), dict) and len(json.dumps(body[k])) <= 400_000}
     if not (title or text or composition): raise ValueError('A response needs a title, body or composition.')
     c, q = _find_question(d, body.get('question_id')) if body.get('question_id') is not None else (None, None)
     if body.get('question_id') is not None and not q: raise ValueError('Unknown question.')
@@ -369,7 +424,7 @@ def add_response(d, body):
         convs = _all(d); c = next((x for x in convs if x['id'] == at.get('conversation')), None) or (max(convs, key=lambda x: x['created']) if convs else create(d))
     r = dict(id=max([r['id'] for r in c['responses']]+[c.get('retired_id', 0)])+1, created=time.time(), frame=at.get('frame', 0), t=at.get('t', 0),
         question=q['text'] if q else str(body.get('question') or ''), question_id=q['id'] if q else None, title=title, body=text,
-        **({'composition': composition} if composition is not None else {}))
+        **({'composition': composition} if composition is not None else {}), **(extra if composition is not None else {}))
     c['responses'].append(r)
     # Real seconds from the agent starting on the question to its answer.
     if q: q.update(response=r['id'], latency=round(r['created']-q.get('started', r['created']), 2), status='answered')
@@ -401,4 +456,4 @@ def status(d, cid):
     known = {q['id'] for q in c['questions']}
     responses = [r for r in c['responses'] if r.get('question_id') in show or r.get('question_id') not in known]
     return dict(connected=busy or time.time()-bridge_seen.get(str(d), 0) < 40, questions=questions_out, responses=responses,
-                layer1=layer1.timeline(c), user_profile=layer1.empty(c)['user_profile'])
+                events=c.get('events') or [], log=event_log(c))

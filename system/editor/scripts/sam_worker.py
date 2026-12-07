@@ -12,9 +12,14 @@ torch, transformers, opencv-python-headless; see system/README.md), on Apple's G
   -> {"id": 3, "written": 8, "median_m": 2.4}   each frame's metric depth (meters, along the view axis) written as a PNG
                                                  (png-rg-uint16-mm: millimetres, high byte in R, low in G, as scripts/import_record3d.py)
 
+  {"id": 4, "op": "semantic", "frames": [...], "out": [...], "model": "<hub id>", "width": 640}
+  -> {"id": 4, "written": 4, "labels": ["wall", "building", ...]}   each frame's class per pixel written as an 8-bit PNG (an index
+                                                                    into labels: the model's, ADE20K's 150 for scripts/semantic.py)
+
 An outline is the mask's outer contours (largest first, small specks left out), simplified to about 0.3% of the image's size.
-Depth is estimated frame by frame (Depth Anything V2, metric: an indoor or an outdoor model), loaded the first time it is asked for."""
-import json, os, sys, time
+Depth is estimated frame by frame (Depth Anything V2, metric: an indoor or an outdoor model), and so is a frame's segmentation
+(Mask2Former), each loaded the first time it is asked for."""
+import json, os, sys, threading, time
 
 MODEL = os.environ.get('SAM_MODEL', 'facebook/sam2.1-hiera-large')
 MIN_PART = .02   # a contour under this share of the mask's largest one is a speck
@@ -57,6 +62,32 @@ def depth(sam, req):
         Image.fromarray(rgb).save(out); meds.append(float(np.median(d)))
     return dict(written=len(imgs), median_m=round(float(np.median(meds)), 3))
 
+_semantic = {}
+def semantic_model(name, dev):
+    if _semantic.get('name') != name:
+        from transformers import AutoImageProcessor, Mask2FormerForUniversalSegmentation
+        from transformers.models.mask2former import modeling_mask2former
+        class NoLoss:   # inference only: its training loss (which needs scipy) is never built
+            def __new__(cls, **_): return None
+        modeling_mask2former.Mask2FormerLoss = NoLoss
+        _semantic.clear(); _semantic.update(name=name, model=Mask2FormerForUniversalSegmentation.from_pretrained(name, use_safetensors=True).to(dev).eval(),
+                                            proc=AutoImageProcessor.from_pretrained(name))
+    return _semantic['model'], _semantic['proc']
+
+def semantic(sam, req):
+    import numpy as np
+    from PIL import Image
+    torch, _, _, dev = sam; model, proc = semantic_model(req['model'], dev)
+    imgs = [Image.open(f).convert('RGB') for f in req['frames']]
+    labels = [model.config.id2label[i] for i in range(len(model.config.id2label))]
+    if not imgs: return dict(written=0, labels=labels)
+    W = int(req.get('width') or imgs[0].size[0]); H = round(W*imgs[0].size[1]/imgs[0].size[0])
+    inp = proc(images=imgs, return_tensors='pt').to(dev)
+    with torch.inference_mode(): pred = model(**inp)
+    maps = proc.post_process_semantic_segmentation(pred, target_sizes=[(H, W)]*len(imgs))
+    for m, out in zip(maps, req['out']): Image.fromarray(m.cpu().numpy().astype(np.uint8)).save(out)
+    return dict(written=len(imgs), labels=labels)
+
 def outline(mask, W, H):
     import cv2
     cs, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
@@ -98,14 +129,22 @@ def track(sam, req):
             out[o.frame_idx] = dict(contour=outline(m, W, H), box=[round(xs.min()/W, 4), round(ys.min()/H, 4), round((xs.max()+1)/W, 4), round((ys.max()+1)/H, 4)], score=round(score, 3))
     return dict(track=out)
 
+def _watch_parent():
+    """Leave when the server that started it is gone (its pipe is not always closed then: a worker was left holding the GPU)."""
+    parent = os.getppid()
+    while True:
+        time.sleep(2)
+        if os.getppid() != parent: os._exit(0)
+
 def main():
+    threading.Thread(target=_watch_parent, daemon=True).start()
     t0 = time.time(); sam = load()
     print(json.dumps(dict(ready=True, model=MODEL, device=sam[3], load_s=round(time.time()-t0, 1))), flush=True)
     for line in sys.stdin:
         req = None
         try:
             req = json.loads(line); t0 = time.time()
-            run = dict(segment=segment, track=track, depth=depth).get(req.get('op'))
+            run = dict(segment=segment, track=track, depth=depth, semantic=semantic).get(req.get('op'))
             if not run: raise ValueError(f"Unknown op {req.get('op')!r}.")
             out = dict(id=req.get('id'), **run(sam, req), elapsed_s=round(time.time()-t0, 3))
         except Exception as e:   # one bad request answers with its error; the worker goes on

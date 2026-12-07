@@ -3,6 +3,30 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'scripts'))
 import agent_store as store
 
+class EventLogTest(unittest.TestCase):
+    """The platform keeps the session's event log (what the GenUI core folds memory from, src/genui/memory.mjs; tested in
+    tests/memory.test.mjs): the answers shown, each with its IR as written, and the commands, kept as sent."""
+    def _answered(self, d, c, t, composition, text='Q'):
+        q = store.ask(d, c['id'], int(t*10), t, text); store.take_next(d)
+        store.add_response(d, dict(question_id=q['id'], title='A', composition=composition)); store.finish(d, q['id'], None, 1)
+        return q
+
+    def test_answers_and_commands_in_their_session_only(self):
+        ir = dict(action=dict(effect='Order beans', consequential=True, status='done'), components=[])
+        with tempfile.TemporaryDirectory() as tmp, store.lock:
+            d = Path(tmp); c = store.create(d); other = store.create(d)
+            q = self._answered(d, c, 2, ir, 'Order the beans')
+            with self.assertRaises(ValueError): store.add_command(d, c['id'], 30, dict(op='drag', ui_id='order', action='Confirm', t=3))
+            with self.assertRaises(ValueError): store.add_command(d, c['id'], 30, dict(op='press', ui_id='order', kind='confirm', t=-1))
+            with self.assertRaises(ValueError): store.add_command(d, c['id'], 30, dict(op='press', ui_id='order', action='Confirm', t=3.0))
+            store.add_command(d, c['id'], 30, dict(op='press', ui_id='order', kind='confirm', t=3.0))
+            log = store.event_log(store.read(d, c['id']))
+            self.assertEqual(log['answers'], [dict(id=q['id'], question_id=q['id'], t=2.0, query='Order the beans', ir=ir)])   # as written
+            self.assertEqual(log['commands'], [dict(id=1, op='press', ui_id='order', kind='confirm', n=0, target='part', t=3.0)])
+            self.assertEqual(store.event_log(store.read(d, other['id']))['commands'], [])   # another session knows nothing of it
+            store.delete_event(d, c['id'], 1)
+            self.assertEqual(store.event_log(store.read(d, c['id']))['commands'], [])
+
 class SessionDeletionTest(unittest.TestCase):
     def test_delete_running_session_preserves_others_and_rejects_late_answer(self):
         with tempfile.TemporaryDirectory() as tmp, store.lock:

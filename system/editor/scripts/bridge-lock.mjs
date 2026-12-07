@@ -5,10 +5,10 @@ import {readFileSync,writeFileSync,unlinkSync,mkdirSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import path from 'node:path';
 
-/** Whether pid is a running bridge (its process is named modos-agent): a pid the system gave again to something else is not. */
+/** Whether pid is a running bridge (its process is named genspatialui-agent): a pid the system gave again to something else is not. */
 export function isBridge(pid){
   try{process.kill(pid,0);}catch(e){if(e.code!=='EPERM')return false;}
-  try{return /modos-agent|agent-bridge/.test(execFileSync('ps',['-p',String(pid),'-o','command='],{encoding:'utf8'}));}catch{return false;}
+  try{return /genspatialui-agent|modos-agent|agent-bridge/.test(execFileSync('ps',['-p',String(pid),'-o','command='],{encoding:'utf8'}));}catch{return false;}
 }
 const read=f=>{try{return JSON.parse(readFileSync(f,'utf8'));}catch{return null;}};
 

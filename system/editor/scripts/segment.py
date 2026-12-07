@@ -4,11 +4,14 @@ request and kept running. Asked only for the targets of an answer (on demand), a
 agent/sam/ (local data, with the recording), so an answer drawn again never segments again.
 
   outlines(d, [(frame, bbox_2d_norm), ...]) -> [{contour: [[[x, y], ...]], score, area} | None, ...]   (None: no outline)
-  track(d, frame, bbox_2d_norm, n) -> {status: ready, frames: [{contour, box, score} | None, ...]} | {status: running} | {status: failed}
-                                      the thing followed over the n frames from `frame` on (frame first), worked out in the background
-                                      the first time it is asked for (on demand), then kept
+  track(d, frame, bbox_2d_norm, n, run=False) -> {status: ready, frames: [{contour, box, score} | None, ...]} | {status: running}
+                                      | {status: failed} | {status: none}: the thing followed over the n frames from `frame` on (frame
+                                      first). Worked out only when an answer is made (run: the bridge, right after posting it; SAM's
+                                      video model goes forward only, so it is what a tracker running live would have found), in the
+                                      background, one track at a time, then kept with the answer's other output. A replay only reads
+                                      it (none: no track was made then, and none is made now)
   available() -> whether the environment is there"""
-import hashlib, json, os, subprocess, tempfile, threading
+import contextlib, hashlib, json, os, queue, subprocess, tempfile, threading
 from pathlib import Path
 import video_frames
 
@@ -18,10 +21,39 @@ WIDTH = 1280   # the frame segmented: wide enough for a fine outline, small enou
 TRACK_WIDTH = 640   # the frames a track follows: many, so smaller
 _tracks = {}   # running or failed tracks by file
 _worker = {'p': None, 'n': 0}
-_lock = threading.Lock()   # one request at a time to the worker
+class _Turns:
+    """One request at a time to the worker, and an answer's outlines first: while one waits, a track or a depth batch waiting does not
+    take the worker (each holds it for one request: a track, a batch of frames), so an answer never waits behind a queue of them."""
+    def __init__(self): self.c, self.busy, self.urgent = threading.Condition(), False, 0
+    def _take(self, urgent):
+        with self.c:
+            self.urgent += urgent
+            try:
+                while self.busy or (not urgent and self.urgent): self.c.wait()
+            finally: self.urgent -= urgent
+            self.busy = True
+    def _give(self):
+        with self.c: self.busy = False; self.c.notify_all()
+    def __enter__(self): self._take(0)
+    def __exit__(self, *_): self._give()
+    @contextlib.contextmanager
+    def first(self):
+        self._take(1)
+        try: yield
+        finally: self._give()
+_lock = _Turns()
 _jobs = threading.Lock()
+_queue, _tracker = queue.Queue(), {'t': None}   # tracks waiting, one worked out at a time
 
 def available(): return PYTHON.is_file()
+
+def warm():
+    """Start the worker now (the server calls it when it starts), so an answer's first outline does not wait for the model to load:
+    a real system keeps it loaded, and an answer's time is part of what is played back (src/app.mjs livePlan)."""
+    if not available(): return
+    try:
+        with _lock: _start()
+    except OSError: pass
 
 def _start():
     p = _worker['p']
@@ -51,7 +83,7 @@ def outlines(d, refs):
         if f.is_file(): out[i] = json.loads(f.read_text())
         else: todo.setdefault(frame, []).append(i)
     if todo:
-        with _lock:
+        with _lock.first():
             for frame, idx in todo.items():
                 data, _ = video_frames.image(d, frame, WIDTH)
                 with tempfile.NamedTemporaryFile(suffix='.jpg') as img:
@@ -63,23 +95,43 @@ def outlines(d, refs):
                     (folder/f'{_key(*refs[i])}.json').write_text(json.dumps(m)); out[i] = m
     return out
 
-def track(d, frame, box, n):
-    if not available(): return dict(status='failed', error='No SAM environment (.venv-sam).')
+def track(d, frame, box, n, run=False):
     f = Path(d)/'agent'/'sam'/f'track-{_key(frame, box)}-{n}.json'
     if f.is_file(): return dict(status='ready', frames=json.loads(f.read_text()))
     with _jobs:
         job = _tracks.get(str(f))
-        if job: return dict(job)
+        if job or not run: return dict(job or dict(status='none'))
+        if not available(): return dict(status='failed', error='No SAM environment (.venv-sam).')
         _tracks[str(f)] = dict(status='running')
-    def run():
+        if not _tracker['t']: _tracker['t'] = threading.Thread(target=_tracks_worker, daemon=True); _tracker['t'].start()
+    _queue.put((f, Path(d), frame, box, n))
+    return dict(status='running')
+
+PIECE = 16   # frames a track asks the worker for at once: it gives the worker back between pieces, so an answer's outline waits little
+
+def track_in_pieces(paths, box, ask=lambda req: _ask(req)):
+    """A track over many frames, a piece at a time: each piece starts on the last frame of the one before, from the box found there
+    (the thing gone from view at a piece's end: the track ends there)."""
+    out, start, seed = [None]*len(paths), 0, box
+    while start < len(paths)-1 or (start == 0 and paths):
+        end = min(len(paths), start+PIECE)
+        with _lock: got = ask(dict(op='track', frames=paths[start:end], box=seed))['track']
+        for k, e in enumerate(got):
+            if out[start+k] is None: out[start+k] = e
+        if end >= len(paths) or not got or got[-1] is None: break
+        seed, start = got[-1]['box'], end-1
+    return out
+
+def _tracks_worker():
+    while True:
+        f, d, frame, box, n = _queue.get()
+        if f.is_file() or (_tracks.get(str(f)) or {}).get('status') != 'running': continue   # done already (queued twice)
         try:
             with tempfile.TemporaryDirectory() as tmp:
-                frames = json.loads((Path(d)/'session.json').read_text())['frames']; paths = []
+                frames = json.loads((d/'session.json').read_text())['frames']; paths = []
                 for i in range(frame, min(len(frames), frame+n)):
                     data, _ = video_frames.image(d, i, TRACK_WIDTH); p = Path(tmp)/f'{i}.jpg'; p.write_bytes(data); paths.append(str(p))
-                with _lock: out = _ask(dict(op='track', frames=paths, box=box))['track']
+                out = track_in_pieces(paths, box)
             f.parent.mkdir(parents=True, exist_ok=True); f.write_text(json.dumps(out)); _tracks.pop(str(f), None)
         except Exception as e:   # kept as failed until the server restarts: not tried again on every draw
             _tracks[str(f)] = dict(status='failed', error=str(e)[:300])
-    threading.Thread(target=run, daemon=True).start()
-    return dict(status='running')

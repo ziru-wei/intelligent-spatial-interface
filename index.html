@@ -1,11 +1,12 @@
 <!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ModOS</title>
+<title>GenSpatialUI</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* The project's main page, and the page the system opens (npm start in system/editor serves it): Demo (the system itself, live: the
-   editor, system/editor, framed), Gallery (examples asked in the system: media/gallery) and About. Light; neutral greys only. Helvetica
+   editor, system/editor, framed), Gallery (answers and sessions starred in the system: media/gallery), About (the system figure:
+   media/about). Light; neutral greys only. Helvetica
    light; bold only where the text matters most. Gallery: a masonry of categories. */
 :root{--q-hover:#24707a;--bg:#fbfbfa;--card:#f0f0ee;--card-hi:#e7e7e4;--line:rgba(0,0,0,.08);--fg:#16171a;--muted:#5f636a;--faint:#9a9ea5;--rule:rgba(0,0,0,.16);
   --pill:rgba(255,255,255,.72);--on:#16171a;--on-ink:#fbfbfa;--font:"Helvetica Neue",Helvetica,Arial,sans-serif;color-scheme:light}
@@ -15,7 +16,7 @@ b,strong{font-weight:700}
 [hidden]{display:none!important}
 main{padding:16px 0 120px}
 .pad{padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
-/* a section's tabs (About) */
+/* a section's tabs (none now: SUBS is empty) */
 .tabs{position:sticky;top:0;z-index:5;display:flex;justify-content:center;gap:28px;padding-top:12px;padding-bottom:10px;margin-bottom:4px;background:linear-gradient(var(--bg) 70%,rgba(251,251,250,0))}
 .tabs button{font:300 28px/1.1 var(--font);color:var(--faint);background:none;border:0;padding:0;cursor:pointer;letter-spacing:-.01em}
 .tabs button:hover{color:var(--muted)}
@@ -23,7 +24,11 @@ main{padding:16px 0 120px}
 .tabs button{padding-bottom:6px}
 .lead{margin:0 auto 20px;color:var(--muted);max-width:60ch}
 /* Document: everything centred; a row is its name and what it is for, then its parts side by side (sideways when they do not fit) */
-#about{text-align:center}
+
+/* About: the system figure alone (system/editor/scripts/pipeline_figure.py writes it), as wide as the page allows */
+#about{display:flex;justify-content:center;padding-top:24px}
+.figure{display:block;width:100%;max-width:1760px;height:auto}
+
 /* Gallery: a masonry of categories (how the question was asked: Streaming, typed or said while answered; Asked, at once). A category is
    its icon and name, a thin line down its left joining it to its clips; a clip is its question above a still of the camera view. */
 .masonry{columns:3 340px;column-gap:28px}
@@ -34,9 +39,9 @@ main{padding:16px 0 120px}
 .kind h2 .n{font-weight:300;color:var(--faint);font-size:13px}
 .clip{position:relative}
 .clip::before{content:"";position:absolute;left:-18px;top:.75em;width:12px;height:1px;background:var(--rule)}
-.clip .q{display:block;font:300 15px/1.35 var(--font);color:var(--fg);margin:0 0 7px;transition:color .2s}.clip:hover .q,.clip:focus-visible .q{color:var(--q-hover)}
-.cam{position:relative;display:block;aspect-ratio:4/3;overflow:hidden;border-radius:12px;background:#000}
-.cam img{position:absolute;left:0;top:0;height:100%;width:100%;object-fit:cover;display:block}
+.clip .t{display:block;font:600 15px/1.35 var(--font);color:var(--fg);margin:0 0 6px}.clip .more{display:block;font:300 13px var(--font);color:var(--muted,#888);margin:0 0 7px}.clip .q{display:block;font:300 15px/1.35 var(--font);color:var(--fg);margin:0 0 7px;transition:color .2s}.clip:hover .q,.clip:focus-visible .q{color:var(--q-hover)}
+.clip .cam{padding:0}.cam{position:relative;display:block;overflow:hidden;border-radius:12px;background:#000}.cam:empty{aspect-ratio:16/9}
+.cam img{width:100%;height:auto;display:block}   /* the whole still, at its own aspect */
 /* quiet until looked at: every category dim; the one under the pointer brighter; the clip under it whole, and playing */
 @media (hover:hover){
   .kind>*{opacity:.42;transition:opacity .2s}
@@ -62,7 +67,7 @@ dialog img{display:block;width:100%;border-radius:14px;background:#000}
 #example iframe{display:block;width:100%;height:100%;border:0;border-radius:14px;background:#0b0c0e}
 #example p{color:#ddd;font:300 15px/1.5 var(--font);padding:24px}
 .close{position:absolute;top:12px;right:12px;font:300 13px var(--font);color:#f1f2f4;background:rgba(20,22,26,.8);border:0;border-radius:999px;padding:8px 14px;cursor:pointer}.close.try{right:84px}
-/* Demo is ModOS itself, the whole window, in its own dark */
+/* Demo is the system itself, the whole window, in its own dark */
 body.dark{background:#111111}
 body.demo-full .switch{display:none}body.dark .switch{background:rgba(28,30,34,.72);box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.08)}
 body.dark .switch button{color:#9ea3ab}
@@ -74,12 +79,9 @@ body.dark .switch button[aria-pressed="true"]{background:#f1f2f4;color:#111111}
 #demo p{color:var(--muted)}
 
 #demo code{font:400 14px ui-monospace,Menlo,monospace;color:var(--fg)}
-/* About: the introduction, a column of reading width */
-.intro{max-width:68ch;margin:28px auto 0;text-align:left;font-size:18px;line-height:1.6}
-.intro p{margin:0 0 1em}
 @media (max-width:600px){.tabs{gap:18px}.tabs button{font-size:22px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-/* On the Demo, the switch steps out of ModOS's way: a ball in the bottom-right corner, opening leftward under the pointer; elsewhere
+/* On the Demo, the switch steps out of the system's way: a ball in the bottom-right corner, opening leftward under the pointer; elsewhere
    it stands centred. The moves are smooth. */
 .bar{width:max-content;transition:left .5s cubic-bezier(.2,.8,.2,1),transform .5s cubic-bezier(.2,.8,.2,1)}
 .switch{transition:max-width .45s cubic-bezier(.2,.8,.2,1),background .3s,box-shadow .3s;position:relative}
@@ -95,29 +97,28 @@ body.dark .bar:hover .switch::before,body.dark .switch:focus-within::before{opac
 <main>
   <section id="demo" class="pad" aria-label="Demo" hidden></section>
   <section id="gallery" aria-label="Gallery" hidden><p class="pad">Loading…</p></section>
-  <section id="about" aria-label="About" hidden></section>
-</main>
+  <section id="about" class="pad" aria-label="About" hidden><img class="figure" src="media/about/pipeline.svg" alt="The system: the GenUI core (memory, composer, Spatial IR, representation, placement, interaction, layout) between the apparatus's input and its realization; each stage marked model-generated, composed by rules or apparatus-dependent, its schema shown on one example"></section>
+  </main>
 <div class="bar">
   <nav class="switch" id="nav" aria-label="Section"><button type="button" data-tab="demo" aria-pressed="true">Demo</button><button type="button" data-tab="gallery" aria-pressed="false">Gallery</button><button type="button" data-tab="about" aria-pressed="false">About</button></nav>
 </div>
 <dialog id="example" aria-label="Example"><button class="close try" type="button" id="try-demo">Try the Demo</button><button class="close" type="button" data-close>Close</button></dialog>
 <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
 <script src="media/gallery/examples.js"></script>
-<script src="context/about/abstract.js"></script>
+<script src="media/gallery/local/examples.js" onerror="this.remove()"></script>
 <script>
 const GAL='media/gallery/';   // the Gallery's examples and their stills (system/editor/scripts/gallery.py writes them)
-// how an example's question was asked (system/editor/scripts/gallery.py): typed or said while the space answered, or asked at once
-const CATEGORIES=['Streaming','Asked'];
+// how an example's question was asked (system/editor/scripts/gallery.py): a whole agent session, typed or said while the space
+// answered, or asked at once. A private scene's examples (the formative study's) are in local/, kept out of git: shown only here.
+const CATEGORIES=['Session','Streaming','Asked'];
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const $=id=>document.getElementById(id);
-// Sections with tabs at their top (About): a tab is an id, a name and what it renders.
+// Sections with tabs at their top (none now): a tab is an id, a name and what it renders.
 const tabsBar=(sec,list,on)=>`<nav class="tabs pad" role="tablist" aria-label="${sec}">${list.map(x=>`<button type="button" role="tab" data-sub="${x.id}" aria-selected="${x.id===on}">${esc(x.name)}</button>`).join('')}</nav>`;
 const SUBS={
-  // About: the project's introduction (the paper's Abstract, synced by system/editor/scripts/about.py)
-  about:[{id:'modos',name:'ModOS',render:()=>`<div class="intro pad">${(window.ABOUT?.abstract||[]).map(p=>`<p>${esc(p)}</p>`).join('')}</div>`}],
 };
 const TABS=['demo','gallery','about'];
-let tab='demo';const sub={about:SUBS.about[0].id};
+let tab='demo';const sub={};
 function route(){const [t,u]=location.hash.slice(1).split('/');tab=TABS.includes(t)?t:'demo';if(SUBS[tab]?.some(x=>x.id===u))sub[tab]=u;render();}
 function go(t,u=sub[t]){location.hash=SUBS[t]?`${t}/${u}`:t;}
 function render(){
@@ -128,34 +129,34 @@ function render(){
 }
 for(const b of $('nav').children)b.onclick=()=>go(b.dataset.tab);
 addEventListener('hashchange',()=>{route();scrollTo(0,0);});
-// Demo: ModOS itself, live: the editor (system/editor), framed, with its API from the system that serves this page (npm start there),
+// Demo: the system itself, live: the editor (system/editor), framed, with its API from the system that serves this page (npm start there),
 // on the lab recording. The page's own query is the Demo's (the editor opened on its own comes here with what it was given).
 const SYSTEM='system/editor/',SESSION='./spaces/atlas/scenarios/atlas_rec_5/session.json',GIVEN=new URLSearchParams(location.search);
-// whether ModOS runs here (served statically, the page has no API: the Demo and the examples need it)
+// whether the system runs here (served statically, the page has no API: the Demo and the examples need it)
 const running=()=>fetch('api/spaces',{cache:'no-store'}).then(r=>r.ok,()=>false);
 // the Demo's camera in its full window: the page's bottom switch steps aside meanwhile (a message from the editor, src/app.mjs)
-addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='modos-camera-full')document.body.classList.toggle('demo-full',!!e.data.on);});
+addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='camera-full')document.body.classList.toggle('demo-full',!!e.data.on);});
 let demoShown=false,demoAt=null;
 // at: {session, t} to open the Demo on (Try the Demo from a Gallery example: its recording, at its question's moment)
 async function showDemo(at=null){
   if(at){demoAt=at;demoShown=false;}if(demoShown)return;demoShown=true;
   const q=demoAt?new URLSearchParams({session:demoAt.session,...(demoAt.t!=null?{t:String(demoAt.t)}:{})}):new URLSearchParams(GIVEN);
   if(!q.has('session'))q.set('session',SESSION);
-  if(await running())$('demo').innerHTML=`<iframe src="${SYSTEM}?${q}" title="ModOS" allow="autoplay; fullscreen; microphone"></iframe>`;
+  if(await running())$('demo').innerHTML=`<iframe src="${SYSTEM}?${q}" title="GenSpatialUI" allow="autoplay; fullscreen; microphone"></iframe>`;
   else{demoShown=false;$('demo').innerHTML=`<p>The system is not running. Start it with <code>cd system/editor && npm start</code>, then open Demo again.</p>`;}
 }
 // Gallery: a masonry of categories (Lucide icon, name, how many; a line on the left to their examples). An example is a question asked
 // in the system (system/editor/scripts/gallery.py): its question (or questions, asked one after another) above a still of the camera view
 // at its answer. Opened, the system shows it live in its example view (the camera, the player and the agent log), played only; Try the
 // Demo opens the Demo on its recording at that moment. demos/gallery.mjs asks them all again as a queue.
-const ICON={Streaming:'zap',Asked:'message-circle'};
+const ICON={Session:'messages-square',Streaming:'zap',Asked:'message-circle'};
 let examples=[];
 function renderExamples(){
   if(!examples.length){$('gallery').innerHTML='<p class="pad">No examples yet. Ask them with <code>npm run gallery</code> in system/editor.</p>';return;}
   const kinds=[...CATEGORIES,...new Set(examples.map(c=>c.category).filter(k=>!CATEGORIES.includes(k)))];
   $('gallery').innerHTML=`<div class="masonry pad">${kinds.filter(m=>examples.some(c=>c.category===m)).map(m=>{const own=examples.filter(c=>c.category===m);
     return `<section class="kind"><h2><i data-lucide="${ICON[m]||'box'}" aria-hidden="true"></i>${esc(m)}<span class="n">${own.length}</span></h2>${own.map(c=>`<button class="clip" type="button" data-example="${esc(c.name)}">
-      ${(c.questions||[c.question]).map(q=>`<span class="q">“${esc(q)}”</span>`).join('')}<span class="cam">${c.still?`<img src="${GAL}${esc(c.still)}?v=${c.still_at}" alt="" loading="lazy">`:''}</span></button>`).join('')}</section>`;}).join('')}</div>`;
+      ${c.title?`<span class="t">${esc(c.title.replace(/\s*·.*$/,''))}</span>`:''}${(c.questions||[c.question]).slice(0,c.title?3:Infinity).map(q=>`<span class="q">“${esc(q)}”</span>`).join('')}${c.title&&c.questions.length>3?`<span class="more">+${c.questions.length-3} more</span>`:''}<span class="cam">${c.still?`<img src="${GAL}${esc(c.still)}?v=${c.still_at}" alt="" loading="lazy">`:''}</span></button>`).join('')}</section>`;}).join('')}</div>`;
   try{window.lucide?.createIcons({attrs:{'stroke-width':1.75}});}catch{}
   for(const b of document.querySelectorAll('[data-example]'))b.onclick=()=>openExample(examples.find(x=>x.name===b.dataset.example));
 }
@@ -163,15 +164,16 @@ async function openExample(c){
   const d=$('example');for(const x of d.querySelectorAll('iframe,p'))x.remove();
   if(await running())d.insertAdjacentHTML('afterbegin',`<iframe src="${SYSTEM}?${new URLSearchParams({session:c.session,conversation:c.conversation,example:c.name})}" title="${esc(c.question)}" allow="autoplay; fullscreen; microphone"></iframe>`);
   else d.insertAdjacentHTML('afterbegin','<p>The system is not running. Start it with <code>cd system/editor && npm start</code>, then open the example again.</p>');
-  // Try the Demo: ModOS itself on this example's recording, at the moment its (first) question was asked
+  // Try the Demo: the system itself on this example's recording, at the moment its (first) question was asked
   $('try-demo').onclick=()=>{d.close();showDemo({session:c.session,t:Math.max(0,(c.first_t??c.t??0)-.5)});location.hash='demo';};
   d.showModal();
 }
 // After an example was asked again or deleted there, read the examples anew (the editor's server rewrote them).
-async function reloadExamples(){try{examples=(await (await fetch(GAL+'examples.json',{cache:'no-store'})).json()).examples;renderExamples();}catch{}}
+const read=f=>fetch(GAL+f,{cache:'no-store'}).then(r=>r.ok?r.json():{examples:[]}).then(d=>d.examples,()=>[]);
+async function reloadExamples(){const [pub,mine]=await Promise.all([read('examples.json'),read('local/examples.json')]);examples=[...pub,...mine];renderExamples();}
 $('example').addEventListener('close',()=>{for(const x of $('example').querySelectorAll('iframe'))x.remove();reloadExamples();});
 for(const d of document.querySelectorAll('dialog'))d.addEventListener('click',e=>{if(e.target===d||e.target.dataset.close!==undefined)d.close();});
-examples=window.GALLERY?.examples||[];renderExamples();if(!window.GALLERY)reloadExamples();
+examples=[...window.GALLERY?.examples||[],...window.GALLERY_LOCAL?.examples||[]];renderExamples();if(!window.GALLERY)reloadExamples();
 route();
 // an example asked for (the editor's example view opened on its own): the Gallery, with it open
 if(GIVEN.has('example')){const c=examples.find(x=>x.name===GIVEN.get('example'));if(c)openExample(c);}

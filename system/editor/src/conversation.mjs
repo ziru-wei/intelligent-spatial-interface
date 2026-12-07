@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import {timeline as memoryTimeline,at as memoryAt} from './genui/memory.mjs';
+import {command,decide,target} from './genui/interaction.mjs';
 // The conversation the editor shows (scripts/agent_store.py): its questions and the answers the agent gave, polled from the server,
 // and the user's question as a caption at the bottom of the recorded camera. Nothing here draws an answer in the room: how an answer
 // becomes a spatial interface is left to what is built next.
@@ -36,7 +38,7 @@ function captionTexture(text,{tail=false}={}){
 }
 
 export function createConversation({sessionPath,onChange,onStatus}){
-  let conversation=null,generation=0,questions=[],responses=[],timeline={},typing=null,time=0,timer=null,reportTimer=null,pending=null,syncing=null,showCaption=true,lastKey='';
+  let conversation=null,generation=0,questions=[],responses=[],events=[],log=null,timeline={},typing=null,time=0,timer=null,reportTimer=null,pending=null,syncing=null,showCaption=true,lastKey='';
   const hudScene=new THREE.Scene(),hudCamera=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
   const caption=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({transparent:true,toneMapped:false,depthTest:false,depthWrite:false}));
   caption.visible=false;hudScene.add(caption);let captionKey='';
@@ -46,7 +48,7 @@ export function createConversation({sessionPath,onChange,onStatus}){
     if(!conversation)return null;const gen=generation;
     const res=await fetch(url('/api/agent/status'));const status=await res.json();if(!res.ok)throw Error(status.error);
     if(gen!==generation)return null;   // another conversation opened meanwhile
-    questions=status.questions;responses=status.responses;timeline=status.layer1||{};
+    questions=status.questions;responses=status.responses;events=status.events||[];log=status.log||null;timeline=log?memoryTimeline(log):{};
     const key=JSON.stringify([questions.map(q=>[q.id,q.status,q.text,q.trace?.length||0]),responses.map(r=>[r.id,r.title,r.body]),Object.keys(timeline)]);
     if(key!==lastKey){lastKey=key;onChange?.();}
     onStatus?.(status);return status;
@@ -55,11 +57,14 @@ export function createConversation({sessionPath,onChange,onStatus}){
     get conversation(){return conversation;},
     get questions(){return questions;},
     get responses(){return responses;},
-    /** Layer 1's state after each answer (scripts/layer1.py timeline): {shown version id: {t, task_state, active_ui_state}}. */
-    get layer1(){return timeline;},
+    /** Memory over time, folded by the core from the session's event log (src/genui/memory.mjs timeline): {shown version id, or
+     *  c<command id>: {t, seq, task_state, active_ui_state, …}}. */
+    get timeline(){return timeline;},
+    /** The user's direct-manipulation commands: [{id, op, ui_id, kind, n, t, frame}]; what each did is in the timeline (c<id>). */
+    get events(){return events;},
     /** The answers to a question (plain text the agent gave; how they are shown in the room is not decided here). */
     answersOf(id){return responses.filter(r=>r.question_id===id);},
-    setConversation(id){if(id===conversation)return;conversation=id;generation++;questions=[];responses=[];timeline={};lastKey='';typing=null;onChange?.();return layer.sync();},
+    setConversation(id){if(id===conversation)return;conversation=id;generation++;questions=[];responses=[];events=[];log=null;timeline={};lastKey='';typing=null;onChange?.();return layer.sync();},
     sync:()=>syncing??=sync().finally(()=>{syncing=null;}),
     start(interval=1000){const loop=()=>layer.sync().catch(()=>{}).finally(()=>{timer=setTimeout(loop,questions.some(q=>['running','queued','drafting'].includes(q.status))?250:interval);});loop();},
     stop(){clearTimeout(timer);},
@@ -82,6 +87,13 @@ export function createConversation({sessionPath,onChange,onStatus}){
     // extra: {selection, location}: what the user looks at and where they are at that frame
     ask:(frame,t,text,extra={})=>post('/api/agent/questions',{frame,t,text,...extra}).then(async q=>{await layer.sync().catch(()=>{});return q;}),
     deleteQuestion:id=>post('/api/agent/questions/delete',{id}).then(()=>layer.sync()),
+    // a direct-manipulation command the display sent back at a moment ({op, ui_id, kind, n, t}): the core checks it acts on something on
+    // the view then (src/genui/interaction.mjs decide, on memory at t) and what (target: the pending action, or the part), then the
+    // platform keeps it in the event log; a command deleted
+    command:(frame,cmd)=>{const c=command(cmd);if(!c)return Promise.reject(Error('Bad command.'));
+      const now=log?memoryAt(log,c.t):null,d=now&&decide(now.active_ui_state,c,now.pending_action);if(!d)return Promise.reject(Error('That is not on the view.'));
+      return post('/api/agent/commands',{frame,command:target(c,d)}).then(async e=>{await layer.sync().catch(()=>{});return e;});},
+    deleteCommand:id=>post('/api/agent/commands/delete',{id}).then(()=>layer.sync()),
     // A question typed or said with Answer while typing on (src/live-input.mjs): its revisions as they come (the first makes the
     // question), asked on Enter, dropped when discarded.
     draft:(id,frame,t,text,pause,extra={})=>post('/api/agent/drafts',{id,frame,t,text,pause,...extra}).then(q=>{layer.sync().catch(()=>{});return q;}),

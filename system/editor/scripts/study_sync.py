@@ -9,7 +9,7 @@ cohorts alike, as videos and participants are added or replaced.
     scenarios/<clip>/agent/<id>.json              one conversation per participant and clip ("Pilot01 · Home 01 - Wardrobe", tagged
                                                  `study`), each request a question at its time in the clip (status 'asked': the
                                                  interaction input, not answered here), with what the study recorded about it
-                                                 (`study`: participant, validity, the study agent's answer, the participant's design)
+                                                 (`study`: participant, the study agent's answer, the participant's design); a request the study labelled invalid does not come in
     scenarios/<clip>/agent/study/<request>/       the design's sketch (sketch.png) and the participant's voice answers (audio/*.webm)
 
 A request removed from the study (or a participant's session) takes its question with it, unless the question has versions made
@@ -103,7 +103,7 @@ def sync(force=False):
     clips = study_media.manifest(s).get('clips', [])
     SPACE.mkdir(parents=True, exist_ok=True)
     _write_json(SPACE/'space.json', dict(version=1, name='study', kind='rgb'))
-    by_name, summary = {}, dict(clips=0, participants=0, added=0, updated=0, removed=0, kept_removed=0, no_clip=0)
+    by_name, summary = {}, dict(clips=0, participants=0, added=0, updated=0, removed=0, kept_removed=0, no_clip=0, invalid=0)
     for n, clip in enumerate(clips):
         d = SPACE/'scenarios'/slug(clip['name'])
         _write_json(d/'session.json', depth.attach(d, _clip_session(s, clip))); (d/'agent').mkdir(exist_ok=True)   # its estimated depth kept
@@ -114,6 +114,8 @@ def sync(force=False):
         for p in people:
             summary['participants'] += 1; per = {}
             for r in p['requests']:
+                # a request the study labelled invalid does not come in (one already here goes, as a request removed does)
+                if (p['labels'].get(r['id']) or {}).get('invalid'): summary['invalid'] += 1; continue
                 clip = by_name.get(Path(str(r.get('videoPath') or '')).stem) or by_name.get(str(r.get('scenario') or ''))
                 if not clip or r.get('time') is None: summary['no_clip'] += 1; continue
                 per.setdefault(clip, []).append(r)
@@ -127,7 +129,7 @@ def sync(force=False):
                 for r in sorted(reqs, key=lambda r: (epoch(r.get('createdAt')), r['id'])):
                     t = max(0.0, float(r['time'])); created = epoch(r.get('createdAt') or r.get('sentAt'))
                     study = dict(cohort=p['cohort'], participant=p['user'], session_id=p['session_id'], request_id=r['id'],
-                                 scenario=title, environment=r.get('environment'), valid=not (p['labels'].get(r['id']) or {}).get('invalid'),
+                                 scenario=title, environment=r.get('environment'),
                                  answer=r.get('answer'), latency_ms=r.get('latencyMs'), design=_design(d, r['id'], p['designs'].get(r['id'])))
                     fields = dict(text=str(r.get('request') or '')[:500], t=round(t, 3), frame=min(frames, round(t*FPS)), study=study)
                     q = mine.get(r['id'])

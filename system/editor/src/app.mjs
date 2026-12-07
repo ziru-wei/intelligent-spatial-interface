@@ -30,7 +30,7 @@ import {isTyped,typedReplay} from './typed-replay.mjs';
 import {createBreaks,appendOnly,adds,spokenRevision} from './live-input.mjs';
 import {createSpeech} from './speech-input.mjs';
 import {createRgbVideo} from './rgb-video.mjs';
-import {createRealizer} from './realizer-2d.mjs';
+import {createRealizer} from './apparatus/rgb-2d/display.mjs';
 import {showStudyTests} from './study-tests.mjs';
 const $=id=>document.getElementById(id),params=new URLSearchParams(location.search);
 // A Gallery example's view (?example=; see exampleOpened): its question, the questions asked there, the stills already sent.
@@ -176,7 +176,15 @@ function paint(){exampleStill();
     if(!realizer)agent?.renderHud(renderer);showHandStatus();showTrace();showSelection();
     // an RGB-only recording: the question and its answer are the realizer's panel (no caption drawn in the frame)
     if(realizer){const t=session?session.frames[index].t:0,on=$('show-caption').checked;
-      realizer.render({t,timeline:agent?.layer1,responses:agent?.responses||[],questions:agent?.questions||[],question:on?captionAt(agent?.questions||[],t,agent?.typing):null,showQuestion:on,held:!!hold});}
+      // causal: while playing, an answer counts only once its question has been lived (held, or passed at the start), never by the
+      // frame shown being near its moment (the frame a moment snaps to may be a little ahead); paused or scrubbed, the frame shown
+      // (a question about to be replayed, its frame drawn before it plays, counts as not yet lived too)
+      const from=!playing&&replayFrom!=null?agent?.questions.find(q=>q.id===replayFrom):null;
+      const heldT=playing?(agent?.questions||[]).filter(q=>held.has(q.id)).map(q=>q.t):[];
+      const lived=playing?Object.fromEntries(Object.entries(agent?.timeline||{}).filter(([,e])=>e.t<playT-1e-3||!e.command&&heldT.some(x=>Math.abs(x-e.t)<1e-3)))
+        :from?Object.fromEntries(Object.entries(agent?.timeline||{}).filter(([,e])=>e.t<from.t-1e-3)):agent?.timeline;
+      realizer.render({t,tf:playing?playT:t,timeline:lived,responses:agent?.responses||[],questions:agent?.questions||[],question:on?captionAt(agent?.questions||[],t,agent?.typing):null,showQuestion:on,live:liveAt(hold)});
+      drawTask(realizer.task);}
   }finally{for(const r of hidden)r.visible=true;depthOccluder.visible=false;catchers.visible=false;}
   const now=performance.now();if(!playing||now-lastTwinPaint>=1000/15){lastTwinPaint=now;twin.render();}
 }
@@ -334,12 +342,25 @@ $('play').onclick=async()=>{if(playing){pause();return;}playing=true;playT=Numbe
 const formatSpeed=v=>`${+v.toFixed(2)}×`;
 function showSpeed(){$('speed').textContent=formatSpeed(speed);}
 $('speed').onclick=()=>{speed=SPEEDS[(SPEEDS.indexOf(speed)+1)%SPEEDS.length];showSpeed();};showSpeed();
-// An answered question with a composition holds the video at its moment (HOLD_S, real time) while its interface shows: no tracking yet,
-// so On-Object parts stay on the frame their boxes were given on (the MVP's `frozen at ts_ms`; spec §5).
-const HOLD_S=5;
-const composedAt=q=>!isTyped(q)&&Object.values(agent?.layer1||{}).some(e=>Math.abs(e.t-q.t)<1e-3);
+// An answered question with a composition holds the video at its moment and plays out as it was lived: its words come as said (SAY_WPS),
+// then the system takes the time its answer took when it was made (the version shown: its composer's time for the text, its whole time,
+// grounding included, for its interface), the text is written as it streams (WRITE_WPS), and the answer then stays HOLD_S (real time)
+// before the video goes on. Until its interface comes, the view is what it was before the question.
+const HOLD_S=5,SAY_WPS=2.8,WRITE_WPS=22;
+function livePlan(q){
+  const e=Object.entries(agent?.timeline||{}).find(([,x])=>!x.command&&Math.abs(x.t-q.t)<1e-3),id=e?Number(e[0]):q.id;
+  const v=agent?.questions.find(x=>x.id===id)||q,words=String(v.text||q.text||'').split(/\s+/).filter(Boolean);
+  const said=Math.max(.6,words.length/SAY_WPS),steps=(Array.isArray(v.trace)?v.trace:[]).filter(s=>s?.tool==='composer');
+  const total=Number(v.latency)||(v.finished&&v.started?v.finished-v.started:2),text=steps.length>1?Math.min(total,steps.at(-1).at/1000):total;
+  const n=String(agent?.responses.find(x=>x.question_id===id)?.composition?.reply?.text||'').split(/\s+/).filter(Boolean).length;
+  return {id,words,said,written:said+text,ui:said+total,end:Math.max(said+total,said+text+n/WRITE_WPS)+HOLD_S};
+}
+/** The held question at this moment of its hold, for the realizer (src/apparatus/rgb-2d/display.mjs render live). */
+function liveAt(h){if(!h?.plan)return null;const s=(performance.now()-h.start)/1000,p=h.plan;
+  return {id:p.id,q:p.words.slice(0,Math.min(p.words.length,Math.ceil(s*SAY_WPS))).join(' '),thinking:s>=p.said&&s<p.written,words:s<p.written?0:Math.ceil((s-p.written)*WRITE_WPS),ui:s>=p.ui};}
+const composedAt=q=>!isTyped(q)&&Object.values(agent?.timeline||{}).some(e=>!e.command&&Math.abs(e.t-q.t)<1e-3);
 async function tick(){if(!playing)return;const now=performance.now();
-  if(hold){if(now<hold.until){lastNow=now;requestAnimationFrame(tick);return;}hold=null;lastNow=now;update();}
+  if(hold){if(now<hold.until){lastNow=now;update();requestAnimationFrame(tick);return;}hold=null;lastNow=now;update();}
   if(typed){typed.e+=(now-lastNow)/1000;lastNow=now;const {r}=typed;
     if(typed.e>=r.e1){agent?.setTyping(null);typed=null;playT=Math.max(playT,r.t1);requestAnimationFrame(tick);return;}
     syncVoice();
@@ -350,8 +371,9 @@ async function tick(){if(!playing)return;const now=performance.now();
   const line=(agent?.questions||[]).filter(q=>isTyped(q)&&!held.has(q.id)&&q.id!==again?.id).map(q=>[q,typedOf(q)]).filter(([,r])=>r.t0>=playT-1e-6&&r.t0<=next).sort((a,b)=>a[1].t0-b[1].t0)[0];
   if(line){playT=line[1].t0;startTyped(line[0],line[1].e0);requestAnimationFrame(tick);return;}
   const stop=rgb&&(agent?.questions||[]).filter(q=>!held.has(q.id)&&q.t>=playT-1e-6&&q.t<=next&&composedAt(q)).sort((a,b)=>a.t-b.t)[0];
-  if(stop){held.add(stop.id);playT=stop.t;rgb.pause();const epoch=playbackGeneration;await at(stop.t);if(!playing||epoch!==playbackGeneration)return;
-    hold={id:stop.id,until:performance.now()+HOLD_S*1000};update();requestAnimationFrame(tick);return;}
+  // held before the frame is sought: no frame is drawn at the question's moment without its hold (its answer would flash first)
+  if(stop){held.add(stop.id);playT=stop.t;rgb.pause();const epoch=playbackGeneration,plan=livePlan(stop);hold={id:stop.id,start:performance.now(),plan,until:Infinity};
+    await at(stop.t);if(!playing||epoch!==playbackGeneration)return;hold.start=performance.now();hold.until=hold.start+plan.end*1000;update();requestAnimationFrame(tick);return;}
   playT=next;await at(Math.min(playT,session.frames.at(-1).t),{realtime:true});if(playT>=session.duration){await at(session.frames.at(-1).t);if(playing&&playT>=session.duration)pause();return;}requestAnimationFrame(tick);}
 for(const key of ['trajectory','frustum','video','roomColors','spaceScan','recordingMesh'])$('debug-'+key).onchange=()=>twin.setDebug({[key]:$('debug-'+key).checked});
 $('debug-lidar').onchange=()=>{twin.setDebug({lidar:$('debug-lidar').checked});showLidar().catch(fail);};
@@ -379,13 +401,13 @@ $('floor-split').onchange=()=>{const split=Number($('floor-split').value);if(Num
 const cameraCol=$('camera-col');
 // The User's view's size (its grip, under it): a scale of the largest it can be (the column's width; in the full window, the window),
 // kept centred. Remembered.
-let stageScale=(()=>{try{const v=+localStorage.getItem('modos:stage-scale');return v>=.3&&v<=1?v:1;}catch{return 1;}})();
+let stageScale=(()=>{try{const v=+localStorage.getItem('gsui:stage-scale');return v>=.3&&v<=1?v:1;}catch{return 1;}})();
 function applyStageScale(){const st=$('stage');
   if(document.body.classList.contains('camera-full'))fitCameraFull();
   else{st.style.width=stageScale<1?`${stageScale*100}%`:'';st.style.margin=stageScale<1?'0 auto':'';dispatchEvent(new Event('resize'));}}
 {const grip=$('stage-grip');let drag=null;
   const fullH=()=>document.body.classList.contains('camera-full')?parseFloat(cameraCol.style.getPropertyValue('--camera-h'))||1:(()=>{const st=$('stage'),cs=getComputedStyle(cameraCol);return (cameraCol.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight))/((st.width/st.height)||16/9);})();
-  const set=s=>{stageScale=Math.max(.3,Math.min(1,s));try{localStorage.setItem('modos:stage-scale',String(stageScale));}catch{}applyStageScale();};
+  const set=s=>{stageScale=Math.max(.3,Math.min(1,s));try{localStorage.setItem('gsui:stage-scale',String(stageScale));}catch{}applyStageScale();};
   grip.addEventListener('pointerdown',e=>{if(e.button)return;grip.setPointerCapture(e.pointerId);drag={y:e.clientY,h:$('stage').getBoundingClientRect().height,max:fullH()};grip.classList.add('dragging');e.preventDefault();});
   grip.addEventListener('pointermove',e=>{if(drag)set((drag.h+e.clientY-drag.y)/drag.max);});
   const end=()=>{drag=null;grip.classList.remove('dragging');};grip.addEventListener('pointerup',end);grip.addEventListener('pointercancel',end);
@@ -403,12 +425,12 @@ function fitCameraFull(){const full=document.body.classList.contains('camera-ful
   cameraCol.style.setProperty('--stage-w',w*stageScale+'px');cameraCol.style.setProperty('--stage-h',h*stageScale+'px');update();}
 function setCameraFull(on){document.body.classList.toggle('camera-full',on);
   // the main page that frames the editor (its Demo) hides its own bottom switch meanwhile
-  if(parent!==window)parent.postMessage({type:'modos-camera-full',on},'*');$('camera-full').setAttribute('aria-pressed',String(on));fitCameraFull();requestAnimationFrame(()=>{fitCameraFull();dispatchEvent(new Event('resize'));});}
+  if(parent!==window)parent.postMessage({type:'camera-full',on},'*');$('camera-full').setAttribute('aria-pressed',String(on));fitCameraFull();requestAnimationFrame(()=>{fitCameraFull();dispatchEvent(new Event('resize'));});}
 $('camera-full').onclick=()=>setCameraFull(!document.body.classList.contains('camera-full'));
-if(parent!==window)parent.postMessage({type:'modos-camera-full',on:false},'*');   // loaded (again): not full, so the main page's switch shows
+if(parent!==window)parent.postMessage({type:'camera-full',on:false},'*');   // loaded (again): not full, so the main page's switch shows
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('camera-full')&&!e.target.closest?.('input,textarea'))setCameraFull(false);});
 addEventListener('resize',()=>{if(document.body.classList.contains('camera-full'))fitCameraFull();});
-$('timeline').oninput=()=>{pause();at(Number($('timeline').value)).catch(fail);};
+$('timeline').oninput=()=>{pause();replayFrom=null;at(Number($('timeline').value)).catch(fail);};
 // Components: what is placed in this recording besides the scan. Persistent objects (digital twins of the scene's furniture, scope
 // 'scene', in every recording) are listed in the Layout outline under their zone and moved there in Layout Edit mode. Obj library objects
 // (category opportunistic) and widgets are in the Objects section. The selected one gets the handles in the 3D view: move and turn (6DoF),
@@ -547,7 +569,8 @@ async function replayText(q){
   catch(e){if(id!=null)agent.cancelDraft(id).catch(()=>{});fail(e);}
 }
 function replayQuestion(q){q=agent?.questions.find(x=>x.id===q.id)||q;   // as it is now (the marker may hold it from before its recording came)
-  pause();stillTyped=null;$('tooltip').hidden=true;Promise.all([isTyped(q)?at(typedOf(q).t0):setFrame(q.frame),q.audio&&loadVoice(q.audio).catch(()=>{})]).then(()=>{replayFrom=q.id;$('play').click();}).catch(fail);}   // its voice loaded first   // a typed one from its line's head
+  pause();stillTyped=null;$('tooltip').hidden=true;replayFrom=q.id;   // known before its frame is drawn: its answer is not shown before it is lived
+  Promise.all([isTyped(q)?at(typedOf(q).t0):setFrame(q.frame),q.audio&&loadVoice(q.audio).catch(()=>{})]).then(()=>{replayFrom=q.id;$('play').click();}).catch(fail);}   // its voice loaded first   // a typed one from its line's head
 let twinDown=null;$('twin').addEventListener('pointerdown',e=>twinDown=[e.clientX,e.clientY]);
 $('twin').addEventListener('click',e=>{if(!twinDown||Math.hypot(e.clientX-twinDown[0],e.clientY-twinDown[1])>4)return;
   if(fine)return;pickComponent(e,twin.camera);});
@@ -735,6 +758,8 @@ function showSpace(){
     // Rename the open scenario's recording by double-clicking its name.
     if(current)li.querySelector('.name').ondblclick=()=>renameInline(li.querySelector('.name'),sc.name,sc.label);
     list.append(li);
+    // the open recording's sessions, under it
+    if(current){const wrap=document.createElement('li');wrap.className='sessions-wrap';wrap.innerHTML='<ul id="sessions" class="sessions" aria-label="Sessions of this recording"></ul>';list.append(wrap);renderSessions();}
   }
   if(busy?.kind==='add')list.append(row('scenario','scenario',busy.take,spinner));
   // Add recording: this scene's recordings in private/<scene>/recordings/ that are not added yet.
@@ -1074,15 +1099,41 @@ for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>showTab(b.d
 const convKey='spatialTake.conversation:'+sessionURL.pathname,store={get:k=>{try{return localStorage.getItem(k);}catch{return null;}},set:(k,v)=>{try{localStorage.setItem(k,v);}catch{}}};
 const agentApi=async(path,body)=>{const u=new URL(path,location.href);u.searchParams.set('session',sessionURL.pathname);const r=await fetch(u,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session:sessionURL.pathname,...body})}:{});const d=await r.json();if(!r.ok)throw Error(d.error||r.statusText);return d;};
 const userState=()=>({conversation:agent?.conversation,frame:index,t:session.frames[index].t,position:session.frames[index].position,quaternion:session.frames[index].quaternion});
-let convNames=new Map();   // a session's name as stored (the list shows its count and star beside it)
+let convNames=new Map(),convList=[];   // a session's name as stored (the list shows its count and star beside it)
+// The open recording's sessions, listed under it in the Space tab: click to open; double-click a name to rename; the pin makes it the key
+// session (the recording opens on it); × deletes it with its questions and answers. A study session shows whose requests it holds.
+const SVG_PIN='<svg viewBox="0 0 24 24"><path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/></svg>',SVG_X='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',SVG_ADD='<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
+function renderSessions(){
+  const ul=$('sessions');if(!ul||!agent)return;ul.replaceChildren();
+  for(const c of convList.slice().reverse()){
+    const li=document.createElement('li');li.className='session'+(c.id===agent.conversation?' on':'');li.title=c.name;
+    li.innerHTML=`<span class="s-name"></span>${c.participant?'<span class="s-who"></span>':''}<span class="s-n">${c.questions||''}</span><button class="s-star${c.gallery_session?' on':''}" aria-label="Gallery" title="${c.gallery_session?`In the Gallery as a session: ${esc(c.gallery_session)} (click: no longer)`:'Add this session to the Gallery'}">${STAR}</button><button class="s-key${c.key?' on':''}" aria-label="Key session" title="${c.key?'Key session: the recording opens on it (click: no longer)':'Make it the key session: the recording opens on it'}">${SVG_PIN}</button><button class="s-del" aria-label="Delete session" title="Delete this session with its questions and answers">${SVG_X}</button>`;
+    li.querySelector('.s-name').textContent=c.name;if(c.participant)li.querySelector('.s-who').textContent=c.participant;
+    li.onclick=e=>{if(e.target.closest('button,input'))return;if(c.id!==agent.conversation)openConversation(c.id).catch(fail);};
+    li.querySelector('.s-name').ondblclick=e=>{e.stopPropagation();const span=e.currentTarget,input=document.createElement('input');input.value=c.name;input.maxLength=80;span.replaceWith(input);input.focus();input.select();
+      let done=false;const finish=async save=>{if(done)return;done=true;const name=input.value.trim();
+        if(save&&name&&name!==c.name){try{await agentApi('/api/agent/conversations/rename',{conversation:c.id,name});}catch(err){fail(err);}}await showConversations(agent.conversation);};
+      input.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();finish(true);}if(ev.key==='Escape')finish(false);};input.onblur=()=>finish(true);};
+    li.querySelector('.s-star').onclick=async e=>{const x=e.currentTarget;x.disabled=true;
+      try{const r=await agentApi('/api/gallery/add',{conversation:c.id,whole:true});if(r.example)takeStill(r);await showConversations(agent.conversation);}catch(err){x.disabled=false;fail(err);}};
+    li.querySelector('.s-key').onclick=async()=>{try{await agentApi('/api/agent/conversations/key',{conversation:c.id});await showConversations(agent.conversation);}catch(err){fail(err);}};
+    li.querySelector('.s-del').onclick=async()=>{if(!confirm(`Delete the session "${c.name}" with its ${c.questions||0} question(s) and their answers? This cannot be undone.`))return;
+      try{const result=await agentApi('/api/agent/conversations/delete',{conversation:c.id});
+        if(c.id===agent.conversation){pause();replayFrom=null;$('tooltip').hidden=true;await openConversation(await showConversations(result.conversation));}else await showConversations(agent.conversation);}catch(err){fail(err);}};
+    ul.append(li);
+  }
+  const add=document.createElement('li');add.className='session add';add.innerHTML=`${SVG_ADD}<span class="s-name">New session</span>`;
+  add.onclick=async()=>{try{await openConversation(await showConversations((await agentApi('/api/agent/conversations',{})).id));}catch(err){fail(err);}};ul.append(add);
+}
 async function showConversations(select){
-  const list=await agentApi('/api/agent/conversations');$('conv').innerHTML='';convNames=new Map(list.map(c=>[c.id,c.name]));
+  const list=await agentApi('/api/agent/conversations');$('conv').innerHTML='';convNames=new Map(list.map(c=>[c.id,c.name]));convList=list;
+  if(select==='@key')select=list.find(c=>c.key)?.id||store.get(convKey);   // a recording opens on its key session, else the one open last
   for(const c of list.slice().reverse())$('conv').add(new Option(`${c.name}${c.questions?` · ${c.questions}`:''}${c.starred?' ★':''}${c.rerun?' ↻':''}`,c.id));   // ★: it holds a Gallery example; ↻ (the Rerun button's arrow): a question in it was asked again in its place
-  const id=list.some(c=>c.id===select)?select:list.at(-1)?.id;$('conv').value=id;return id;
+  const id=list.some(c=>c.id===select)?select:list.at(-1)?.id;$('conv').value=id;renderSessions();return id;
 }
 async function openConversation(id){if(agent.conversation!==id){pause();replayFrom=null;}store.set(convKey,id);$('conv').value=id;viewingRoot=null;
   await agentApi('/api/agent/questions/view',{conversation:id}).catch(()=>{});   // opened: no version looked at in a history (each shows its pinned, else newest)
-  await agent.setConversation(id);agent.report(userState());update();
+  await agent.setConversation(id);agent.report(userState());update();renderSessions();
   // a draft no one has typed into for a minute was left (the page reloaded while typing): dropped, as clearing the box would
   if(!EXAMPLE)for(const q of agent.questions)if(q.status==='drafting'&&q.id!==liveDraft.id&&Date.now()/1000-(q.created+(q.revisions?.at(-1)?.at||0))>60)agent.cancelDraft(q.id).catch(()=>{});}
 // A Gallery example (?example=<name>&conversation=<id>; scripts/gallery.py): only the recorded camera, the player, the ask box and the
@@ -1093,8 +1144,13 @@ async function exampleOpened(){
   for(let i=0;i<40&&!agent.questions.length;i++)await new Promise(r=>setTimeout(r,100));
   // its questions (tagged in their conversation; asked again: all of its own conversation's), several asked one after another
   // replayed from the first; the still is the last one's
-  const answered=agent.questions.filter(x=>x.status==='answered'&&(!x.gallery||x.gallery.name===EXAMPLE)),mine=answered.filter(x=>x.gallery),q=(mine.length?mine:answered).at(-1);
-  if(mine.length)answered.splice(0,answered.length,...mine);if(q){replayQuestion(answered[0]);if(STILL_ONLY)replayStill={id:q.id,t:isTyped(q)?typedOf(q).t1:q.t};}
+  // (a whole session, tagged on the conversation: all its answered questions)
+  const answered=agent.questions.filter(x=>x.status==='answered'),mine=answered.filter(x=>x.gallery?.name===EXAMPLE),own=mine.length?mine:answered,q=own.at(-1);
+  if(!q)return;
+  // an answer drawn over the camera as a page (an RGB recording) is not in the canvas: the last question's moment is shown as composed,
+  // and the page is marked ready for the headless shot (scripts/gallery-still.mjs)
+  if(STILL_ONLY&&rgb){pause();await at(q.t+.1);update();setTimeout(()=>{update();document.body.dataset.still='ready';},3000);return;}
+  replayQuestion(own[0]);if(STILL_ONLY)replayStill={id:q.id,t:isTyped(q)?typedOf(q).t1:q.t};
 }
 // The still: once the replay has passed the question's moment (a typed or spoken one: its line's end), or once a question asked here
 // is answered; a moment later, where it stopped.
@@ -1118,7 +1174,7 @@ async function startAgent(){
     twinPanel=createTwinPanel({addRoot:$('space-add'),space:here[0],session:sessionURL.pathname,onLoad:showOutline,onDetail:showEntityDetail});twinPanel.load();
   }
   $('agent-panel').hidden=false;$('ask').hidden=false;agentTab.disabled=false;agentTab.title='';showTab(store.get('spatialTake.sideTab')||'scene');
-  let id=await showConversations(params.get('conversation')||store.get(convKey));if(!id)id=await showConversations((await agentApi('/api/agent/conversations',{})).id);
+  let id=await showConversations(params.get('conversation')||'@key');if(!id)id=await showConversations((await agentApi('/api/agent/conversations',{})).id);
   await openConversation(id);agent.start();
   if(EXAMPLE)exampleOpened();
   $('agent-copy').onclick=async()=>{await navigator.clipboard.writeText(command);const label=$('agent-copy').querySelector('span');label.textContent='Copied';setTimeout(()=>label.textContent='Copy command',1500);};
@@ -1153,7 +1209,8 @@ function showAgentStatus({connected:c,questions,responses}){
     if(nq.status==='answered'){replacing.delete(nid);agentApi('/api/agent/questions/replay',{conversation:agent.conversation,of,new:nid,how}).catch(fail);}}   // a new version in its replay history   // ready before playback reaches its line (not fetched only then)
   const q=questions.at(-1);
   setAskStatus(q?.status==='queued'?(c?'Waiting for the agent…':'Queued: the agent is not connected (Agent tab › Copy command)'):q?.status==='running'?'Answering…':'');showTrace();
-  const key=JSON.stringify(questions.map(q=>[q.id,q.status,q.t,...spanOf(q)])),duration=session.frames.at(-1).t||1;if(key===markersKey)return;markersKey=key;
+  const events=agent?.events||[];
+  const key=JSON.stringify([questions.map(q=>[q.id,q.status,q.t,...spanOf(q)]),events.map(e=>[e.id,e.t])]),duration=session.frames.at(-1).t||1;if(key===markersKey)return;markersKey=key;
   const byQuestion=new Map();for(const r of responses)byQuestion.set(r.question_id,r);$('markers').innerHTML='';
   for(const q of questions){
     // a question typed while the video played is a line, from where typing began to where it was asked
@@ -1169,8 +1226,25 @@ function showAgentStatus({connected:c,questions,responses}){
       if(e.shiftKey&&picked.from!=null&&order.includes(picked.from)){const a=order.indexOf(picked.from),b=order.indexOf(q.id);picked.ids=order.slice(Math.min(a,b),Math.max(a,b)+1);}
       else{picked={from:q.id,ids:[q.id],added:null};if(!isTyped(q))replayQuestion(q);}   // a line (typed or spoken) offers Replay and Rerun
       const tags=new Set(picked.ids.map(id=>questions.find(x=>x.id===id)?.gallery?.name));picked.added=tags.size===1?[...tags][0]||null:null;showPicked(questions);};   // already an example: its star is on
+    m.oncontextmenu=e=>{e.preventDefault();e.stopPropagation();if(EXAMPLE&&!EXAMPLE_ASK)return;$('tooltip').hidden=true;
+      if(!(picked.ids.length>1&&picked.ids.includes(q.id)))picked={from:q.id,ids:[q.id],added:null};
+      const now=agent?.questions||questions,qs=picked.ids.map(id=>now.find(x=>x.id===id)).filter(Boolean);showPicked(now);questionMenu(e,qs);};   // as they are now (a star since)
     $('markers').append(m);
   }
+  // a direct-manipulation command (a press on a card): a small tick where it was made; clicked, the video goes there; right-clicked, it
+  // can be deleted (what it did undone from then on)
+  for(const ev of events){const m=Object.assign(document.createElement('button'),{type:'button',className:'press-mark'});m.style.left=`${ev.t/duration*100}%`;
+    const did=agent?.timeline?.['c'+ev.id]?.command,tip=`Pressed ${did?.action||ev.kind}${did?.effect?` → ${did.effect}`:did?'':' (not on the view)'} · ${ev.t.toFixed(2)} s`;m.setAttribute('aria-label',tip);
+    m.onmouseenter=()=>{const t=$('tooltip'),b=m.getBoundingClientRect();t.textContent=tip;t.hidden=false;t.style.left=b.left+'px';t.style.top=b.bottom+8+'px';};m.onmouseleave=()=>$('tooltip').hidden=true;
+    m.onclick=e=>{e.stopPropagation();pause();replayFrom=null;at(ev.t+.05).catch(fail);};
+    m.oncontextmenu=e=>{e.preventDefault();e.stopPropagation();if(EXAMPLE&&!EXAMPLE_ASK)return;$('tooltip').hidden=true;closeQuestionMenu();
+      const menu=Object.assign(document.createElement('div'),{id:'q-menu',className:'re-menu q-menu'});menu.setAttribute('role','menu');
+      menu.append(Object.assign(document.createElement('div'),{className:'q-menu-head',textContent:tip}));
+      const del=Object.assign(document.createElement('button'),{type:'button',textContent:'Delete',className:'danger'});
+      del.onclick=ev2=>{ev2.stopPropagation();if(!confirm(`Delete the press "${did?.action||ev.kind}"? What it did is undone from then on.`))return;closeQuestionMenu();agent.deleteCommand(ev.id).catch(fail);};
+      menu.append(del);document.body.append(menu);const r=menu.getBoundingClientRect();
+      menu.style.left=Math.max(4,Math.min(e.clientX,innerWidth-r.width-4))+'px';menu.style.top=Math.max(4,e.clientY-r.height-6)+'px';};
+    $('markers').append(m);}
   // a question whose shown version changed (pinned, looked at, deleted) stays picked
   picked.ids=picked.ids.map(id=>questions.some(q=>q.id===id)?id:questions.find(q=>q.history?.some(v=>v.id===id))?.id).filter(Boolean);showPicked(questions);
 }
@@ -1196,25 +1270,49 @@ const RE=[['replay','Replay','Replay: play it back as it happened (nothing compu
   ['text','Replay text','Replay text: its words as they came, typed again to the agent as it is now, a new answer in its history'],
   ['audio','Replay audio','Replay audio: its recording through speech to text and the agent as they are now, a new answer in its history']];
 document.addEventListener('click',()=>{for(const m of document.querySelectorAll('.re-menu'))m.hidden=true;});   // a press elsewhere closes re's menu
+// What can be done with the picked questions, one list for both places it is offered: the Agent tab's question actions and the menu of
+// a marker right-clicked on the timeline. One question: Replay, Replay text, Replay audio, the Gallery (★; again: no longer), delete;
+// several in a row: the Gallery (one example).
+function questionOps(qs){
+  const one=qs.length===1?qs[0]:null,ready=qs.every(q=>q.status==='answered'),ops=[];
+  const tag=qs.every(q=>q.gallery&&q.gallery.name===qs[0].gallery.name)?qs[0].gallery.name:null;if(!picked.added&&tag)picked.added=tag;
+  if(one)for(const [k,label,tip] of RE){const ok=k==='replay'||(k==='text'?!!one.revisions?.length:!!one.audio);
+    ops.push({k,label,replay:true,tip:ok?tip:k==='audio'?'No recording: it was typed':'No typing kept: it was asked at once',disabled:!ok,
+      run:()=>{if(k==='replay')replayQuestion(one);else{picked={from:null,ids:[],added:null};showPicked();(k==='text'?replayText(one):rerun(one)).catch(fail);}}});}
+  const on=!!picked.added;
+  ops.push({k:'star',label:on?'Remove from the Gallery':qs.length>1?`Add these ${qs.length} to the Gallery`:'Add to the Gallery',on,disabled:!ready&&!on,
+    tip:on?`In the Gallery: ${picked.added} (click: no longer)`:qs.length>1?`Add these ${qs.length} questions to the Gallery as one example`:'Add to the Gallery',
+    run:async()=>{const r=await agentApi('/api/gallery/add',{conversation:agent.conversation,ids:qs.map(q=>q.id)});picked.added=r.example?.name||null;await agent.sync();showPicked();if(r.example)takeStill(r);}});
+  if(one)ops.push({k:'delete',label:'Delete',danger:true,tip:'Delete this question and its answers (its replay history too)',
+    run:()=>{$('tooltip').hidden=true;picked={from:null,ids:[],added:null};return agentApi('/api/agent/questions/delete',{conversation:agent.conversation,id:one.id,whole:true}).then(()=>agent.sync()).then(()=>showPicked());}});
+  return ops;
+}
 function questionActions(qs){
   const bar=$('question-actions');bar.innerHTML='';if(!qs.length)return;
-  const b=(html,label,run,cls='')=>{const x=Object.assign(document.createElement('button'),{type:'button',innerHTML:html,title:label,className:'qa '+cls});x.setAttribute('aria-label',label);x.onclick=e=>{e.stopPropagation();run(x);};bar.append(x);return x;};
-  const one=qs.length===1?qs[0]:null;
-  if(one){
-    const menu=Object.assign(document.createElement('div'),{className:'re-menu',hidden:true});
-    b('↻','Replay options',()=>{menu.hidden=!menu.hidden;},'re');
-    for(const [k,label,tip] of RE){const ok=k==='replay'||(k==='text'?!!one.revisions?.length:!!one.audio);
-      const x=Object.assign(document.createElement('button'),{type:'button',textContent:label,title:ok?tip:k==='audio'?'No recording: it was typed':'No typing kept: it was asked at once',disabled:!ok});
-      x.onclick=e=>{e.stopPropagation();menu.hidden=true;if(k==='replay')replayQuestion(one);else{picked={from:null,ids:[],added:null};showPicked();(k==='text'?replayText(one):rerun(one)).catch(fail);}};menu.append(x);}
+  const ops=questionOps(qs),b=(html,op,cls='')=>{const x=Object.assign(document.createElement('button'),{type:'button',innerHTML:html,title:op.tip,className:'qa '+cls,disabled:!!op.disabled});x.setAttribute('aria-label',op.tip);
+    x.onclick=async e=>{e.stopPropagation();x.disabled=true;try{await op.run();}catch(err){x.disabled=false;fail(err);}};bar.append(x);return x;};
+  const replays=ops.filter(o=>o.replay);
+  if(replays.length){const menu=Object.assign(document.createElement('div'),{className:'re-menu',hidden:true});
+    const re=Object.assign(document.createElement('button'),{type:'button',textContent:'↻',title:'Replay options',className:'qa re'});re.setAttribute('aria-label','Replay options');re.onclick=e=>{e.stopPropagation();menu.hidden=!menu.hidden;};bar.append(re);
+    for(const o of replays){const x=Object.assign(document.createElement('button'),{type:'button',textContent:o.label,title:o.tip,disabled:o.disabled});x.onclick=e=>{e.stopPropagation();menu.hidden=true;o.run();};menu.append(x);}
     bar.append(menu);}
-  const ready=qs.every(q=>q.status==='answered');
-  const star=b(STAR,picked.added?`In the Gallery: ${picked.added}`:qs.length>1?`Add these ${qs.length} questions to the Gallery as one example`:'Add to the Gallery',async x=>{
-    if(picked.added||!ready)return;x.disabled=true;
-    try{const r=await agentApi('/api/gallery/add',{conversation:agent.conversation,ids:qs.map(q=>q.id)});picked.added=r.example.name;showPicked();takeStill(r);}
-    catch(e){x.disabled=false;fail(e);}},'star');
-  star.classList.toggle('on',!!picked.added);star.disabled=!ready&&!picked.added;
-  if(one)b('<svg viewBox="0 0 10 10"><path d="M2.5 2.5l5 5M7.5 2.5l-5 5"/></svg>','Delete this question and its answers (its replay history too)',()=>{$('tooltip').hidden=true;picked={from:null,ids:[],added:null};agentApi('/api/agent/questions/delete',{conversation:agent.conversation,id:one.id,whole:true}).then(()=>agent.sync()).then(()=>showPicked()).catch(fail);});
+  const star=ops.find(o=>o.k==='star');b(STAR,star,'star').classList.toggle('on',star.on);
+  const del=ops.find(o=>o.k==='delete');if(del)b('<svg viewBox="0 0 10 10"><path d="M2.5 2.5l5 5M7.5 2.5l-5 5"/></svg>',del);
 }
+// A marker right-clicked: its question picked (not replayed) and what can be done with it in a menu at the pointer (a question of the run
+// picked with shift: the run). Delete asks first. A click elsewhere, Escape or scrolling closes it.
+function questionMenu(e,qs){
+  closeQuestionMenu();const ops=questionOps(qs),menu=Object.assign(document.createElement('div'),{id:'q-menu',className:'re-menu q-menu'});menu.setAttribute('role','menu');
+  const head=Object.assign(document.createElement('div'),{className:'q-menu-head',textContent:qs.length>1?`${qs.length} questions`:qs[0].text});menu.append(head);
+  ops.forEach((o,i)=>{if(i&&o.replay!==ops[i-1].replay)menu.append(Object.assign(document.createElement('hr'),{}));
+    const x=Object.assign(document.createElement('button'),{type:'button',textContent:o.label,title:o.tip,disabled:!!o.disabled,className:o.danger?'danger':''});x.setAttribute('role','menuitem');
+    x.onclick=async ev=>{ev.stopPropagation();if(o.danger&&!confirm(`Delete "${qs[0].text}" and its answers (its replay history too)? This cannot be undone.`))return;closeQuestionMenu();try{await o.run();}catch(err){fail(err);}};menu.append(x);});
+  document.body.append(menu);const r=menu.getBoundingClientRect();
+  menu.style.left=Math.max(4,Math.min(e.clientX,innerWidth-r.width-4))+'px';menu.style.top=Math.max(4,e.clientY-r.height-6>4?e.clientY-r.height-6:e.clientY+6)+'px';   // above the pointer: the timeline is at the bottom
+}
+function closeQuestionMenu(){$('q-menu')?.remove();}
+addEventListener('pointerdown',e=>{if(!e.target.closest?.('#q-menu'))closeQuestionMenu();},true);
+addEventListener('keydown',e=>{if(e.key==='Escape')closeQuestionMenu();});addEventListener('wheel',closeQuestionMenu,{passive:true});
 function showHistory(qs){
   const q=qs.length===1?qs[0]:null,sec=$('history-sec'),list=$('history');sec.hidden=!qs.length;questionActions(qs);
   $('question-title').textContent=q?(q.history?.find(h=>h.how==='original')?.label||q.label||'Question'):qs.length?`${qs.length} questions`:'';$('history-head').hidden=!q;list.hidden=!q;
@@ -1247,9 +1345,9 @@ function showReview(q){
   const comps=ir?.components||[],patch=ir?.task_state_patch;
   const system=ir?`<div><h4>System · Spatial IR${q.latency?` · ${q.latency} s`:''}</h4>
     <p><b>${esc(ir.reply?.title||'')}</b> ${esc(ir.reply?.text||'')}</p>
-    ${comps.map(c=>`<div class="ir-row"><code>${esc(c.op)} ${esc(c.primitive)} @${esc(c.placement)}${c.visual_ref?` · box@${c.visual_ref.frame_t}s`:''}</code><span>${esc(c.title||'')}${c.items?.length?` · ${c.items.length} items`:''}${c.actions?.length?` · ${c.actions.map(a=>a.label).map(esc).join(', ')}`:''}</span></div>`).join('')||'<p class="muted">No components: the reply alone.</p>'}
+    ${comps.map(c=>`<div class="ir-row"><code>${esc(c.op)} ${esc(c.primitive)} @${esc(c.placement)}${c.visual_ref?` · box@${c.visual_ref.frame_ts/1000}s`:''}</code><span>${esc(c.title||'')}${c.items?.length?` · ${c.items.length} items`:''}${c.actions?.length?` · ${c.actions.map(a=>a.label).map(esc).join(', ')}`:''}</span></div>`).join('')||'<p class="muted">No components: the reply alone.</p>'}
     ${patch&&(patch.active_task||patch.stage||patch.subgoals?.length)?`<p class="muted">task: ${esc([patch.active_task,patch.stage,patch.subgoals?.map(g=>`${g.label} (${g.status})`).join(', ')].filter(Boolean).join(' · '))}</p>`:''}
-    ${ir.dropped?.length?`<p class="muted">dropped: ${esc(ir.dropped.join('; '))}</p>`:''}
+    ${resp.composer?.dropped?.length?`<p class="muted">dropped: ${esc(resp.composer.dropped.join('; '))}</p>`:''}
     <details><summary>IR</summary><pre>${esc(JSON.stringify(ir,null,1))}</pre></details></div>`:'<p class="muted">Not composed yet.</p>';
   box.innerHTML=design+system;
 }
@@ -1264,6 +1362,7 @@ function showPicked(questions=agent?.questions||[]){
 }
 // A new example's still: its replay in a hidden example view (?still=1, as `npm run gallery -- --stills`), which sends it.
 function takeStill({example,conversation}){
+  if(rgb){agentApi('/api/gallery/shoot',{conversation,example:example.name}).catch(fail);return;}   // drawn as a page: shot headless
   const f=Object.assign(document.createElement('iframe'),{src:`?${new URLSearchParams({session:sessionURL.pathname,conversation,example:example.name,still:'1'})}`,title:'still',tabIndex:-1});
   Object.assign(f.style,{position:'fixed',left:'-4000px',top:'0',width:'1920px',height:'1080px',border:'0',pointerEvents:'none'});f.setAttribute('aria-hidden','true');document.body.append(f);
   const end=Date.now()+120000,poll=setInterval(async()=>{let done=Date.now()>end;
@@ -1285,7 +1384,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&picked.ids.length&&
   handle.addEventListener('keydown',e=>{const d=e.key==='ArrowLeft'?-.02:e.key==='ArrowRight'?.02:0;if(!d)return;e.preventDefault();split=set(split+d);save();});
   handle.addEventListener('dblclick',()=>{split=set(.62);save();});}
 // The side panel's width: the line between it and the views is dragged (it keeps at least SIDE_MIN, at most half the window).
-{const main=document.querySelector('main'),handle=$('side-splitter'),KEY='modos:side-width',SIDE_MIN=260,SIDE_W=280;
+{const main=document.querySelector('main'),handle=$('side-splitter'),KEY='gsui:side-width',SIDE_MIN=260,SIDE_W=280;
   const set=w=>{w=Math.round(Math.min(Math.max(SIDE_MIN,innerWidth*.5),Math.max(SIDE_MIN,w)));main.style.setProperty('--side-w',w+'px');handle.setAttribute('aria-valuenow',String(w));dispatchEvent(new Event('resize'));return w;};
   let width=SIDE_W;try{width=+localStorage.getItem(KEY)||SIDE_W;}catch{}width=set(width);
   const save=()=>{try{localStorage.setItem(KEY,String(width));}catch{}};
@@ -1461,10 +1560,15 @@ async function sessionLoadError(status){
 }
 try{const res=await fetch(sessionURL);if(!res.ok)throw await sessionLoadError(res.status);session=await res.json();if(session.version!==1||!session.frames.length)throw Error('Unsupported/empty session');
 // An RGB-only video (scripts/recording_video.py): no poses (the camera stays at the origin), no scan, depth or hands; the Digital Twin steps aside.
-if(session.kind==='rgb-video'){rgb=createRgbVideo({session,sessionPath:sessionURL.pathname});showStudyTests($('study-tests'),sessionURL.pathname);
-  // Layer 3 in 2D over the recorded camera (src/realizer-2d.mjs); a Replica's picture is the frame its question's composer was shown
+if(session.kind==='rgb-video'){rgb=createRgbVideo({session,sessionPath:sessionURL.pathname});$('task-state').hidden=false;showStudyTests($('study-tests'),sessionURL.pathname);
+  // the Stage 1 apparatus's display: the GenUI core's layout in 2D over the recorded camera (src/apparatus/rgb-2d/display.mjs); a
+  // Replica's picture is cut from the frame its question's composer was shown
   realizer=createRealizer({host:$('camera-col'),stage:$('stage'),frameURL:(id,t)=>{const u=new URL('/api/agent/frame',location.href);u.searchParams.set('session',sessionURL.pathname);u.searchParams.set('question_id',id);u.searchParams.set('t',t);u.searchParams.set('width',640);return u.href;},
-    trackURL:(ref,seconds)=>{const u=new URL('/api/agent/track',location.href);u.searchParams.set('session',sessionURL.pathname);u.searchParams.set('frame_t',ref.frame_t);u.searchParams.set('box',ref.bbox_2d_norm.join(','));u.searchParams.set('seconds',seconds);return u.href;},onTrack:()=>update()});
+    floorURL:t=>{const u=new URL('/api/agent/floor',location.href);u.searchParams.set('session',sessionURL.pathname);u.searchParams.set('t',t);return u.href;},
+    trackURL:(t,box,seconds)=>{const u=new URL('/api/agent/track',location.href);u.searchParams.set('session',sessionURL.pathname);u.searchParams.set('frame_t',t);u.searchParams.set('box',box.join(','));u.searchParams.set('seconds',seconds);return u.href;},onTrack:()=>update(),
+    // a direct-manipulation command at this moment: the core carries it out (src/genui/interaction.mjs), no question asked
+    onCommand:EXAMPLE&&!EXAMPLE_ASK?null:async cmd=>{try{await agent.command(index,{...cmd,t:session.frames[index].t});}
+      catch(err){$('ask-status').textContent='Error: '+err.message;}finally{realizer.clearPressed();update();}}});
   $('ir-labels').checked=pref('ir-labels','on')!=='off';realizer.setDebug($('ir-labels').checked);
   $('ir-labels').onchange=()=>{keep('ir-labels',$('ir-labels').checked?'on':'off');realizer.setDebug($('ir-labels').checked);update();};for(const f of session.frames){f.position=[0,0,0];f.quaternion=[0,0,0,1];}document.body.classList.add('rgb');
   $('video-sound').checked=pref('video-sound','on')!=='off';rgb.setSound($('video-sound').checked);
@@ -1505,3 +1609,17 @@ if(!saved&&!params.has('placement')&&!toSpace&&!rgb){await addComponent({compone
 if(params.has('placement')){const u=new URL(params.get('placement'),location.href);if(u.origin!==location.origin)throw Error('Placement URL must use this server');const response=await fetch(u);if(!response.ok)throw Error('Placement not found');await loadPlacement(await response.json());}
 await startAgent();new ResizeObserver(()=>update()).observe($('stage'));if(vision)showCut(twin.setView({mode:'orbit'}));   // Vision Pro mode: the whole space, to edit its boxes
 window.replay={ready:true,agent,get handData(){return currentHandData;},handPerception,recordingHands,handCompositor,spatialHands,entityBox,layout,editLayout,components,addComponent,loadGLB:glb,select,setSelected,editObjects,get selected(){return selected;},get anchor(){return anchor;},fineTune:{start:startFineTune,end:endFineTune,get state(){return fine;}},setFrame,at,placement,applyPlacement,loadPlacement,depthMap,surfaceAt,session,renderer,camera,twin};}catch(e){fail(e);window.replay={ready:false,error:e.message};}
+
+// The task row under the view (an RGB video): what memory keeps of the user's task at the moment drawn (src/genui/memory.mjs
+// task_state): the task, its stage, its subgoals with their status, its note. Drawn only when it changed.
+// (the key drawn is kept on the function: it is called before this module's last lines have run)
+function drawTask(task){
+  const el=document.getElementById('task-state');if(!el||el.hidden)return;const key=JSON.stringify(task);if(key===drawTask.key)return;drawTask.key=key;
+  const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),words=v=>String(v||'').replace(/_/g,' ');
+  const goals=task?.subgoals||[];
+  if(!task?.active_task&&!goals.length){el.innerHTML='<span class="none">No task</span>';return;}
+  const mark={done:'✓',skipped:'–',pending:'○',active:'●'};
+  el.innerHTML=`<span><b>${esc(words(task.active_task)||'Task')}</b>${task.stage?` <span class="stage">· ${esc(words(task.stage))}</span>`:''}</span>`
+    +goals.map(g=>`<span class="goal ${esc(g.status)}" title="${esc(g.id)}"><i>${mark[g.status]||'○'}</i>${esc(g.label||g.id)}</span>`).join('')
+    +(task.context_note?`<span class="note">${esc(task.context_note)}</span>`:'');
+}

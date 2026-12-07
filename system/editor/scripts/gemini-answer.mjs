@@ -14,7 +14,7 @@ export async function geminiRequest(input,{apiKey=process.env.GEMINI_API_KEY||pr
   try{
     response=await fetchImpl(endpoint,{method:'POST',headers:{'x-goog-api-key':apiKey.trim(),'Content-Type':'application/json'},
       body:JSON.stringify({model,input,...(previousInteractionId?{previous_interaction_id:previousInteractionId}:{}),system_instruction:instruction,store:!!(store||previousInteractionId),stream:true,
-        generation_config:{thinking_level:effort,max_output_tokens:maxTokens},response_format:{type:'text',mime_type:'application/json',schema}}),signal:AbortSignal.timeout(timeoutMs)});
+        generation_config:{...(effort?{thinking_level:effort}:{}),max_output_tokens:maxTokens},response_format:{type:'text',mime_type:'application/json',schema}}),signal:AbortSignal.timeout(timeoutMs)});
   }catch(e){throw Error(e.name==='TimeoutError'||e.name==='AbortError'?`Gemini timed out after ${secs} seconds.`:'Gemini request failed; check the connection.');}
   if(!response.ok){
     const help=response.status===429?'Project quota reached; check AI Studio Rate limits.':response.status===401||response.status===403?'Check the Gemini key and project access.':response.status===404?'Model unavailable for this project; check AI Studio.':'Request failed.';
@@ -46,7 +46,7 @@ export async function geminiRequest(input,{apiKey=process.env.GEMINI_API_KEY||pr
   return {text,data,firstTextMs,usage,elapsedMs:Date.now()-started};
 }
 /** Image or document parts for the Interactions API from files [{mime_type, data (base64)}]. */
-export const fileParts=files=>files.map(f=>({type:f.mime_type.startsWith('image/')?'image':'document',data:f.data,mime_type:f.mime_type}));
+export const fileParts=files=>files.map(f=>({type:f.mime_type.startsWith('image/')?'image':f.mime_type.startsWith('video/')?'video':'document',data:f.data,mime_type:f.mime_type}));
 export async function geminiAnswer(question,context,{apiKey=process.env.GEMINI_API_KEY||process.env.GOOGLE_API_KEY,model=GEMINI_MODEL,effort='minimal',fetchImpl=fetch,trace=()=>{},onPartial=async()=>{},files=[],previousInteractionId=null,store=false,instruction=answerInstruction}={}){
   if(typeof apiKey!=='string'||!apiKey.trim())throw Error('Set geminiApiKey in agent-config.local.json or run scripts/gemini-setup.mjs.');
   trace('gemini_answer',`Started · ${model} · ${effort}`);

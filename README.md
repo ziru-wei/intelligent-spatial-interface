@@ -9,9 +9,9 @@ library) stays on `modos-live-input`.
 
 | Folder | What |
 | --- | --- |
-| `index.html` | The main page, opened by `npm start` in `system/editor`: Demo (the editor, needs the system), Gallery, About |
+| `index.html` | The main page, opened by `npm start` in `system/editor`: Demo (the editor, needs the system), Gallery |
 | `system/` | The prototype: web editor, its server and agent bridge; the Vision Pro app (not updated on this branch) |
 | `media/gallery/` | The Gallery's examples and their stills (empty for now) |
-| `context/` | ModOS's design doc (reference); About's text (`about/`) |
+| `context/` | ModOS's design doc (reference) |
 
 - Start here: `AGENTS.md` (what is kept, how to run, the kinds of recording, the study sync, the code map).

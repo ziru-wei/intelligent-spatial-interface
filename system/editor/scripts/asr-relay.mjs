@@ -43,8 +43,8 @@ function open(opts={}){
   const s={ws,listeners:new Set(),last:null,done:false,queue:[],open:false};sessions.set(id,s);
   ws.onopen=()=>{s.open=true;
     const request=requestFor(opts,cfg.endWindowMs);
-    console.log(`modos-speech: recognition ${id}: ${JSON.stringify(request)}`);   // what it was asked with (no keys)
-    ws.send(frame(FULL,0,Buffer.from(JSON.stringify({user:{uid:'modos-editor'},audio:{format:'pcm',codec:'raw',rate:16000,bits:16,channel:1},request})),{json:true}));
+    console.log(`genspatialui-speech: recognition ${id}: ${JSON.stringify(request)}`);   // what it was asked with (no keys)
+    ws.send(frame(FULL,0,Buffer.from(JSON.stringify({user:{uid:'genspatialui-editor'},audio:{format:'pcm',codec:'raw',rate:16000,bits:16,channel:1},request})),{json:true}));
     for(const b of s.queue)ws.send(b);s.queue=[];};
   ws.onmessage=e=>{let m;try{m=parse(Buffer.from(e.data));}catch(err){emit(s,{error:err.message});return;}
     if(m.error){emit(s,{error:m.error});return;}
@@ -58,15 +58,15 @@ function audio(s,pcm,last){const b=frame(AUDIO,last?0b0010:0,pcm);if(s.open)s.ws
 
 // Only the editor's own pages (localhost) may use it.
 const allowed=o=>!o||/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(o);
-process.title='modos-speech';   // its name (the editor is modos-system, the agent bridge modos-agent)
+process.title='genspatialui-speech';   // its name (the editor is genspatialui-system, the agent bridge genspatialui-agent)
 http.createServer((req,res)=>{
   const u=new URL(req.url,'http://x'),origin=req.headers.origin;
   if(!allowed(origin)){res.writeHead(403).end();return;}
   if(origin)res.setHeader('Access-Control-Allow-Origin',origin);
   if(req.method==='OPTIONS'){res.writeHead(204,{'Access-Control-Allow-Methods':'GET,POST','Access-Control-Allow-Headers':'Content-Type'}).end();return;}
-  res.setHeader('Server','modos-speech');
+  res.setHeader('Server','genspatialui-speech');
   const reply=(code,data)=>{res.writeHead(code,{'Content-Type':'application/json'});res.end(JSON.stringify(data));};
-  if(req.method==='GET'&&u.pathname==='/')return reply(200,{name:'modos-speech',about:'speech to text for the editor (modos-system)'});
+  if(req.method==='GET'&&u.pathname==='/')return reply(200,{name:'genspatialui-speech',about:'speech to text for the editor (genspatialui-system)'});
   try{
     if(req.method==='POST'&&u.pathname==='/asr/open')return reply(200,{id:open({split:u.searchParams.get('split'),fillers:u.searchParams.get('fillers')})});
     const s=sessions.get(u.searchParams.get('id'));if(!s)return reply(404,{error:'No such recognition.'});
@@ -75,4 +75,4 @@ http.createServer((req,res)=>{
       s.listeners.add(res);if(s.last)res.write(`data: ${JSON.stringify(s.last)}\n\n`);if(s.done)res.end();req.on('close',()=>s.listeners.delete(res));return;}
     reply(404,{error:'Not found'});
   }catch(e){reply(400,{error:e.message});}
-}).listen(PORT,'127.0.0.1',()=>console.log(`modos-speech: speech to text relay on http://127.0.0.1:${PORT}`));
+}).listen(PORT,'127.0.0.1',()=>console.log(`genspatialui-speech: speech to text relay on http://127.0.0.1:${PORT}`));

@@ -14,5 +14,6 @@
   "study": {
     "interface": "",
     "videos": ""
-  }
+  },
+  "composerModel": "gemini-3.8-flash"
 }

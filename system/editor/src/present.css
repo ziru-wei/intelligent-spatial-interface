@@ -4,6 +4,8 @@
 body.present{overflow:hidden}
 body.present #camera-col{position:fixed;inset:0;z-index:100;background:#0b0c0e;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:24px;padding:0 24px 0 0;box-sizing:border-box;align-items:center}
 body.present #camera-col>*{display:none!important}
+/* an RGB recording's answer, drawn over the camera as a page (src/realizer-2d.mjs), stays */
+body.present #camera-col>.rz{display:block!important}
 /* the agent log block only carries its log here: its own box steps aside (its head stays hidden) */
 body.present #camera-col>#agent-log{display:contents!important}body.present #agent-log>:not(#trace){display:none!important}
 body.present #camera-col>#stage{display:block!important;grid-column:1;grid-row:1;height:100vh!important;width:auto!important;border-radius:0}

@@ -9,7 +9,7 @@
 export const RATE=16000,PACKET=RATE/5;   // 200 ms
 
 // The worklet hands the microphone's samples over as they come (128 at a time).
-const WORKLET=`registerProcessor('modos-mic',class extends AudioWorkletProcessor{process(inputs){const c=inputs[0]?.[0];if(c)this.port.postMessage(c.slice(0));return true;}});`;
+const WORKLET=`registerProcessor('gsui-mic',class extends AudioWorkletProcessor{process(inputs){const c=inputs[0]?.[0];if(c)this.port.postMessage(c.slice(0));return true;}});`;
 
 /** 16-bit PCM (an ArrayBuffer) as a WAV file. */
 export function wavOf(pcm){
@@ -44,7 +44,7 @@ export function createSpeech({onText=()=>{},onError=()=>{},options=()=>({})}={})
     else if(from==='mic'){ring.push(c);let n=ring.reduce((a,b)=>a+b.length,0);while(ring.length&&n-ring[0].length>=PREROLL*RATE){n-=ring[0].length;ring.shift();}}};
   // an audio graph: a 16 kHz context (the browser resamples) and the worklet that hands the samples over
   async function graph(from){const ctx=new AudioContext({sampleRate:RATE});await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET],{type:'text/javascript'})));
-    const node=new AudioWorkletNode(ctx,'modos-mic');node.port.onmessage=e=>hear(e.data,from);return {ctx,node};}
+    const node=new AudioWorkletNode(ctx,'gsui-mic');node.port.onmessage=e=>hear(e.data,from);return {ctx,node};}
   async function openMic(){
     if(mic)return mic;
     try{const [stream,g]=await Promise.all([navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true}}),graph('mic')]);

@@ -13,8 +13,8 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 npm start                          # http://127.0.0.1:8766: opens the main page; its Demo is the editor
 ```
 
-`npm start` serves the project's site from the repository: the main page (`/`: Demo, Gallery, About), the editor (`/system/editor/`,
-framed by the main page) and the Gallery's media (`/media/gallery/`). Keys for the decision model, Gemini and speech to text, and
+`npm start` serves the project's site from the repository: the main page (`/`: Demo, Gallery), the editor (`/system/editor/`,
+framed by the main page) and the Gallery's media (`/media/gallery/`; a study scene's examples in `local/`, never committed). Keys for the decision model, Gemini and speech to text, and
 the study folder, go in `editor/agent-config.local.json` (copy `agent-config.example.json`; never committed). The agent bridge
 (`editor/scripts/agent-bridge.mjs`) answers one recording's questions.
 

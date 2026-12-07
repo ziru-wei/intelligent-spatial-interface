@@ -15,3 +15,14 @@ export function createJev({apiKey=process.env.TYPESAFE_API_KEY,model=process.env
     return data.answers;
   };
 }
+
+/** A decision model for the GenUI core (src/genui/route.mjs) on Jev: decide(stage, state, {id: {kind: 'choose', instructions, options:
+ *  {id: description}}}) → {id: {choice, probability}}. ask: createJev(...). */
+export function jevDecide(ask){
+  return async (stage,state,questions)=>{
+    const q={};for(const [id,x] of Object.entries(questions)){if(x.kind!=='choose')throw Error(`Jev: unknown decision kind ${x.kind}`);q[id]={type:'choice',instructions:x.instructions,criteria:x.options};}
+    const raw=await ask(stage,state,q),out={};
+    for(const id of Object.keys(questions))out[id]={choice:raw[id].choice,probability:raw[id].probabilities?.[raw[id].choice]??null};
+    return out;
+  };
+}
