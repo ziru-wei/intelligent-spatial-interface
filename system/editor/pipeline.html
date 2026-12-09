@@ -129,6 +129,8 @@ svg.edges.ports{z-index:3}
 .tb td{color:var(--faint);padding:4px 3px;border-top:1px solid #f0f0f2;vertical-align:top;line-height:1.25}
 .tb tr:not(:first-child) th{color:var(--soft);border-top:1px solid #f0f0f2;vertical-align:top}
 .tb td.cur{color:var(--ink);font-weight:700}
+.rn.fold{cursor:pointer}.rn.fold:after{content:" ▸";color:var(--faint)}.rn.fold.open:after{content:" ▾"}
+.tfold{width:190px;font-size:10.5px;line-height:1.3}.tfold .tcase{color:var(--soft)}.tfold .tdo{color:var(--ink);font-weight:700;font-size:12px;margin-top:3px}
 .foot2{font-size:10.5px;color:var(--faint);margin-top:5px}.foot2.cur{color:var(--ink);font-weight:700}
 /* the peek: a decision's prompt, seen and edited over the flow (double-click a decision) */
 .peek{position:fixed;z-index:20;width:min(560px,calc(100vw - 32px));max-height:min(72vh,720px);display:flex;flex-direction:column;background:#fff;border:1px solid #d9d9de;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.14),0 2px 8px rgba(0,0,0,.06)}
@@ -255,7 +257,9 @@ function render(){
   const RL={none:'Nothing has been asked to be answered.',same:'The newest question is the one the text already answers.',first:'A new question, and no text is shown yet.',
     new:'A new question, while an earlier text is shown.',missing:'A new question that still lacks a fact it needs.'};
   const cell=(rk,ck)=>`<td class="${rk===row&&ck===when?'cur':''}">${TB[rk][ck]}</td>`;
-  put('r2',Y.low,`<div class="rule" data-n="text"><div class="rn">Text response</div><table class="tb"><tr><th>The newest question</th><th>While the user is still speaking</th><th>When the user pauses</th><th>When the question is asked</th></tr>
+  // folded (a click on its name, remembered): only the case that holds and what it does, e.g. "A new question, …" + "Write the new text"
+  const folded=textFolded&&TB[row]?`<div class="tfold"><div class="tcase">${RL[row]}</div><div class="tdo">${TB[row][when]}</div></div>`:null;
+  put('r2',Y.low,folded?`<div class="rule" data-n="text"><div class="rn fold">Text response</div>${folded}</div>`:`<div class="rule" data-n="text"><div class="rn fold open">Text response</div><table class="tb"><tr><th>The newest question</th><th>While the user is still speaking</th><th>When the user pauses</th><th>When the question is asked</th></tr>
     ${Object.keys(RL).map(rk=>`<tr><th>${RL[rk]}</th>${['saying','pause','asked'].map(ck=>cell(rk,ck)).join('')}</tr>`).join('')}</table></div>`);
   E.push(['type','text','on']);E.push(['where','text','on']);
   // fill · write
@@ -338,6 +342,7 @@ function draw(items,E){E=[...E];
   board._links=links;
 }
 // the flow is a canvas: the wheel pans it, a pinch (or ⌘/Ctrl and the wheel) zooms it around the pointer, a drag on it pans it
+let textFolded=(()=>{try{return localStorage.getItem('pipeline.textFolded')==='1';}catch{return false;}})();   // the Text response rule folded
 const view={k:1,x:0,y:0},stage=document.getElementById('stage'),M=16,KMAX=2;
 const size=()=>{const b=document.getElementById('board'),R=stage.getBoundingClientRect();return {W:b.offsetWidth,H:b.offsetHeight,VW:R.width,VH:R.height};};
 const fitAll=()=>{const {W,H,VW,VH}=size();return Math.min((VW-2*M)/W,(VH-2*M)/H);};
@@ -365,7 +370,7 @@ stage.querySelector('.zoom').addEventListener('click',e=>{const z=e.target.close
 addEventListener('pointerdown',e=>{if(!legend.hidden&&!e.target.closest('.zoom'))showLegend(false);});
 addEventListener('keydown',e=>{if(e.key==='Escape')showLegend(false);});
 const PINK='#e0579a',FRAMES='.dec,.rule,.fill,.heard,.seen,.shown .s,.grp';
-document.getElementById('stage').addEventListener('click',e=>{if(dragged){dragged=false;return;}const board=document.getElementById('board'),f=e.target.closest(FRAMES);
+document.getElementById('stage').addEventListener('click',e=>{if(dragged){dragged=false;return;}if(e.target.closest('.rn.fold')){textFolded=!textFolded;try{localStorage.setItem('pipeline.textFolded',textFolded?'1':'');}catch{}render();place();return;}const board=document.getElementById('board'),f=e.target.closest(FRAMES);
   board.querySelectorAll('.lit,.near').forEach(x=>x.classList.remove('lit','near'));
   board.querySelectorAll('path[data-l],path[data-ls]').forEach(p=>{p.style.stroke='';p.style.strokeWidth='';p.style.fill='';});board.querySelectorAll('.hi').forEach(x=>x.remove());board.querySelectorAll('.offl.show').forEach(x=>x.classList.remove('show'));
   if(!f)return;f.classList.add('lit');
