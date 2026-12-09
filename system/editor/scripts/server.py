@@ -480,7 +480,7 @@ class Handler(SimpleHTTPRequestHandler):
             v = lambda k: float(q[k][0]) if q.get(k, [''])[0] not in ('', None) else None
             try:
                 with store.lock: kept = store.set_audio(session_dir(q.get('session', [''])[0]), q.get('id', [''])[0], data, float(q.get('started', ['0'])[0]), v('t'), v('t_at'), v('t_end'), v('t_end_at'), v('rate'),
-                    {k[4:]: q[k][0] for k in q if k in ('asr_split', 'asr_fillers', 'asr_compute')} or None, q.get('of', [None])[0])
+                    {k[4:]: q[k][0] for k in q if k in ('asr_split', 'asr_fillers', 'asr_compute')} or None, q.get('of', [None])[0], v('played'))
                 return self.reply(200, kept)
             except (ValueError, OSError) as e: return self.reply(400, dict(error=str(e)))
         if path.startswith('/api/agent/'):

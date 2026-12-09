@@ -322,20 +322,26 @@ def add_trace(d, qid, step):
         _write(d, c)
     return dict(ok=True)
 
-def set_audio(d, qid, data, started_ms, video_t=None, video_at_ms=None, video_end_t=None, video_end_at_ms=None, video_rate=None, asr=None, of=None):
+def set_audio(d, qid, data, started_ms, video_t=None, video_at_ms=None, video_end_t=None, video_end_at_ms=None, video_rate=None, asr=None, of=None, played=None):
     """A spoken question's recording (what the microphone heard, a 16 kHz WAV), kept beside its conversations (agent/audio/<id>.wav,
     in the space: local, never committed) with when it began against the question (`at`, s since the question began), so a replay
     plays it in step and can recognize it again. video_t, video_at_ms: the video's time when Space went down, and when that was (a
     replay moves the video from there instead of waiting on the first revision); video_end_*: the same when Space was let go, and video_rate:
     how the video went on from there (its playback speed; 0 paused). The question's line on the timeline runs from the one to the other.
     asr: how speech to text heard it ({split: silence|meaning, fillers: kept|removed, compute: live|final}, src/ui-settings.mjs speechOptions).
-    of: another question of the conversation whose recording this is (Replay audio played it again): referred to, not kept twice."""
+    of: another question of the conversation whose recording this is (Replay audio played it again): referred to, not kept twice.
+    played: how much of that recording was played (Replay audio stops once the speech in it has ended: src/app.mjs speechEnd); the
+    question's recording ends there."""
     c, q = _find_question(d, qid)
     if not q: raise ValueError('Unknown question.')
     if of not in (None, ''):
         src = next((x for x in c['questions'] if str(x['id']) == str(of)), None)
+        # a version made by typing its words again (replay-text) has no recording of its own: the question it is a version of has it
+        if src and not src.get('audio', {}).get('file') and src.get('replay_of') is not None:
+            src = next((x for x in c['questions'] if str(x['id']) == str(src['replay_of'])), src)
         if not (src and src.get('audio', {}).get('file')): raise ValueError('That question has no recording.')
         file, duration = src['audio']['file'], src['audio'].get('duration', 0)
+        if played is not None and played > 0: duration = round(min(duration, played), 3)
     else:
         if not (data[:4] == b'RIFF' and data[8:12] == b'WAVE') or len(data) > 40_000_000: raise ValueError('The recording must be a WAV.')
         folder(d).joinpath('audio').mkdir(exist_ok=True); name = f'audio/{q["id"]}.wav'; folder(d).joinpath(name).write_bytes(data)

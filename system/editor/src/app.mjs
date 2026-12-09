@@ -767,6 +767,18 @@ function hoverResponse(e,cam){const r=agent?.pick(ndcOf(e),cam),tip=$('tooltip')
 // new one is answered (replacing: new id → old id; /api/agent/questions/replay: it joins the question's replay history as its newest
 // version, shown unless another is pinned); if nothing is recognized or the new one fails, nothing changes.
 let again=null;const replacing=new Map();
+// Where the speech in a recording ends (s into it), worked out from the recording itself, not from when Space was let go: the end of its
+// last sentence as speech to text timed it (utterances, ms into the recording), else the end of its last sound (the waveform's loudness
+// in 20 ms frames over its noise floor). Replay audio plays it only to SPEECH_TAIL s past that: the user stopped speaking, so the question
+// is let go there (what followed was Space still held in silence).
+const SPEECH_TAIL=.5;
+async function speechEnd(q,input){
+  const u=(q.utterances||[]).filter(x=>Number.isFinite(x?.end));if(u.length)return Math.max(...u.map(x=>x.end))/1000;
+  try{const b=await (await fetch(new URL(input.file,sessionURL))).arrayBuffer(),v=new DataView(b),rate=v.getUint32(24,true)||16000,n=(b.byteLength-44)>>1,step=Math.round(rate*.02),rms=[];
+    for(let i=0;i+step<=n;i+=step){let s=0;for(let k=0;k<step;k++){const x=v.getInt16(44+2*(i+k),true)/32768;s+=x*x;}rms.push(Math.sqrt(s/step));}
+    const sorted=[...rms].sort((a,b)=>a-b),floor=sorted[Math.floor(sorted.length*.2)]||0,peak=sorted[Math.floor(sorted.length*.99)]||0,th=Math.max(floor*4,peak*.08);
+    for(let i=rms.length-1;i>=0;i--)if(rms[i]>th)return (i+1)*.02;}catch{}
+  return null;}
 // A replay starts from the space as it was when the question was asked (its devices and outbox: its state, else the initial state;
 // /api/agent/questions/start-replay) and the space goes back to how it was once the new answer joins the question, or the replay ends.
 const startReplay=q=>agentApi('/api/agent/questions/start-replay',{conversation:agent.conversation,of:q.root??q.id}),endReplay=()=>agentApi('/api/agent/questions/end-replay',{}).catch(()=>{});
@@ -776,17 +788,19 @@ async function rerun(q){
   // the video moves as it moved when asked: from Space down, the recording's pre-roll (video.at − at of the question's own recording,
   // input_audio: a version shown may be a Replay audio of it) after its first sound
   const input=q.input_audio||q.audio,preRoll=Math.max(0,(input.video?.at??input.at)-input.at),go=()=>{if(!again||again.id!==q.id)return;again.mark.at=Date.now();if(!playing)$('play').click();};
-  const done=async()=>{if(!again)return;const was=again;again=null;was.mark.end={t:session.frames[index].t,at:Date.now(),rate:playing?speed:0};showMic(false);
+  const end=await speechEnd(q,input),stopAt=end!=null&&input.duration?Math.min(input.duration,end+SPEECH_TAIL):null;let played=null;
+  const done=async()=>{if(!again)return;const was=again;again=null;was.mark.end={t:session.frames[index].t,at:Date.now(),rate:playing?speed:0};if(played!=null)was.mark.played=played;showMic(false);
     const text=(await speech.stop()).trim(),recording=speech.recording;liveMode=was.wasLive;showLive();$('ask-input').value='';
     if(!text){dropDraft();endReplay();return;}
     // the new answer's recording is the question's own (not kept again): what was played, when, and how it was heard
     const nq=await askSpoken(text,recording,was.mark,was.id);if(nq)replacing.set(nq.id,{of:was.id,how:'replay-audio'});else endReplay();};   // the old one goes once the new one is answered
-  try{await speech.start({from:new URL(input.file,sessionURL).href,onEnded:done,onPlay:()=>setTimeout(go,preRoll*1000)});}
+  try{await speech.start({from:new URL(input.file,sessionURL).href,onEnded:done,onPlay:()=>{setTimeout(go,preRoll*1000);
+    if(stopAt!=null&&stopAt<input.duration-.05)setTimeout(()=>{if(again?.id===q.id){played=stopAt;done();}},stopAt*1000);}});}   // let go once the speech has ended
   catch(e){const was=again;again=null;showMic(false);endReplay();if(was){liveMode=was.wasLive;showLive();}$('ask-status').textContent='Speech: '+e.message;}
 }
 // The keyboard button (left of play) opens the typing row (the ask box and Answer while typing); closed, only the words said show.
 function showTyping(on){document.body.classList.toggle('typing-open',on);$('ask-open').setAttribute('aria-pressed',String(on));keep('typing-open',on?'on':'off');if(on)setTimeout(()=>$('ask-input').focus(),0);dispatchEvent(new Event('resize'));}
-$('ask-open').onclick=()=>showTyping(!document.body.classList.contains('typing-open'));document.body.classList.toggle('typing-open',pref('typing-open','off')==='on');$('ask-open').setAttribute('aria-pressed',String(document.body.classList.contains('typing-open')));
+$('ask-open').onclick=()=>showTyping(!document.body.classList.contains('typing-open'));document.body.classList.toggle('typing-open',EXAMPLE_ASK||pref('typing-open','off')==='on');   // ask=1 (demos/gallery.mjs) types into it$('ask-open').setAttribute('aria-pressed',String(document.body.classList.contains('typing-open')));
 $('show-caption').checked=pref('show-caption','on')==='on';$('show-caption').onchange=()=>{keep('show-caption',$('show-caption').checked?'on':'off');agent?.setCaption($('show-caption').checked);update();};
 // Replay text (a typed or spoken question's line, picked on the timeline): its words as they came (its revisions, typed or recognized)
 // entered again on their own clock through the pipeline as it is now, each at its moment of the recording, then asked as it was; once
