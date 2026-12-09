@@ -37,11 +37,13 @@ export function save(settings,store=globalThis.localStorage){try{store.setItem(K
 
 /** A MOD setting a part carries (modos/compose.mjs `mod.settings`): kind is the part's kind in a merged answer (findmy, highlight, ego,
  *  weather, text), so each keeps its own MOD's. */
-import {currentMeta,currentText} from './current-mods.mjs';
+import {currentMeta,currentText,slotSetting} from './current-mods.mjs';
 export function modSetting(r,kind,name){
   const m=kind==='text'?currentText(r).text_mod:currentMeta(r?.mods?.[kind]||(r?.[kind]?r?.mod:null));
   return m?.settings?.[name]??null;
 }
+/** The same for the slot of that MOD that uses `use`, whichever slot made the part (a merged Weather part is its sky's or its controls'). */
+export function modUseSetting(r,kind,use,name){return slotSetting(r?.mods?.[kind]||(r?.[kind]?r?.mod:null),use,name);}
 
 /** What placement and showing read for an answer: the library's stability and bubble anchoring, and whether its text goes after reading (its MOD's
  *  situated-text `duration: 5s`). */

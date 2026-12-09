@@ -103,6 +103,18 @@
         "layout": {
           "kind": "derived",
           "rule": "several days -> day-buttons; several periods in one day -> timeline; one instant -> single; schedule or steps -> list"
+        },
+        "style": {
+          "kind": "setting",
+          "values": [
+            "panel",
+            "arc",
+            "ribbon",
+            "ring"
+          ],
+          "default": "panel",
+          "offered_only": true,
+          "note": "Offered only where a MOD lists the allowed values (Weather: its own 2D styles, src/spatial-ui/weather-panels.mjs); elsewhere the shared panel."
         }
       },
       "state": {

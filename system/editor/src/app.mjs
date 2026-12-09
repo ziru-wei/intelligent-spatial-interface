@@ -30,7 +30,7 @@ import {path as labelPath} from './layout-tree.mjs';
 import {createOutline} from './layout-outline.mjs';
 import {createStructure} from './layout-structure.mjs';
 import {createAlignPanel} from './align-panel.mjs';
-import {load as loadUiSettings,answerSettings,modSetting,resumeOnFirstResponse,settingsControls,speechOptions} from './ui-settings.mjs';
+import {load as loadUiSettings,answerSettings,modSetting,modUseSetting,resumeOnFirstResponse,settingsControls,speechOptions} from './ui-settings.mjs';
 import {createComponentHost} from './components.mjs';
 import {visionMode,createVisionPanel} from './vision-panel.mjs';
 import {createAgentLayer,READING,formatSpeed,stepsAt,setTextBehavior,TEXT_BEHAVIOR,typedText} from './agent.mjs';
@@ -116,7 +116,7 @@ function buildLidarMesh(){lidarMesh.clear();const src=roomParts?.userData.parts?
 function syncLidarMesh(){lidarMesh.visible=$('video-lidar-mesh').checked&&!$('video-lidar-mesh').disabled;if(!lidarMesh.visible)return;
   for(const m of lidarMesh.children){const o=m.userData.source;o.updateWorldMatrix(true,false);m.matrix.copy(o.matrixWorld);m.matrixWorldNeedsUpdate=true;}}
 const twin=createTwin({canvas:$('twin'),scene,camera,anchor:null,getRoom:()=>room,onMove:o=>fromGizmo(o)});
-let weatherSurfacePreview=null;
+let weatherSurfacePreview=null,weatherTouched=false,weatherPin=null;const WEATHER_PIN_TURNS=2;
 // An entity's box in the scene (a dialogue bubble's speaker, an info answer's thing). layout:<box> (furniture, doors, windows; its model when shown as one)
 // or comp:<instance> (a placed object: its bounds, its model unless it is kept as a box).
 function entityBox(id){
@@ -309,7 +309,13 @@ function paint(){exampleStill();
   const stateOf=(r,kind)=>r?.focus?.[kind]===false?'background':'focus',hl=currentResponses.find(r=>r.question_id===latestQuestion&&r.highlight)||found,at=performance.now();
   attention.set(highlightScene.root,stateOf(hl,hl?.highlight?'highlight':'findmy'),at);attention.set(devicePanel.root,stateOf(ctlAnswer,'control'),at);
   for(const root of actionCard.roots)attention.set(root,stateOf(actAnswer,'action'),at);
-  attention.set(weatherScene.group,stateOf(latest,'weather'),at);if(weatherSurfacePreview)attention.set(weatherSurfacePreview.mesh,stateOf(latest,'weather'),at);
+  // Weather the user touched (its controls pressed or dragged) is not stepped back by the talk: it stays in focus until WEATHER_PIN_TURNS
+  // questions in a row neither touch it nor are about the weather (src/weather-preview.mjs onInteract)
+  const turn=agent?.questions.findIndex(q=>q.id===latestQuestion)??-1,weatherFocus=latest&&stateOf(latest,'weather')==='focus';
+  if(!latest||(weatherPin&&(weatherPin.id!==latest.id||turn<weatherPin.turn)))weatherPin=null;   // another answer, or replayed back before the touch
+  if(latest&&(weatherTouched||weatherPin&&weatherFocus))weatherPin={id:latest.id,turn};weatherTouched=false;
+  const weatherState=weatherPin&&turn-weatherPin.turn<WEATHER_PIN_TURNS?'focus':stateOf(latest,'weather');
+  attention.set(weatherScene.group,weatherState,at);if(weatherSurfacePreview)attention.set(weatherSurfacePreview.mesh,weatherState,at);
   for(const w of agent?.widgets.values()||[])attention.set(w,stateOf(w.userData.response,'text'),at);   // the text steps back with its theme too
   if(attention.easing)requestAnimationFrame(update);
   agent?.orient(camera);
@@ -1825,6 +1831,6 @@ if(saved||sceneSpecs.length)await setComposition([...sceneSpecs,...takeSpecs],nu
 // The calibration cube (a reference for checking placement, occlusion and shadows) only where there is no scene to check against: the demo.
 if(!saved&&!params.has('placement')&&!toSpace){await addComponent({component:'calibration-cube',position:[0,0,-2.5]});}
 if(params.has('placement')){const u=new URL(params.get('placement'),location.href);if(u.origin!==location.origin)throw Error('Placement URL must use this server');const response=await fetch(u);if(!response.ok)throw Error('Placement not found');await loadPlacement(await response.json());}
-weatherSurfacePreview=await createWeatherSurfacePreview(scene,weatherScene.playback,()=>update());weatherSurfacePreview.attach($('stage'),()=>camera);weatherSurfacePreview.attach($('twin'),()=>twin.camera);
+weatherSurfacePreview=await createWeatherSurfacePreview(scene,weatherScene.playback,()=>update(),{getStyle:()=>modUseSetting(weatherResponse(currentAnswers()),'weather','data-widget','style')||'arc',onInteract:()=>{weatherTouched=true;}});weatherSurfacePreview.attach($('stage'),()=>camera);weatherSurfacePreview.attach($('twin'),()=>twin.camera);
 await startAgent();new ResizeObserver(()=>update()).observe($('stage'));if(vision)showCut(twin.setView({mode:'orbit'}));   // Vision Pro mode: the whole space, to edit its boxes
 window.replay={ready:true,agent,devicePanel,get textSurfaces(){return textSurfaces;},get surfaceOffsets(){return surfaceOffsets;},relationAt,get handData(){return currentHandData;},handPerception,recordingHands,handCompositor,spatialHands,entityBox,weatherScene,weatherSurfacePreview,layout,editLayout,components,addComponent,loadGLB:glb,select,setSelected,editObjects,get selected(){return selected;},get anchor(){return anchor;},fineTune:{start:startFineTune,end:endFineTune,get state(){return fine;}},setFrame,at,placement,applyPlacement,loadPlacement,depthMap,surfaceAt,visibleIn,session,renderer,camera,twin};}catch(e){fail(e);window.replay={ready:false,error:e.message};}

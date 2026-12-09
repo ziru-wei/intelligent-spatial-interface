@@ -24,6 +24,11 @@ export function currentMeta(m){
   return {...m,settings:settled(slot),ui};
 }
 
+/** A setting of another slot of the part's MOD, the one that uses `use` (Weather's sky part reads its controls' 2D `style`). */
+export function slotSetting(m,use,name){
+  const mod=m&&byId.get(m.id),slot=mod?.slots.find(s=>s.use===use);return slot?settled(slot)[name]??null:null;
+}
+
 /** An answer's text form and its settings from the MOD hosting its text, as now declared (text_ui, text_mod). */
 export function currentText(r){
   const mod=r?.text_mod&&byId.get(r.text_mod.id),slot=mod?.slots.find(s=>s.id===mod.text);

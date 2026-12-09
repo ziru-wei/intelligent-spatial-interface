@@ -134,8 +134,8 @@ def effective(base, custom=None, prims=None):
         for pname, value in params.items():
             spec = specs[slot['use']]['params'].get(pname)
             if not spec or spec['kind'] != 'setting': raise ValueError(f'{sid}.{pname} cannot be set by hand.')
-            allowed = (slot.get('params', {}).get(pname, {}).get('allowed')) or spec.get('values')
-            if value not in allowed: raise ValueError(f'{sid}.{pname} cannot be {value!r}.')
+            allowed = (slot.get('params', {}).get(pname, {}).get('allowed')) or (None if spec.get('offered_only') else spec.get('values'))
+            if not allowed or value not in allowed: raise ValueError(f'{sid}.{pname} cannot be {value!r}.')
     mod['slots'] = []
     for s in base['slots']:
         if s['id'] not in active: continue
@@ -312,6 +312,7 @@ def catalog(space):
             for pname, spec in specs[s['use']]['params'].items():
                 own = s.get('params', {}).get(pname, {})
                 if spec['kind'] == 'setting':
+                    if spec.get('offered_only') and not own.get('allowed'): continue   # offered only where the MOD lists its choices
                     values = own.get('allowed') or spec['values']
                     current = cust.get('settings', {}).get(s['id'], {}).get(pname, own.get('fixed', spec.get('default')))
                     settings.append(dict(slot=s['id'], use=s['use'], param=pname, kind=spec['kind'], values=values, value=current,
