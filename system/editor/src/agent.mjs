@@ -5,30 +5,20 @@ import {pickStyle} from './legibility.mjs';
 import {createLegibilityTracker} from './legibility-temporal.mjs';
 import {questionCaption,captionQuestion} from './question-caption.mjs';
 import {bubbleOutline} from './spatial-ui/dialogue.mjs';
-import {drawWritten,writtenLength,loadOutlines,outlinesReady} from './text-writing.mjs';
+import {drawWritten,writtenLength} from './text-writing.mjs';
 // The agent on a real surface, replayed in scenario time: from the frame a question is asked, its thinking streams as faint text on
 // input area (each step when it really happened); responses alone appear as softly glowing text,
 // followed by reading time, while the video holds on the question's frame (see holdLength()). The text glows in one muted colour
 // picked for the video behind it; only where no colour is legible there does it get a frosted-glass backing (legibility.mjs).
 
 const PX=1024,PAD=64,FONT='system-ui,-apple-system,"PingFang SC","Hiragino Sans GB",sans-serif';
-// Info answers (response.info: about a thing carrying info) are hand-lettered: Mansalva (Google Fonts, linked in index.html), loaded before
-// their first texture is drawn.
-const INFO_FONT=`Mansalva,${FONT}`;let infoFont=null;
-const fontFor=r=>r.info?.key?INFO_FONT:FONT;
 // How answer text is set (Response tab, src/app.mjs; setTextBehavior): bodySize scales the whole answer in the room (the body's x-height
 // on screen, src/text-view.mjs), headingSize the heading against the body, showHeading shows or hides the title and markdown headings
 // ("# …", "## …" lines) in the body. writing: an answer that appears while the user waits for it (asked, or replayed) is written
-// character by character at writingSpeed characters per second, writingStrokes drawing each with a pen (src/text-writing.mjs).
-export const TEXT_BEHAVIOR={bodySize:1,headingSize:1,showHeading:true,writing:true,writingStrokes:true,writingSpeed:30};
+// character by character at writingSpeed characters per second (src/text-writing.mjs).
+export const TEXT_BEHAVIOR={bodySize:1,headingSize:1,showHeading:true,writing:true,writingSpeed:30};
 let textBehavior={...TEXT_BEHAVIOR};
 export function setTextBehavior(b){textBehavior={...TEXT_BEHAVIOR,...b};}
-function infoFontReady(){
-  if(infoFont)return infoFont;
-  // The font face is declared by the Google stylesheet: wait for it (3 s at most; offline, the system font stands in), then for the face.
-  const link=document.querySelector('link[href*="family=Mansalva"]'),sheet=link&&!link.sheet?new Promise(r=>{link.addEventListener('load',r,{once:true});link.addEventListener('error',r,{once:true});setTimeout(r,3000);}):Promise.resolve();
-  return infoFont=sheet.then(()=>document.fonts?.load('72px Mansalva')).catch(()=>{});
-}
 const AUTO_HIDE_S=5,FADE_S=.4;
 // Clutter rating of the frame region behind the text: share of pixels with a strong luminance gradient (Sobel magnitude > 48/255).
 // Plain walls score about 0-0.03; posters, shelves and clutter well above. It raises the contrast the text colour needs.
@@ -65,7 +55,9 @@ function drawMark(ctx,l,font,x,y){
   ctx.stroke();ctx.font=font;ctx.textBaseline='top';ctx.fillText(l.text,x+l.indentPx,y);
 }
 // The writing ball: while the language model writes the text anew (or for the first time), a white ball breathes at its left, at
-// full brightness even while the text it replaces is dimmed (text_writing). Its look is the question's waiting dot's.
+// full brightness even while the text it replaces is dimmed (text_writing). Its look is the question's waiting dot's. Only Floating Text
+// has it beside it: a text anchored on a thing (on a surface, a panel by its thing, a bubble) is written with the ball breathing at the
+// bottom of the view instead, where the waiting dot is (the caption's end; with no caption, the middle of its band: renderHud).
 const WRITING_BREATH_MS=1600,WRITING_SIZE=2.2;   // the ball's square, in first lines (its core is about a third of it)
 const writingBall=()=>new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.ShaderMaterial({transparent:true,toneMapped:false,depthWrite:false,
   uniforms:{opacity:{value:0}},
@@ -77,11 +69,14 @@ const writingBall=()=>new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.Shad
       #include <colorspace_fragment>
     }`}));
 /** The ball's state this frame: o, how visible the answer is (before a stale text's dimming); breathing while it shows. */
+const floatingText=d=>d.pose?.kind==='view-float';
+const writingBreath=now=>.5+.5*Math.sin(now/WRITING_BREATH_MS*2*Math.PI);
 function syncWriting(w,o,now){
   const d=w.userData,on=o>0&&!!d.response.text_writing,img=d.text.material.map?.image;
+  if(on&&!floatingText(d)){if(d.writing)d.writing.visible=false;return true;}   // breathes at the bottom of the view (renderHud)
   if(!on||!img?.writingAt){if(d.writing)d.writing.visible=false;return false;}
   if(!d.writing){d.writing=writingBall();d.writing.renderOrder=5;w.add(d.writing);}
-  const b=.5+.5*Math.sin(now/WRITING_BREATH_MS*2*Math.PI),u=d.width/img.width,s=WRITING_SIZE*img.writingAt.size*u*(.85+.2*b);
+  const b=writingBreath(now),u=d.width/img.width,s=WRITING_SIZE*img.writingAt.size*u*(.85+.2*b);
   d.writing.scale.set(s,s,1);d.writing.position.set((img.writingAt.x/img.width-.5)*d.width,(.5-img.writingAt.y/img.height)*d.height,.001);
   d.writing.material.uniforms.opacity.value=o*(.45+.55*b);d.writing.visible=true;return true;
 }
@@ -95,7 +90,7 @@ function syncMark(w,o){
 }
 function glowTexture(r,dark=false,previousBudget=null){
   // fit (Floating Text, placed again every frame): the box is the text as it is, with no room kept for a streaming answer to grow into.
-  const FONT=fontFor(r),ego=!!r.dialogue,fit=!!previousBudget?.fit,COLS=previousBudget?.columns||(ego?DIALOGUE_COLUMNS:PX),reserve=r.reserve_text&&!ego&&!fit;let W=COLS;
+  const ego=!!r.dialogue,fit=!!previousBudget?.fit,COLS=previousBudget?.columns||(ego?DIALOGUE_COLUMNS:PX),reserve=r.reserve_text&&!ego&&!fit;let W=COLS;
   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),inner=W-2*PAD,lines=[];
   const add=(text,weight,size,gap,item=false)=>{ctx.font=`${weight} ${size}px ${FONT}`;for(const [i,l] of wrap(ctx,text,inner-(item?48:0)).entries())lines.push({text:l,weight,size,gap:i?6:gap,indent:item,bullet:item&&!i,lead:weight>=700?TITLE_LEAD:BODY_LEAD});};
   if(r.findmy?.status==='not_found')add('No mapped location found',600,46,0);
@@ -200,7 +195,7 @@ export const LAYOUT_COLUMNS=[PX,1280,1600,1920,832,640,512];
 const layoutCache=new WeakMap();
 export function textLayouts(r){
   if(r.dialogue||r.reserve_text&&!r.title&&!r.body)return null;
-  const key=JSON.stringify([r.title,r.body,r.items,textBehavior,!!r.info?.key]),hit=layoutCache.get(r);if(hit?.key===key)return hit.layouts;
+  const key=JSON.stringify([r.title,r.body,r.items,textBehavior]),hit=layoutCache.get(r);if(hit?.key===key)return hit.layouts;
   // the widths Floating Text may take are also measured fitted to the text (no reserved room), which is how it is set (`fit`)
   const measure=budget=>{const m=glowTexture(r,false,budget),out={aspect:m.image.height/m.image.width,textMetrics:m.image.textMetrics};m.dispose();return out;};
   const layouts=LAYOUT_COLUMNS.map(columns=>({columns,...measure({columns}),...(columns>=1280?{fit:measure({columns,fit:true})}:{})}));
@@ -208,7 +203,6 @@ export function textLayouts(r){
 }
 // `frame`: where the answer is placed, the frame at which it appears (the user may have turned while the agent was thinking).
 export async function createResponseWidget(r,ctx,stack=0,frame=r.frame,previous=null){
-  if(r.info?.key)await infoFontReady();
   let map=glowTexture(r,false,previous?.userData.text.material.map.image.layoutBudget),aspect=map.image.height/map.image.width;
   // A bubble set again as its text streams in: its canvas is as wide as the text (glowTexture), so the same type size takes a width in
   // proportion to the canvas's (bubbleWidthScale).
@@ -230,7 +224,8 @@ export async function createResponseWidget(r,ctx,stack=0,frame=r.frame,previous=
   glass.position.set(((box.x0+box.x1)/2/WX-.5)*width,(.5-(box.y0+box.y1)/2/H)*height,-.002);
   glass.material.uniforms.size.value.set(inner.x+2*feather,inner.y+2*feather);glass.material.uniforms.inner.value.copy(inner);glass.material.uniforms.feather.value=feather;group.add(glass);
   // anchorState: carried over when set again (a streamed update).
-  group.userData={response:r,text,glass,width,height,aspect,pose,rating:null,kind:pose.kind,anchorState};bend(text,pose.surface,shift);bend(glass,pose.surface,shift);syncTail(group);
+  const rule=makeRule();group.add(rule);
+  group.userData={response:r,text,glass,rule,width,height,aspect,pose,rating:null,kind:pose.kind,anchorState};placeRule(group.userData,map,width,height,pose.kind);bend(text,pose.surface,shift);bend(glass,pose.surface,shift);syncTail(group);
   // The initial style is selected from the composed scene immediately before its first draw.
   return group;
 }
@@ -263,6 +258,19 @@ function paintResponseStyle(widget,style){
  if(d.bubble){const {fill,line}=d.bubble.userData,[r,g,b]=style.text;line.material.color.setRGB(r,g,b);fill.material.color.setScalar(.2126*r+.7152*g+.0722*b>.5?0:1);}d.glass.visible=!!style.glass&&style.glassAlpha>.002;d.glass.material.uniforms.styleOpacity.value=style.glassAlpha;
  if(style.glass){d.glass.material.uniforms.tint.value.setRGB(...style.glass.tint);d.glass.material.uniforms.mixAmount.value=style.glass.mix;}
 }
+// In-situ text (on a surface, or a panel by its thing: not floating, not a bubble) has a cyan rule a little left of its ink, the height
+// of its ink, drawn as the Text Arrow is (src/spatial-ui/cues.mjs textArrow: a core and a soft glow three times as wide, as thick).
+const IN_SITU=new Set(['plane','info-float']),RULE_CORE=.95,RULE_SOFT=.22;
+const ruleMaterial=o=>new THREE.MeshBasicMaterial({color:0x3ff0ff,transparent:true,opacity:o,toneMapped:false,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8});
+function makeRule(){const g=new THREE.Group(),soft=new THREE.Mesh(new THREE.PlaneGeometry(1,1),ruleMaterial(RULE_SOFT)),core=new THREE.Mesh(new THREE.PlaneGeometry(1,1),ruleMaterial(RULE_CORE));
+  soft.renderOrder=core.renderOrder=3;g.add(soft,core);g.userData={soft,core};return g;}
+const ruleOpacity=(rule,o)=>{rule.userData.core.material.opacity=RULE_CORE*o;rule.userData.soft.material.opacity=RULE_SOFT*o;};
+function placeRule(d,map,width,height,kind){
+  const box=map.image.box,WX=map.image.width,H=map.image.height,u=width/WX,xh=(map.image.textMetrics?.xHeightRatio||.02)*width;
+  const w=Math.min(.01,Math.max(.004,xh*.6)),h=(box.y1-box.y0)*height/H,gap=xh*1.2+w;
+  const {soft,core}=d.rule.userData;core.scale.set(w,h,1);soft.scale.set(w*3,h+w*2,1);
+  d.rule.position.set(box.x0*u-width/2-gap,(.5-(box.y0+box.y1)/2/H)*height,0);d.rule.visible=IN_SITU.has(kind);
+}
 function moveResponseWidget(w,pose,stack){
  // A new line length (pose.layout, src/text-surfaces.mjs): the text is set again in it, in its current style.
  // Floating Text is set to fit its text (no reserved room); text set elsewhere keeps its reserve.
@@ -280,6 +288,7 @@ function moveResponseWidget(w,pose,stack){
  d.glass.geometry.dispose();d.glass.geometry=new THREE.PlaneGeometry(inner.x+2*feather,inner.y+2*feather,...SEGMENTS);delete d.glass.userData.flat;
  d.glass.position.set(((box.x0+box.x1)/2/WX-.5)*width,(.5-(box.y0+box.y1)/2/H)*height,-.002);
  const uniforms=d.glass.material.uniforms;uniforms.size.value.set(inner.x+2*feather,inner.y+2*feather);uniforms.inner.value.copy(inner);uniforms.feather.value=feather;
+ placeRule(d,map,width,height,pose.kind);
  Object.assign(d,{width,height,pose,kind:pose.kind});bend(d.text,pose.surface,shift);bend(d.glass,pose.surface,shift);syncTail(w);
 }
 // A speech bubble (Object-centric Dialogue, pose.kind 'bubble'): a rounded box around the ink, filled (no outline), with a tail to
@@ -395,6 +404,16 @@ export function createAgentLayer({scene,frames,sessionPath,onChange,onStatus,onA
   let captionBand=null,showCaption=true;ctx.captionTop=()=>captionBand;   // showCaption: Input › Caption (off: no caption, and no band kept for it)
   let captionText='',captionKey='',captionId=null,captionStart=0,captionOwner=null,dismissedCaption=null;
   let stackBase=null;   // the view stack's base while an answer stands (viewTop)
+  // A text anchored on a thing being written (src/agent.mjs syncWriting): the writing ball breathes where the waiting dot is, at the
+  // caption's end, or with no caption in the middle of its band. g: the caption's size and texture (drawCaption).
+  function anchoredWriting({w,h,img}){
+    if(![...widgets.values()].some(x=>x.visible&&!x.userData.placementHidden&&x.userData.response.text_writing&&!floatingText(x.userData)))return;
+    const b=writingBreath(performance.now()),end=caption.visible&&img?.waitingDot;
+    waitingDot.material.uniforms.opacity.value=.45+.55*b;waitingDot.scale.set(w*48/img.width*(.85+.2*b),h*48/img.height*(.85+.2*b),1);
+    if(end)waitingDot.position.set(caption.position.x+w*(end.x/img.width-.5),caption.position.y+h*(.5-end.y/img.height),0);
+    else waitingDot.position.set(0,(captionBand+(-1+.03))/2+(showCaption?0:.04),0);
+    waitingDot.visible=true;
+  }
   function clearCaption(){caption.visible=waitingDot.visible=false;captionText='';captionId=null;captionKey='';}
   const url=p=>{const u=new URL(p,location.href);u.searchParams.set('session',sessionPath);if(conversation)u.searchParams.set('conversation',conversation);return u;};
   const post=(p,body)=>fetch(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session:sessionPath,conversation,...body})}).then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.error||r.statusText);return d;});
@@ -402,7 +421,7 @@ export function createAgentLayer({scene,frames,sessionPath,onChange,onStatus,onA
   // An answer starts written from nothing when it first shows while the user waits for it (its question's hold, asked or replayed, or
   // its delivery after playback went on); one seen any other way (scrubbing) shows complete.
   const writers=new Map();
-  function startWriting(id){if(!textBehavior.writing){writers.set(id,{n:Infinity});return;}loadOutlines().then(()=>onAnimate?.());writers.set(id,{n:0,last:performance.now()});}
+  function startWriting(id){if(!textBehavior.writing){writers.set(id,{n:Infinity});return;}writers.set(id,{n:0,last:performance.now()});}
   // Advances every visible writing answer and redraws its texture; true while one is still writing.
   function write(){
     const now=performance.now();let active=false;
@@ -416,8 +435,8 @@ export function createAgentLayer({scene,frames,sessionPath,onChange,onStatus,onA
       if(!total&&d.response.reserve_text){if(questions.find(q=>q.id===d.response.question_id)?.status==='answered'&&!d.response.stream)wr.n=Infinity;else wr.last=now;continue;}
       wr.n=Math.min(total,wr.n+(now-wr.last)/1000*textBehavior.writingSpeed);wr.last=now;
       if(wr.n>=total&&!streaming)wr.n=Infinity;
-      const key=`${wr.n}|${textBehavior.writingStrokes}|${outlinesReady()}`;
-      if(canvas.writtenKey!==key){drawWritten(canvas,wr.n,{strokes:textBehavior.writingStrokes});canvas.writtenKey=key;d.text.material.map.needsUpdate=true;}
+      const key=`${wr.n}`;
+      if(canvas.writtenKey!==key){drawWritten(canvas,wr.n);canvas.writtenKey=key;d.text.material.map.needsUpdate=true;}
       if(wr.n!==Infinity)active=true;
     }
     if(active)onAnimate?.();
@@ -495,7 +514,7 @@ export function createAgentLayer({scene,frames,sessionPath,onChange,onStatus,onA
     if(ghosts.size)onAnimate?.();
   }
   function showAt(w,o){
-    w.visible=o>0;w.userData.text.material.opacity=o;syncMark(w,o);if(w.userData.bubble){const {fill,line}=w.userData.bubble.userData;fill.material.opacity=BUBBLE_FILL*o;line.material.opacity=BUBBLE_LINE*o;w.userData.bubble.userData.icon?.traverse(c=>{if(c.isMesh)for(const m of [c.material].flat())m.opacity=o;});}w.userData.glass.material.uniforms.opacity.value=o;
+    w.visible=o>0;w.userData.text.material.opacity=o;if(w.userData.rule)ruleOpacity(w.userData.rule,o);syncMark(w,o);if(w.userData.bubble){const {fill,line}=w.userData.bubble.userData;fill.material.opacity=BUBBLE_FILL*o;line.material.opacity=BUBBLE_LINE*o;w.userData.bubble.userData.icon?.traverse(c=>{if(c.isMesh)for(const m of [c.material].flat())m.opacity=o;});}w.userData.glass.material.uniforms.opacity.value=o;
   }
   // The caption sized to the view, at its bottom; draw: render it now (a typed question replayed).
   function drawCaption(renderer,draw=true){
@@ -681,7 +700,9 @@ export function createAgentLayer({scene,frames,sessionPath,onChange,onStatus,onA
         if(!text){clearCaption();return;}
         const key=JSON.stringify([q.id,'typed',text]);
         if(key!==captionKey){caption.material.map?.dispose();caption.material.map=captionTexture(text,text,{tail:true});caption.material.needsUpdate=true;captionKey=key;}
-        captionText=text;captionId=q.id;waitingDot.visible=false;return drawCaption(renderer);}
+        captionText=text;captionId=q.id;waitingDot.visible=false;const g=drawCaption(renderer,false);caption.visible=showCaption;anchoredWriting(g);
+        if(caption.visible||waitingDot.visible){const clear=renderer.autoClear;renderer.autoClear=false;renderer.clearDepth();renderer.render(hudScene,hudCamera);renderer.autoClear=clear;}
+        return g;}
       const delivery=layer.delivery,clock=hold||(delivery?.id===captionOwner?delivery:null);
       const q=captionQuestion(questions,clock,dismissedCaption);
       if(!q){clearCaption();return;}
@@ -698,9 +719,10 @@ export function createAgentLayer({scene,frames,sessionPath,onChange,onStatus,onA
       if(waitingDot.visible){const end=img.waitingDot;
         waitingDot.scale.set(w*48/img.width,h*48/img.height,1);
         waitingDot.position.set(caption.position.x+w*(end.x/img.width-.5),caption.position.y+h*(.5-end.y/img.height),0);}
+      if(!waitingDot.visible)anchoredWriting({w,h,img});
       // An early-resume delivery still expires if playback reaches the end or is paused.
       if(state.animated||(!hold&&clock&&q.status==='answered'))onAnimate?.();
-      if(!caption.visible)return;
+      if(!caption.visible&&!waitingDot.visible)return;
       const clear=renderer.autoClear;renderer.autoClear=false;renderer.clearDepth();renderer.render(hudScene,hudCamera);renderer.autoClear=clear;
     },
     // The glass blurs the video frame only in the video view.
@@ -720,7 +742,8 @@ export function createAgentLayer({scene,frames,sessionPath,onChange,onStatus,onA
     async setAudio(id,wav,started,mark=null,asr=null,of=null){const u=url('/api/agent/questions/audio');u.searchParams.set('id',id);u.searchParams.set('started',started);if(of!=null)u.searchParams.set('of',of);
       if(asr)for(const [k,v] of Object.entries(asr))u.searchParams.set('asr_'+k,v);   // how speech to text heard it
       if(mark){u.searchParams.set('t',mark.t);u.searchParams.set('t_at',mark.at);   // the video's time when Space went down, and when
-        if(mark.end){u.searchParams.set('t_end',mark.end.t);u.searchParams.set('t_end_at',mark.end.at);u.searchParams.set('rate',mark.end.rate);}}   // and when it was let go
+        if(mark.end){u.searchParams.set('t_end',mark.end.t);u.searchParams.set('t_end_at',mark.end.at);u.searchParams.set('rate',mark.end.rate);}
+        if(mark.played!=null)u.searchParams.set('played',mark.played);}   // Replay audio: how much of the recording it played   // and when it was let go
       const r=await fetch(u,{method:'POST',body:wav||new Blob([]),headers:{'Content-Type':'audio/wav'}});const d=await r.json();if(!r.ok)throw Error(d.error);await layer.sync().catch(()=>{});return d;},
     // The frame the editor shows is the simulated user's state for terminal questions; send it at most every 200 ms.
     report(state){pending=state;if(!reportTimer)reportTimer=setTimeout(()=>{reportTimer=null;post('/api/agent/state',pending).catch(()=>{});},200);}};

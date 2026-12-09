@@ -142,7 +142,7 @@ body.dark .bar:hover .switch::before,body.dark .switch:focus-within::before{opac
 <dialog id="part" aria-label="Part"><div class="view"></div><figcaption></figcaption><button class="close" type="button" data-close>Close</button></dialog>
 <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
 <!-- the Vocabulary is the system's own spatial UI library, live (system/editor/src/vocabulary.mjs): served with this page (by the system, npm start, or python3 -m http.server) -->
-<script type="importmap">{"imports":{"three":"./system/editor/node_modules/three/build/three.module.js","three/addons/":"./system/editor/node_modules/three/examples/jsm/","three-mesh-bvh":"./system/editor/node_modules/three-mesh-bvh/build/index.module.js","harfbuzzjs":"./system/editor/node_modules/harfbuzzjs/dist/index.mjs"}}</script>
+<script type="importmap">{"imports":{"three":"./system/editor/node_modules/three/build/three.module.js","three/addons/":"./system/editor/node_modules/three/examples/jsm/","three-mesh-bvh":"./system/editor/node_modules/three-mesh-bvh/build/index.module.js"}}</script>
 <script type="module">
 import {createVocabulary,openVocabulary,VOCABULARY} from './system/editor/src/vocabulary.mjs';
 window.VOCAB={view:createVocabulary(),open:openVocabulary,parts:VOCABULARY};dispatchEvent(new Event('vocabulary-ready'));

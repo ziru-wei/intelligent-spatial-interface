@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Mansalva&display=swap" rel="stylesheet"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ModOS</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>ModOS</title>
 <script>
 // The editor is the main page's: its Demo and a Gallery example frame it. Opened on its own, it goes to the main page with what it was
 // given (the Demo; an example, the Gallery's), except the example view's tool modes (demos/gallery.mjs: ask=1, still=1).
@@ -275,7 +275,7 @@ select:not(.pick){-webkit-appearance:none;appearance:none;height:28px;padding:0 
 body.camera-full #camera-col{padding-bottom:56px!important}body.camera-full #camera-col>.player{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);margin:0;padding:0}
 body.camera-full #camera-col>#stage{width:var(--stage-w,var(--camera-w,100%))!important;height:var(--stage-h,var(--camera-h,auto))!important;margin:0 auto!important}
 </style>
-<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/","three-mesh-bvh":"./node_modules/three-mesh-bvh/build/index.module.js","harfbuzzjs":"./node_modules/harfbuzzjs/dist/index.mjs"}}</script>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/","three-mesh-bvh":"./node_modules/three-mesh-bvh/build/index.module.js"}}</script>
 
 <main><section><div id="fine-bar" hidden><span>Tune: drag the recording's mesh onto the scan in the 3D view (move / rotate).</span><button id="fine-withdraw" title="Undo (⌘Z / Ctrl+Z)" disabled>Undo</button><button id="fine-redo" title="Redo (⇧⌘Z / Ctrl+Y)" disabled>Redo</button><button id="fine-reset" disabled>Reset</button><button id="fine-save" disabled>Save</button><button id="fine-cancel">Cancel / close</button></div><div class="views" id="views">
 <div id="camera-col">
@@ -334,7 +334,6 @@ body.camera-full #camera-col>#stage{width:var(--stage-w,var(--camera-w,100%))!im
 <div class="placement-stability" id="text-heading-row"><label for="text-heading-size"><span>Heading size</span><output id="text-heading-size-value"></output></label><input id="text-heading-size" type="range" min="0.5" max="2" step="0.05"><div class="range-ends"><span>Smaller</span><span>Larger</span></div></div></div>
 <div class="agent-sec"><h3>Writing <button type="button" class="help" data-tip="While you wait for an answer (asked, or replayed), it is written out at this pace, whatever chunks the model streams." aria-label="About this">?</button></h3>
 <label class="switch">Write out<input id="text-writing" class="sw" type="checkbox" checked></label>
-<label class="switch" id="text-strokes-row"><span>Stroke by stroke <button type="button" class="help" data-tip="Each letter is drawn stroke by stroke: handwritten text traces the letter, other text is wiped in." aria-label="About this">?</button></span><input id="text-writing-strokes" class="sw" type="checkbox" checked></label>
 <div class="placement-stability" id="text-speed-row"><label for="text-writing-speed"><span>Speed</span><output id="text-writing-speed-value"></output></label><input id="text-writing-speed" type="range" min="5" max="120" step="1"><div class="range-ends"><span>Slower</span><span>Faster</span></div></div></div>
 <div class="agent-sec" id="text-placement"><h3>Placement <button type="button" class="help" data-tip="Embedded or Floating Text is decided by each MOD's declaration, from how good the surface is." aria-label="About this">?</button></h3>
 </div></div>

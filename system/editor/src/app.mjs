@@ -1325,14 +1325,14 @@ if(vision){document.body.classList.add('vision');document.querySelector('[data-t
 for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>showTab(b.dataset.tab);
 const convKey='spatialTake.conversation:'+sessionURL.pathname,store={get:k=>{try{return localStorage.getItem(k);}catch{return null;}},set:(k,v)=>{try{localStorage.setItem(k,v);}catch{}}};
 // Response tab: lettering, writing, placement and Text Arrow (src/agent.mjs setTextBehavior), remembered in this browser; a change letters and places the answers again.
-let textBehavior={...TEXT_BEHAVIOR};try{textBehavior={...TEXT_BEHAVIOR,...JSON.parse(store.get('spatialTake.textBehavior')||'{}')};}catch{}
+let textBehavior={...TEXT_BEHAVIOR};try{textBehavior={...TEXT_BEHAVIOR,...JSON.parse(store.get('spatialTake.textBehavior')||'{}')};delete textBehavior.writingStrokes;}catch{}
 let textRelayout=null;
 function showTextBehavior(){$('text-body-size').value=textBehavior.bodySize;$('text-body-size-value').textContent=`${(+textBehavior.bodySize).toFixed(2)}×`;
   $('text-show-heading').checked=textBehavior.showHeading;$('text-heading-size').value=textBehavior.headingSize;$('text-heading-size-value').textContent=`${(+textBehavior.headingSize).toFixed(2)}×`;
   $('text-heading-row').classList.toggle('off',!textBehavior.showHeading);$('text-heading-size').disabled=!textBehavior.showHeading;
-  $('text-writing').checked=textBehavior.writing;$('text-writing-strokes').checked=textBehavior.writingStrokes;$('text-writing-speed').value=textBehavior.writingSpeed;
+  $('text-writing').checked=textBehavior.writing;$('text-writing-speed').value=textBehavior.writingSpeed;
   $('text-writing-speed-value').textContent=`${Math.round(textBehavior.writingSpeed)} chars/s`;
-  for(const id of ['text-strokes-row','text-speed-row'])$(id).classList.toggle('off',!textBehavior.writing);$('text-writing-strokes').disabled=$('text-writing-speed').disabled=!textBehavior.writing;}
+  $('text-speed-row').classList.toggle('off',!textBehavior.writing);$('text-writing-speed').disabled=!textBehavior.writing;}
 function changeTextBehavior(fields){textBehavior={...textBehavior,...fields};store.set('spatialTake.textBehavior',JSON.stringify(textBehavior));setTextBehavior(textBehavior);showTextBehavior();
   clearTimeout(textRelayout);textRelayout=setTimeout(()=>{agent?.relayout();update();},150);}
 setTextBehavior(textBehavior);showTextBehavior();
@@ -1342,7 +1342,6 @@ $('text-show-heading').onchange=()=>changeTextBehavior({showHeading:$('text-show
 // Writing changes no layout: applied from the next frame on.
 function changeWriting(fields){textBehavior={...textBehavior,...fields};store.set('spatialTake.textBehavior',JSON.stringify(textBehavior));setTextBehavior(textBehavior);showTextBehavior();update();}
 $('text-writing').onchange=()=>changeWriting({writing:$('text-writing').checked});
-$('text-writing-strokes').onchange=()=>changeWriting({writingStrokes:$('text-writing-strokes').checked});
 $('text-writing-speed').oninput=()=>changeWriting({writingSpeed:+$('text-writing-speed').value});
 $('text-reset').onclick=()=>changeTextBehavior({...TEXT_BEHAVIOR});
 const agentApi=async(path,body)=>{const u=new URL(path,location.href);u.searchParams.set('session',sessionURL.pathname);const r=await fetch(u,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session:sessionURL.pathname,...body})}:{});const d=await r.json();if(!r.ok)throw Error(d.error||r.statusText);return d;};
