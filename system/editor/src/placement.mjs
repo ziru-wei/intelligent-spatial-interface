@@ -141,14 +141,15 @@ const INFO_FLOAT={gap:.04,maxWidth:1.2,parallel:80,moveAbove:.3};
 // view within ON_FACE.angle of the face's normal: a booklet lying on the table, looked down at), the panel lies in the face's plane,
 // beside it; else (far, pointing at it, from the side) it stands beside the box turned to the eye. Less than ON_FACE.visible of it in
 // view, it is no panel by the box: the text floats in view.
-const ON_FACE={near:1.2,angle:35,visible:.25,readable:.8,keep:.6,retry:1.5};
+const ON_FACE={near:1.2,angle:35,visible:.25,readable:.8,keep:.6,keepShare:.6,lost:1,retry:1.5};
 // A panel by its thing is set only where it can be read in the user's view (the camera view, as drawn): in view, a quarter of it at
 // least seen, its letters at least ON_FACE.readable of the text's target size (TEXT_VIEW.targetPx); else the text floats in view. Once
-// set, it stays while its letters are ON_FACE.keep of that size and it is in view (measured with its own layout: pose.aspect,
-// pose.textMetrics), so it does not go and come back as they hover at the line. Given up for Floating Text, it is not looked for again
-// for ON_FACE.retry s (the text would blink between the two).
+// set, it stays while its letters are ON_FACE.keep of that size and most of it (ON_FACE.keepShare of its ink) is in view (measured
+// with its own layout: pose.aspect, pose.textMetrics), so a head turning a little, a corner past the view's edge, neither moves it nor
+// takes it away. Below that it still stays ON_FACE.lost s (a look away and back); then it is looked for again. Given up for Floating
+// Text, it is not looked for again for ON_FACE.retry s (the text would blink between the two).
 const readableByThing=(pose,camera,viewport,response,share=ON_FACE.keep)=>{const m=textViewMetrics(centeredPose(pose,pose.aspect||response.aspect||.45),camera,viewport,pose.textMetrics||response.textMetrics);
-  return m.inView&&m.minPx>=TEXT_VIEW.targetPx*share;};
+  return m.inShare>=ON_FACE.keepShare&&m.minPx>=TEXT_VIEW.targetPx*share;};
 /** A floating panel's yaw: parallel to the box's upright face toward the viewer (it reads as belonging to the box, and its lines look as
  *  level as the box's edges; turned toward the eye instead, an upright panel seen from below slants on screen) when that face is within
  *  parallelDeg of turning to the eye from where the panel is; else turned to the eye. */
@@ -165,9 +166,11 @@ async function infoPlacement(response,ctx){
   const t=ctx.infoTarget?.(response);if(!t)return null;
   const camera=ctx.frameCamera(response.frame),viewport=ctx.viewport(),aspect=response.aspect||.45,eye=camera.position,previous=response.previousPose;
   const mine=previous?.infoBox===t.id&&!previous.unreadable;
-  if(mine&&previous.infoSettled&&readableByThing(previous,camera,viewport,response))return {...previous,reusedSurface:true};
   const state=response.anchorState||{},now=performance.now()/1000;
-  if(mine&&previous.kind==='info-float'&&readableByThing(previous,camera,viewport,response))return {...previous,reusedSurface:true};
+  if(mine&&(previous.infoSettled||previous.kind==='info-float')){
+    if(readableByThing(previous,camera,viewport,response)){state.infoLostSince=null;return {...previous,reusedSurface:true};}
+    state.infoLostSince??=now;if(now-state.infoLostSince<ON_FACE.lost)return {...previous,reusedSurface:true};   // lost a moment: stays
+  }else state.infoLostSince=null;
   if(state.infoGaveUp!=null&&now-state.infoGaveUp<ON_FACE.retry)return null;   // floating for now: not looked for again yet
   // no search this frame (one at most every 250 ms): what shows stays (a float stays a float), never nothing
   if(response.allowSearch===false)return mine?{...previous,reusedSurface:true}:null;
