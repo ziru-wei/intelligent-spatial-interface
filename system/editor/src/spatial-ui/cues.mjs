@@ -66,11 +66,13 @@ export function beacon(box){
   return {group:g,update(now){const k=breathe(now,1200);col.material.opacity=.15+.3*k;cap.position.y=hgt+.03*k;}};
 }
 export function cornerBrackets(box){
-  // each arm as long as the thing allows: a flat thing (a poster, a screen) keeps full arms across its face, short ones through its depth
-  const g=new THREE.Group(),half=box.size.map(v=>v/2*1.04),[sx,sy,sz]=half,l=Math.min([...half].sort((a,b)=>a-b)[1],.12)*1.2,m=glow(CYAN,.95);
-  for(const x of [-1,1])for(const y of [-1,1])for(const z of [-1,1]){const p=new THREE.Vector3(x*sx,y*sy,z*sz),pts=[];
-    for(const [i,axis] of [[1,0,0],[0,1,0],[0,0,1]].entries()){const arm=Math.min(l,half[i]*2);if(arm<.01)continue;const q=p.clone().add(new THREE.Vector3(...axis).multiply(new THREE.Vector3(-x,-y,-z)).multiplyScalar(arm));pts.push(p.clone(),q);}
-    g.add(tubes(pts,.008,m));}
+  // a bracket at each corner, its arms a quarter of the edge (10 cm at most); a flat thing (a poster, a booklet: an axis under 5 cm) gets
+  // one set of brackets in its middle plane, none through its depth
+  const g=new THREE.Group(),FLAT=.05,half=box.size.map(v=>v/2*1.02),m=glow(CYAN,.95),flat=box.size.map(v=>v<FLAT);
+  const signs=i=>flat[i]?[0]:[-1,1];
+  for(const x of signs(0))for(const y of signs(1))for(const z of signs(2)){const s=[x,y,z],p=new THREE.Vector3(x*half[0],y*half[1],z*half[2]),pts=[];
+    for(let i=0;i<3;i++){if(flat[i])continue;const arm=Math.min(half[i]*2*.25,.1);if(arm<.01)continue;const d=new THREE.Vector3();d.setComponent(i,-s[i]*arm);pts.push(p.clone(),p.clone().add(d));}
+    g.add(tubes(pts,.004,m));}
   g.position.fromArray(box.center);g.rotation.y=THREE.MathUtils.degToRad(box.yaw||0);
   return {group:g,update(now){m.opacity=.5+.45*breathe(now);g.scale.setScalar(1+.015*breathe(now));}};
 }
