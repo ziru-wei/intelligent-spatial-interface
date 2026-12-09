@@ -6,3 +6,6 @@
 /context/docs/review-images/
 /context/recordings/
 .DS_Store
+/context/genspatialui_technical_specification*.md
+/paper_revision_instructions_genspatialui.md
+/context/docs/discussion/
