@@ -1,3 +1,29 @@
 {
-  "sent": []
+ "sent": [
+  {
+   "to": [
+    "alice.chen@example.edu"
+   ],
+   "name": [
+    "Alice Chen"
+   ],
+   "subject": "",
+   "body": "Here is a photo of the poster for Anastasia's talk about human-robot interaction and human-centered AI because you might find her research interesting.",
+   "attachment": "Poster of Anastasia's Talk",
+   "at": 1796679146.8025222,
+   "photo": "outbox-photo-1796679146802.jpg"
+  },
+  {
+   "to": [
+    "alice.chen@example.edu"
+   ],
+   "name": [
+    "Alice Chen"
+   ],
+   "subject": "",
+   "body": "For our weekend hike, Saturday looks great with overcast skies in the morning and a warm 19.6°C in the afternoon, followed by clear starlit skies.",
+   "attachment": null,
+   "at": 1796679270.906691
+  }
+ ]
 }

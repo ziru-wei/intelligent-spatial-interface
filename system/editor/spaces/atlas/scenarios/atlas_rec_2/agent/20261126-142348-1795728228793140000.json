@@ -1,6 +1,6 @@
 {
   "id": "20261126-142348-1795728228793140000",
-  "name": "What's this? Uh, can you… · 11-26 20:33",
+  "name": "What's this? Uh, can you… · 12-03 01:51",
   "created": 1795728228.793199,
   "questions": [
     {
@@ -4916,6 +4916,2284 @@
       "duration": 1.3,
       "replay_of": 102,
       "how": "replay-audio"
+    },
+    {
+      "id": 107,
+      "label": "q-1203-2",
+      "text": "What's this? Uh, Can you tell me how to get to the P, R, L from here? And send a message to Alice. Tell her that I'll be late.",
+      "frame": 2260,
+      "t": 37.690293665989884,
+      "status": "answered",
+      "created": 1796287849.03542,
+      "rev": 19,
+      "revisions": [
+        {
+          "rev": 1,
+          "text": "What's.",
+          "at": 0.0,
+          "t": 19.1286876249942,
+          "frame": 1147,
+          "pause": false
+        },
+        {
+          "rev": 2,
+          "text": "What's this?",
+          "at": 0.491,
+          "t": 19.34549037499528,
+          "frame": 1160,
+          "pause": false
+        },
+        {
+          "rev": 3,
+          "text": "What's this?",
+          "at": 1.716,
+          "t": 19.979220749999513,
+          "frame": 1198,
+          "pause": true
+        },
+        {
+          "rev": 3,
+          "text": "What's this? Uh.",
+          "at": 29.336,
+          "t": 33.78785849999986,
+          "frame": 2026,
+          "pause": false,
+          "same": true
+        },
+        {
+          "rev": 4,
+          "text": "What's this? Uh, can you tell me how to.",
+          "at": 29.774,
+          "t": 34.021337540994864,
+          "frame": 2040,
+          "pause": false
+        },
+        {
+          "rev": 5,
+          "text": "What's this? Uh, can you tell me how to get to.",
+          "at": 30.256,
+          "t": 34.23813949999749,
+          "frame": 2053,
+          "pause": false
+        },
+        {
+          "rev": 6,
+          "text": "What's this? Uh, can you tell me how to get to the PR?",
+          "at": 31.961,
+          "t": 35.088670415992965,
+          "frame": 2104,
+          "pause": false
+        },
+        {
+          "rev": 7,
+          "text": "What's this? Uh, can you tell me how to get to the PRL?",
+          "at": 32.387,
+          "t": 35.32214937498793,
+          "frame": 2118,
+          "pause": false
+        },
+        {
+          "rev": 8,
+          "text": "What's this? Uh, can you tell me how to get to the PRL from here?",
+          "at": 32.776,
+          "t": 35.52227433299413,
+          "frame": 2130,
+          "pause": false
+        },
+        {
+          "rev": 9,
+          "text": "What's this? Uh, Can you tell me how to get to the P, R, L from here?",
+          "at": 34.374,
+          "t": 36.30609679099871,
+          "frame": 2177,
+          "pause": true
+        },
+        {
+          "rev": 10,
+          "text": "What's this? Uh, Can you tell me how to get to the P, R, L from here? And.",
+          "at": 40.53,
+          "t": 37.690293665989884,
+          "frame": 2260,
+          "pause": false
+        },
+        {
+          "rev": 11,
+          "text": "What's this? Uh, Can you tell me how to get to the P, R, L from here? And send.",
+          "at": 40.957,
+          "t": 37.690293665989884,
+          "frame": 2260,
+          "pause": false
+        },
+        {
+          "rev": 12,
+          "text": "What's this? Uh, Can you tell me how to get to the P, R, L from here? And send a message.",
+          "at": 41.356,
+          "t": 37.690293665989884,
+          "frame": 2260,
+          "pause": false
+        },
+        {
+          "rev": 13,
+          "text": "What's this? Uh, Can you tell me how to get to the P, R, L from here? And send a message to Alice.",
+          "at": 42.184,
+          "t": 37.690293665989884,
+          "frame": 2260,
+          "pause": false
+        },
+        {
+          "rev": 14,
+          "text": "What's this? Uh, Can you tell me how to get to the P, R, L from here? And send a message to Alice. Tell.",
+          "at": 44.19,
+          "t": 37.690293665989884,
+          "frame": 2260,
+          "pause": false
+        },
+        {
+          "rev": 15,
+          "text": "What's this? Uh, Can you tell me how to get to the P, R, L from here? And send a message to Alice. Tell her that.",
+          "at": 44.861,
+          "t": 37.690293665989884,
+          "frame": 2260,
+          "pause": false
+        },
+        {
+          "rev": 16,
+          "text": "What's this? Uh, Can you tell me how to get to the P, R, L from here? And send a message to Alice. Tell her that I.",
+          "at": 45.18,
+          "t": 37.690293665989884,
+          "frame": 2260,
+          "pause": false
+        },
+        {
+          "rev": 17,
+          "text": "What's this? Uh, Can you tell me how to get to the P, R, L from here? And send a message to Alice. Tell her that I'll be late.",
+          "at": 46.005,
+          "t": 37.690293665989884,
+          "frame": 2260,
+          "pause": false
+        },
+        {
+          "rev": 18,
+          "text": "What's this? Uh, Can you tell me how to get to the P, R, L from here? And send a message to Alice. Tell her that I'll be late.",
+          "at": 47.052,
+          "t": 37.690293665989884,
+          "frame": 2260,
+          "pause": true
+        },
+        {
+          "rev": 19,
+          "text": "What's this? Uh, Can you tell me how to get to the P, R, L from here? And send a message to Alice. Tell her that I'll be late.",
+          "at": 47.24,
+          "t": 37.690293665989884,
+          "frame": 2260,
+          "final": true
+        }
+      ],
+      "utterances": [
+        {
+          "text": "What's this?",
+          "definite": true,
+          "start": 1332,
+          "end": 3472
+        },
+        {
+          "text": "Uh, Can you tell me how to get to the P, R, L from here?",
+          "definite": true,
+          "start": 30181,
+          "end": 36251
+        },
+        {
+          "text": "And send a message to Alice. Tell her that I'll be late.",
+          "definite": true,
+          "start": 41641,
+          "end": 48841
+        }
+      ],
+      "location": {
+        "in": "north-hall-2f"
+      },
+      "trace": [
+        {
+          "kind": "tool",
+          "tool": "view_context",
+          "text": "{\"places\":[\"North corridor · 2F\"],\"looking\":null,\"mods\":[\"Agenda\",\"BookCompanion\",\"FindMy\",\"IoTControl\",\"LiveCoach\",\"ObjectStatus\",\"Reminder\",\"Send\",\"StepGuide\",\"Wayfinding\",\"Weather\",\"WorldInfo\",\"LabInfo\"]}",
+          "at": 277
+        },
+        {
+          "kind": "tool",
+          "tool": "modos_request_type",
+          "text": "Started",
+          "at": 357
+        },
+        {
+          "kind": "tool",
+          "tool": "modos_request_type",
+          "text": "{\"elapsed_ms\":116,\"answers\":{\"request_type_information_s3\":{\"type\":\"noul\",\"noul\":0.18},\"request_type_action_s3\":{\"type\":\"noul\",\"noul\":0.97},\"request_type_stop_prev_s3\":{\"type\":\"noul\",\"noul\":0.03},\"request_type_none_s3\":{\"type\":\"noul\",\"noul\":0.05}},\"usage\":{\"input_tokens\":773,\"output_tokens\":85}}",
+          "at": 393
+        },
+        {
+          "kind": "tool",
+          "tool": "decision",
+          "text": "{\"engine\":\"jev\",\"stage\":\"modos_request_type\",\"elapsed_ms\":117}",
+          "at": 412
+        },
+        {
+          "kind": "tool",
+          "tool": "modos_grounding",
+          "text": "Started",
+          "at": 431
+        },
+        {
+          "kind": "tool",
+          "tool": "modos_grounding",
+          "text": "{\"elapsed_ms\":129,\"answers\":{\"earlier_or_new_s3\":{\"type\":\"choice\",\"choice\":\"t18\",\"confidence\":0.97,\"probabilities\":{\"t16\":0,\"t17\":0,\"t18\":0.98,\"new\":0.02}},\"continuation_s3\":{\"type\":\"choice\",\"choice\":\"detail\",\"confidence\":0.89,\"probabilities\":{\"more\":0.07,\"detail\":0.93,\"correct\":0}},\"also_uses_s3_t16\":{\"type\":\"noul\",\"noul\":0.05},\"also_uses_s3_t17\":{\"type\":\"noul\",\"noul\":0.07},\"also_uses_s3_t18\":{\"type\":\"noul\",\"noul\":0.92},\"context_anchor_s3\":{\"type\":\"choice\",\"choice\":\"user\",\"confidence\":0.93,\"probabilities\":{\"here\":0.01,\"place:zone:lab-2f\":0,\"place:zone:kitchen-2f\":0,\"place:zone:stair-landing-2f\":0,\"place:zone:central-hall-2f\":0,\"place:zone:lab-hall-2f\":0,\"place:zone:south-hall-2f\":0,\"place:zone:west-hall-2f\":0,\"user\":0.94,\"world\":0,\"other\":0.05}}},\"usage\":{\"input_tokens\":1531,\"output_tokens\":323}}",
+          "at": 523
+        },
+        {
+          "kind": "tool",
+          "tool": "decision",
+          "text": "{\"engine\":\"jev\",\"stage\":\"modos_grounding\",\"elapsed_ms\":129}",
+          "at": 541
+        },
+        {
+          "kind": "tool",
+          "tool": "modos_mod_need",
+          "text": "Started",
+          "at": 559
+        },
+        {
+          "kind": "tool",
+          "tool": "modos_mod_need",
+          "text": "{\"elapsed_ms\":114,\"answers\":{\"mod_need_agenda__t18\":{\"type\":\"noul\",\"noul\":0.03},\"mod_need_bookcompanion__t18\":{\"type\":\"noul\",\"noul\":0.01},\"mod_need_findmy__t18\":{\"type\":\"noul\",\"noul\":0.02},\"mod_need_iotcontrol__t18\":{\"type\":\"noul\",\"noul\":0.01},\"mod_need_livecoach__t18\":{\"type\":\"noul\",\"noul\":0.01},\"mod_need_objectstatus__t18\":{\"type\":\"noul\",\"noul\":0.02},\"mod_need_reminder__t18\":{\"type\":\"noul\",\"noul\":0.03},\"mod_need_send__t18\":{\"type\":\"noul\",\"noul\":0.98},\"mod_need_stepguide__t18\":{\"type\":\"noul\",\"noul\":0.07},\"mod_need_wayfinding__t18\":{\"type\":\"noul\",\"noul\":0.03},\"mod_need_weather__t18\":{\"type\":\"noul\",\"noul\":0.01}},\"usage\":{\"input_tokens\":1675,\"output_tokens\":266}}",
+          "at": 637
+        },
+        {
+          "kind": "tool",
+          "tool": "decision",
+          "text": "{\"engine\":\"jev\",\"stage\":\"modos_mod_need\",\"elapsed_ms\":115}",
+          "at": 665
+        },
+        {
+          "kind": "tool",
+          "tool": "modos_themes",
+          "text": "{\"routed\":[{\"text\":\"Tell her that I'll be late.\",\"into\":[18],\"refs\":[],\"adds\":true,\"know\":false,\"ends\":null}],\"themes\":[{\"id\":16,\"text\":\"What's this?\",\"about\":\"here\",\"focus\":false},{\"id\":17,\"text\":\"…n you tell me how to get to the P, R, L from here?\",\"about\":\"other\",\"focus\":false},{\"id\":18,\"text\":\"…nd a message to Alice. Tell her that I'll be late.\",\"about\":\"other\",\"focus\":true}],\"rejudged\":[18],\"ended\":[]}",
+          "at": 694
+        },
+        {
+          "kind": "tool",
+          "tool": "modos_request",
+          "text": "{\"referent\":null,\"reference\":\"standalone\",\"questions\":[{\"text\":\"What's this?\",\"about\":\"here\",\"know\":true,\"focus\":false},{\"text\":\"Uh, Can you tell me how to get to the P, R, L from here?\",\"about\":\"other\",\"know\":true,\"focus\":false},{\"text\":\"And send a message to Alice. Tell her that I'll be late.\",\"about\":\"other\",\"know\":false,\"focus\":true}],\"yes_no\":false}",
+          "at": 713
+        },
+        {
+          "kind": "tool",
+          "tool": "view_grounding",
+          "text": "{\"looking\":null,\"score\":null,\"referent\":null,\"reference\":\"standalone\",\"questions\":[{\"text\":\"What's this?\",\"focus\":false,\"about\":\"North corridor · 2F\"},{\"text\":\"Uh, Can you tell me how to get to the P, R, L from here?\",\"focus\":false,\"about\":\"something else\"},{\"text\":\"And send a message to Alice. Tell her that I'll be late.\",\"focus\":true,\"about\":\"something else\"}]}",
+          "at": 730
+        },
+        {
+          "kind": "tool",
+          "tool": "view_live",
+          "text": "{\"final\":true,\"pause\":false,\"shown\":[\"send\",\"wayfinding\"]}",
+          "at": 746
+        },
+        {
+          "kind": "tool",
+          "tool": "modos_mods",
+          "text": "[[\"send\",0.98],[\"wayfinding\",0.97]]",
+          "at": 778
+        },
+        {
+          "kind": "tool",
+          "tool": "view_mods",
+          "text": "{\"options\":[[\"Agenda\",0.03],[\"BookCompanion\",0.02],[\"FindMy\",0.15],[\"IoTControl\",0.16],[\"LiveCoach\",0.02],[\"ObjectStatus\",0.14],[\"Reminder\",0.03],[\"Send\",0.98],[\"StepGuide\",0.13],[\"Wayfinding\",0.97],[\"Weather\",0.03]],\"skipped\":[\"WorldInfo\",\"LabInfo\"],\"chosen\":[\"Send\",\"Wayfinding\"]}",
+          "at": 797
+        },
+        {
+          "kind": "tool",
+          "tool": "view_context_info",
+          "text": "[{\"mod\":\"Send\",\"from\":[\"North corridor · 2F and the things in it\",\"user:me\"],\"items\":[\"contacts\",\"directory:2f\",\"Poster of Anastasia's Talk\",\"ATLAS labs booklet\"]},{\"mod\":\"Wayfinding\",\"from\":[\"8 places\"],\"items\":[\"directory:2f\",\"Programmable Reality Lab\",\"PRL research theme\",\"PRL philosophy\"]}]",
+          "at": 823
+        },
+        {
+          "kind": "tool",
+          "tool": "view_text",
+          "text": "{\"mod\":\"Wayfinding\",\"use\":\"situated-text\",\"voice\":null}",
+          "at": 849
+        },
+        {
+          "kind": "tool",
+          "tool": "view_live",
+          "text": "{\"kept\":{\"fill\":\"wayfinding\"}}",
+          "at": 933
+        },
+        {
+          "kind": "tool",
+          "tool": "view_compose",
+          "text": "{\"mod\":\"Wayfinding\",\"parts\":[{\"slot\":\"door\",\"use\":\"highlight\",\"kind\":\"highlight\"},{\"slot\":\"direction\",\"use\":\"guidance\",\"kind\":\"highlight\"},{\"slot\":\"sign\",\"use\":\"label\",\"kind\":\"highlight\"}]}",
+          "at": 993
+        },
+        {
+          "kind": "tool",
+          "tool": "modos_fill_send",
+          "text": "Started",
+          "at": 1010
+        },
+        {
+          "kind": "tool",
+          "tool": "modos_fill_send",
+          "text": "{\"elapsed_ms\":109,\"answers\":{\"attachment\":{\"type\":\"choice\",\"choice\":\"none\",\"confidence\":1,\"probabilities\":{\"none\":1,\"t0\":0,\"t1\":0}},\"capture\":{\"type\":\"choice\",\"choice\":\"none\",\"confidence\":1,\"probabilities\":{\"thing\":0,\"photo\":0,\"none\":1}}},\"usage\":{\"input_tokens\":911,\"output_tokens\":75}}",
+          "at": 1031
+        },
+        {
+          "kind": "tool",
+          "tool": "decision",
+          "text": "{\"engine\":\"jev\",\"stage\":\"modos_fill_send\",\"elapsed_ms\":109}",
+          "at": 1048
+        },
+        {
+          "kind": "tool",
+          "tool": "modos_fill",
+          "text": "{\"mod\":\"send\",\"selection\":{\"recipient\":{\"kind\":\"contacts\",\"people\":[{\"id\":\"alice\",\"name\":\"Alice Chen\",\"email\":\"alice.chen@example.edu\"}]},\"attachment\":null,\"capture\":{\"kind\":\"allowed\",\"id\":\"none\"}},\"kept\":[\"recipient\"]}",
+          "at": 1065
+        },
+        {
+          "kind": "tool",
+          "tool": "view_fill",
+          "text": "{\"mod\":\"Send\",\"selectors\":[{\"name\":\"attachment\",\"options\":[[\"none\",1],[\"Poster of Anastasia's Talk\",0],[\"ATLAS labs booklet\",0]],\"chosen\":\"none\"},{\"name\":\"capture\",\"options\":[[\"thing\",0],[\"photo\",0],[\"none\",1]],\"chosen\":\"none\"},{\"name\":\"recipient\",\"options\":[[\"Alice Chen\",0.55],[\"Ryo Suzuki\",0.03],[\"Ana Ruiz\",0.04],[\"PRL lab list\",0.04]],\"chosen\":[\"Alice Chen\"]}],\"kept\":[\"recipient\"]}",
+          "at": 1082
+        },
+        {
+          "kind": "tool",
+          "tool": "gemini_answer",
+          "text": "Started · gemini-3.5-flash-lite · minimal",
+          "at": 1099
+        },
+        {
+          "kind": "tool",
+          "tool": "gemini_answer",
+          "text": "{\"elapsed_ms\":989,\"first_text_ms\":917,\"streaming\":true,\"model\":\"gemini-3.5-flash-lite\",\"usage\":{\"total_tokens\":1733,\"total_input_tokens\":1676,\"total_output_tokens\":57,\"total_thought_tokens\":0}}",
+          "at": 1969
+        },
+        {
+          "kind": "tool",
+          "tool": "modos_draft",
+          "text": "{\"chars\":13}",
+          "at": 1989
+        },
+        {
+          "kind": "tool",
+          "tool": "view_compose",
+          "text": "{\"mod\":\"Send\",\"parts\":[{\"slot\":\"card\",\"use\":\"action-card\",\"kind\":\"action\"}]}",
+          "at": 2022
+        },
+        {
+          "kind": "tool",
+          "tool": "show_ui",
+          "text": "UI ready",
+          "at": 2169
+        },
+        {
+          "kind": "tool",
+          "tool": "view_live",
+          "text": "{\"kept\":[\"highlight:wayfinding\"],\"updated\":[\"action:send\"]}",
+          "at": 2200
+        },
+        {
+          "kind": "tool",
+          "tool": "decisions",
+          "text": "{\"run\":{\"rev\":19,\"final\":true,\"pause\":false,\"routed\":1,\"of\":4,\"grounding_calls\":1},\"sentences\":[{\"id\":\"s0\",\"text\":\"What's this?\",\"span\":[0,12],\"routed\":false,\"request_type\":[\"information\"],\"into\":[\"t16\"],\"continuation\":null,\"also_uses\":[],\"ends\":null,\"adds\":true,\"know\":true,\"yesNo\":false,\"judged\":{\"request_type\":{\"information\":0.95,\"action\":0.18,\"stop_prev\":0.02,\"none\":0.36},\"earlier_or_new\":null,\"continuation\":null,\"context_anchor\":{\"referent\":0.37,\"here\":0.4,\"place:zone:lab-2f\":0.03,\"place:zone:kitchen-2f\":0,\"place:zone:stair-landing-2f\":0,\"place:zone:central-hall-2f\":0,\"place:zone:lab-hall-2f\":0,\"place:zone:south-hall-2f\":0,\"place:zone:west-hall-2f\":0,\"user\":0.01,\"world\":0,\"other\":0.19},\"also_uses\":{},\"answer_form\":0.06}},{\"id\":\"s1\",\"text\":\"Uh, Can you tell me how to get to the P, R, L from here?\",\"span\":[13,69],\"routed\":false,\"request_type\":[\"information\",\"action\"],\"into\":[\"t17\"],\"continuation\":null,\"also_uses\":[],\"ends\":null,\"adds\":true,\"know\":true,\"yesNo\":false,\"judged\":{\"request_type\":{\"information\":0.99,\"action\":0.71,\"stop_prev\":0.03,\"none\":0.09},\"earlier_or_new\":{\"t16\":0.2,\"new\":0.8},\"continuation\":{\"more\":0.64,\"detail\":0.31,\"correct\":0.05},\"context_anchor\":{\"here\":0.07,\"place:zone:lab-2f\":0.34,\"place:zone:kitchen-2f\":0,\"place:zone:stair-landing-2f\":0,\"place:zone:central-hall-2f\":0,\"place:zone:lab-hall-2f\":0.02,\"place:zone:south-hall-2f\":0,\"place:zone:west-hall-2f\":0,\"user\":0,\"world\":0,\"other\":0.57},\"also_uses\":{\"t16\":0.17},\"answer_form\":0.08}},{\"id\":\"s2\",\"text\":\"And send a message to Alice.\",\"span\":[70,98],\"routed\":false,\"request_type\":[\"action\"],\"into\":[\"t18\"],\"continuation\":null,\"also_uses\":[],\"ends\":null,\"adds\":true,\"know\":false,\"yesNo\":false,\"judged\":{\"request_type\":{\"information\":0.12,\"action\":0.99,\"stop_prev\":0.02,\"none\":0.04},\"earlier_or_new\":{\"t16\":0,\"t17\":0.02,\"new\":0.98},\"continuation\":{\"more\":0.78,\"detail\":0.21,\"correct\":0.01},\"context_anchor\":{\"here\":0.06,\"place:zone:lab-2f\":0,\"place:zone:kitchen-2f\":0,\"place:zone:stair-landing-2f\":0,\"place:zone:central-hall-2f\":0,\"place:zone:lab-hall-2f\":0,\"place:zone:south-hall-2f\":0,\"place:zone:west-hall-2f\":0,\"user\":0.15,\"world\":0,\"other\":0.79},\"also_uses\":{\"t16\":0.05,\"t17\":0.11},\"answer_form\":null}},{\"id\":\"s3\",\"text\":\"Tell her that I'll be late.\",\"span\":[99,126],\"routed\":true,\"request_type\":[\"action\"],\"into\":[\"t18\"],\"continuation\":\"detail\",\"also_uses\":[],\"ends\":null,\"adds\":true,\"know\":false,\"yesNo\":false,\"judged\":{\"request_type\":{\"information\":0.18,\"action\":0.97,\"stop_prev\":0.03,\"none\":0.05},\"earlier_or_new\":{\"t16\":0,\"t17\":0,\"t18\":0.98,\"new\":0.02},\"continuation\":{\"more\":0.07,\"detail\":0.93,\"correct\":0},\"context_anchor\":{\"here\":0.01,\"place:zone:lab-2f\":0,\"place:zone:kitchen-2f\":0,\"place:zone:stair-landing-2f\":0,\"place:zone:central-hall-2f\":0,\"place:zone:lab-hall-2f\":0,\"place:zone:south-hall-2f\":0,\"place:zone:west-hall-2f\":0,\"user\":0.94,\"world\":0,\"other\":0.05},\"also_uses\":{\"t16\":0.05,\"t17\":0.07,\"t18\":0.92},\"answer_form\":null}}],\"themes\":[{\"id\":\"t16\",\"words\":\"What's this?\",\"about\":\"here\",\"referent\":null,\"items\":[],\"mods\":{},\"focus\":false,\"ended\":null,\"judged\":false,\"moved\":false,\"change\":null,\"because\":[]},{\"id\":\"t17\",\"words\":\"Uh, Can you tell me how to get to the P, R, L from here?\",\"about\":\"other\",\"referent\":null,\"items\":[],\"mods\":{\"wayfinding\":0.97},\"focus\":false,\"ended\":null,\"judged\":false,\"moved\":false,\"change\":null,\"because\":[]},{\"id\":\"t18\",\"words\":\"And send a message to Alice. Tell her that I'll be late.\",\"about\":\"other\",\"referent\":null,\"items\":[],\"mods\":{\"send\":0.98},\"focus\":true,\"ended\":null,\"judged\":true,\"moved\":false,\"change\":\"joined\",\"because\":[\"s3\"]}],\"mods\":[{\"id\":\"magenda\",\"name\":\"Agenda\",\"score\":0.03,\"state\":\"no\",\"serves\":[]},{\"id\":\"mbookcompanion\",\"name\":\"BookCompanion\",\"score\":0.02,\"state\":\"no\",\"serves\":[]},{\"id\":\"mfindmy\",\"name\":\"FindMy\",\"score\":0.15,\"state\":\"no\",\"serves\":[]},{\"id\":\"miotcontrol\",\"name\":\"IoTControl\",\"score\":0.16,\"state\":\"no\",\"serves\":[]},{\"id\":\"mlivecoach\",\"name\":\"LiveCoach\",\"score\":0.02,\"state\":\"no\",\"serves\":[]},{\"id\":\"mobjectstatus\",\"name\":\"ObjectStatus\",\"score\":0.14,\"state\":\"no\",\"serves\":[]},{\"id\":\"mreminder\",\"name\":\"Reminder\",\"score\":0.03,\"state\":\"no\",\"serves\":[]},{\"id\":\"msend\",\"name\":\"Send\",\"score\":0.98,\"state\":\"stays\",\"serves\":[\"t18\"]},{\"id\":\"mstepguide\",\"name\":\"StepGuide\",\"score\":0.13,\"state\":\"no\",\"serves\":[]},{\"id\":\"mwayfinding\",\"name\":\"Wayfinding\",\"score\":0.97,\"state\":\"stays\",\"serves\":[\"t17\"]},{\"id\":\"mweather\",\"name\":\"Weather\",\"score\":0.03,\"state\":\"no\",\"serves\":[]}],\"fills\":[{\"id\":\"fwayfinding\",\"mod\":\"mwayfinding\",\"answers\":[\"t17\"],\"context\":[],\"reused\":true,\"kept\":[],\"selectors\":[],\"because\":[\"t17\"]},{\"id\":\"fsend\",\"mod\":\"msend\",\"answers\":[\"t18\"],\"context\":[],\"reused\":false,\"kept\":[\"recipient\"],\"selectors\":[{\"name\":\"attachment\",\"options\":[[\"none\",1],[\"Poster of Anastasia's Talk\",0],[\"ATLAS labs booklet\",0]],\"chosen\":\"none\"},{\"name\":\"capture\",\"options\":[[\"thing\",0],[\"photo\",0],[\"none\",1]],\"chosen\":\"none\"},{\"name\":\"recipient\",\"options\":[[\"Alice Chen\",0.55],[\"Ryo Suzuki\",0.03],[\"Ana Ruiz\",0.04],[\"PRL lab list\",0.04]],\"chosen\":[\"Alice Chen\"]}],\"because\":[\"t18\"]}],\"parts\":[{\"id\":\"phighlight:wayfinding\",\"mod\":\"mwayfinding\",\"change\":\"kept\",\"because\":[\"fwayfinding\"]},{\"id\":\"paction:send\",\"mod\":\"msend\",\"change\":\"updated\",\"because\":[\"fsend\"]}],\"text\":{\"answers\":\"s1\",\"state\":\"kept\",\"because\":[\"s1\"]},\"grounding\":{\"referent\":null,\"reference\":null}}",
+          "at": 2217
+        }
+      ],
+      "run_at": 47.284,
+      "taken_rev": 19,
+      "started": 1796287896.319365,
+      "traces": [
+        {
+          "rev": 1,
+          "at": 0.045,
+          "steps": [
+            {
+              "kind": "tool",
+              "tool": "view_context",
+              "text": "{\"places\":[\"North corridor · 2F\"],\"looking\":\"ATLAS labs booklet\",\"mods\":[\"Agenda\",\"BookCompanion\",\"FindMy\",\"IoTControl\",\"LiveCoach\",\"ObjectStatus\",\"Reminder\",\"Send\",\"StepGuide\",\"Wayfinding\",\"Weather\",\"WorldInfo\",\"LabInfo\"]}",
+              "at": 183
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_request_type",
+              "text": "Started",
+              "at": 199
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_request_type",
+              "text": "{\"elapsed_ms\":216,\"answers\":{\"request_type_information_s0\":{\"type\":\"noul\",\"noul\":0.73},\"request_type_action_s0\":{\"type\":\"noul\",\"noul\":0.18},\"request_type_stop_prev_s0\":{\"type\":\"noul\",\"noul\":0.02},\"request_type_none_s0\":{\"type\":\"noul\",\"noul\":0.6}},\"usage\":{\"input_tokens\":714,\"output_tokens\":85}}",
+              "at": 399
+            },
+            {
+              "kind": "tool",
+              "tool": "decision",
+              "text": "{\"engine\":\"jev\",\"stage\":\"modos_request_type\",\"elapsed_ms\":217}",
+              "at": 438
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_themes",
+              "text": "{\"routed\":[{\"text\":\"What's.\",\"into\":[],\"refs\":[],\"adds\":false,\"know\":false,\"ends\":null}],\"themes\":[],\"rejudged\":[],\"ended\":[13,14,15]}",
+              "at": 461
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_request",
+              "text": "{\"referent\":null,\"reference\":\"standalone\",\"questions\":[],\"yes_no\":false}",
+              "at": 620
+            },
+            {
+              "kind": "tool",
+              "tool": "view_grounding",
+              "text": "{\"looking\":\"ATLAS labs booklet\",\"score\":null,\"referent\":null,\"reference\":\"standalone\",\"questions\":[]}",
+              "at": 637
+            },
+            {
+              "kind": "tool",
+              "tool": "view_live",
+              "text": "{\"final\":false,\"pause\":false,\"shown\":[]}",
+              "at": 652
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_mods",
+              "text": "[]",
+              "at": 669
+            },
+            {
+              "kind": "tool",
+              "tool": "view_mods",
+              "text": "{\"options\":[[\"Agenda\",0],[\"BookCompanion\",0],[\"FindMy\",0],[\"IoTControl\",0],[\"LiveCoach\",0],[\"ObjectStatus\",0],[\"Reminder\",0],[\"Send\",0],[\"StepGuide\",0],[\"Wayfinding\",0],[\"Weather\",0]],\"skipped\":[\"WorldInfo\",\"LabInfo\"],\"chosen\":[]}",
+              "at": 685
+            },
+            {
+              "kind": "tool",
+              "tool": "view_context_info",
+              "text": "[{\"mod\":null,\"from\":[],\"items\":[]}]",
+              "at": 703
+            },
+            {
+              "kind": "tool",
+              "tool": "view_text",
+              "text": "{\"mod\":null,\"use\":\"situated-text\",\"voice\":null}",
+              "at": 719
+            },
+            {
+              "kind": "tool",
+              "tool": "decisions",
+              "text": "{\"run\":{\"rev\":1,\"final\":false,\"pause\":false,\"routed\":1,\"of\":1,\"grounding_calls\":1},\"sentences\":[{\"id\":\"s0\",\"text\":\"What's.\",\"span\":[0,7],\"routed\":true,\"request_type\":[\"none\"],\"into\":[],\"continuation\":null,\"also_uses\":[],\"ends\":null,\"adds\":false,\"know\":false,\"yesNo\":false,\"judged\":{\"request_type\":{\"information\":0.73,\"action\":0.18,\"stop_prev\":0.02,\"none\":0.6},\"earlier_or_new\":null,\"continuation\":null,\"context_anchor\":null,\"also_uses\":{},\"answer_form\":null}}],\"themes\":[],\"mods\":[{\"id\":\"magenda\",\"name\":\"Agenda\",\"score\":0,\"state\":\"no\",\"serves\":[]},{\"id\":\"mbookcompanion\",\"name\":\"BookCompanion\",\"score\":0,\"state\":\"no\",\"serves\":[]},{\"id\":\"mfindmy\",\"name\":\"FindMy\",\"score\":0,\"state\":\"no\",\"serves\":[]},{\"id\":\"miotcontrol\",\"name\":\"IoTControl\",\"score\":0,\"state\":\"no\",\"serves\":[]},{\"id\":\"mlivecoach\",\"name\":\"LiveCoach\",\"score\":0,\"state\":\"no\",\"serves\":[]},{\"id\":\"mobjectstatus\",\"name\":\"ObjectStatus\",\"score\":0,\"state\":\"no\",\"serves\":[]},{\"id\":\"mreminder\",\"name\":\"Reminder\",\"score\":0,\"state\":\"no\",\"serves\":[]},{\"id\":\"msend\",\"name\":\"Send\",\"score\":0,\"state\":\"no\",\"serves\":[]},{\"id\":\"mstepguide\",\"name\":\"StepGuide\",\"score\":0,\"state\":\"no\",\"serves\":[]},{\"id\":\"mwayfinding\",\"name\":\"Wayfinding\",\"score\":0,\"state\":\"no\",\"serves\":[]},{\"id\":\"mweather\",\"name\":\"Weather\",\"score\":0,\"state\":\"no\",\"serves\":[]}],\"fills\":[],\"parts\":[],\"text\":{\"answers\":null,\"state\":\"none\",\"because\":[]},\"grounding\":{\"referent\":null,\"reference\":null}}",
+              "at": 734
+            }
+          ]
+        },
+        {
+          "rev": 2,
+          "at": 1.672,
+          "steps": [
+            {
+              "kind": "tool",
+              "tool": "view_context",
+              "text": "{\"places\":[\"North corridor · 2F\"],\"looking\":\"ATLAS labs booklet\",\"mods\":[\"Agenda\",\"BookCompanion\",\"FindMy\",\"IoTControl\",\"LiveCoach\",\"ObjectStatus\",\"Reminder\",\"Send\",\"StepGuide\",\"Wayfinding\",\"Weather\",\"WorldInfo\",\"LabInfo\"]}",
+              "at": 141
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_request_type",
+              "text": "Started",
+              "at": 222
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_request_type",
+              "text": "{\"elapsed_ms\":114,\"answers\":{\"request_type_information_s0\":{\"type\":\"noul\",\"noul\":0.95},\"request_type_action_s0\":{\"type\":\"noul\",\"noul\":0.18},\"request_type_stop_prev_s0\":{\"type\":\"noul\",\"noul\":0.02},\"request_type_none_s0\":{\"type\":\"noul\",\"noul\":0.36}},\"usage\":{\"input_tokens\":715,\"output_tokens\":85}}",
+              "at": 255
+            },
+            {
+              "kind": "tool",
+              "tool": "decision",
+              "text": "{\"engine\":\"jev\",\"stage\":\"modos_request_type\",\"elapsed_ms\":114}",
+              "at": 276
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_grounding",
+              "text": "Started",
+              "at": 292
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_grounding",
+              "text": "{\"elapsed_ms\":112,\"answers\":{\"context_anchor_s0\":{\"type\":\"choice\",\"choice\":\"here\",\"confidence\":0.35,\"probabilities\":{\"referent\":0.37,\"here\":0.4,\"place:zone:lab-2f\":0.03,\"place:zone:kitchen-2f\":0,\"place:zone:stair-landing-2f\":0,\"place:zone:central-hall-2f\":0,\"place:zone:lab-hall-2f\":0,\"place:zone:south-hall-2f\":0,\"place:zone:west-hall-2f\":0,\"user\":0.01,\"world\":0,\"other\":0.19}},\"answer_form_s0\":{\"type\":\"noul\",\"noul\":0.06}},\"usage\":{\"input_tokens\":1119,\"output_tokens\":189}}",
+              "at": 368
+            },
+            {
+              "kind": "tool",
+              "tool": "decision",
+              "text": "{\"engine\":\"jev\",\"stage\":\"modos_grounding\",\"elapsed_ms\":113}",
+              "at": 393
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_mod_need",
+              "text": "Started",
+              "at": 409
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_mod_need",
+              "text": "{\"elapsed_ms\":140,\"answers\":{\"mod_need_agenda__t16\":{\"type\":\"noul\",\"noul\":0.03},\"mod_need_bookcompanion__t16\":{\"type\":\"noul\",\"noul\":0.02},\"mod_need_findmy__t16\":{\"type\":\"noul\",\"noul\":0.15},\"mod_need_iotcontrol__t16\":{\"type\":\"noul\",\"noul\":0.16},\"mod_need_livecoach__t16\":{\"type\":\"noul\",\"noul\":0.02},\"mod_need_objectstatus__t16\":{\"type\":\"noul\",\"noul\":0.14},\"mod_need_reminder__t16\":{\"type\":\"noul\",\"noul\":0.03},\"mod_need_send__t16\":{\"type\":\"noul\",\"noul\":0.03},\"mod_need_stepguide__t16\":{\"type\":\"noul\",\"noul\":0.13},\"mod_need_wayfinding__t16\":{\"type\":\"noul\",\"noul\":0.15},\"mod_need_weather__t16\":{\"type\":\"noul\",\"noul\":0.03}},\"usage\":{\"input_tokens\":1630,\"output_tokens\":266}}",
+              "at": 509
+            },
+            {
+              "kind": "tool",
+              "tool": "decision",
+              "text": "{\"engine\":\"jev\",\"stage\":\"modos_mod_need\",\"elapsed_ms\":140}",
+              "at": 540
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_themes",
+              "text": "{\"routed\":[{\"text\":\"What's this?\",\"into\":[],\"refs\":[],\"adds\":true,\"know\":true,\"ends\":null}],\"themes\":[{\"id\":16,\"text\":\"What's this?\",\"about\":\"here\",\"focus\":true}],\"rejudged\":[16],\"ended\":[]}",
+              "at": 555
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_request",
+              "text": "{\"referent\":null,\"reference\":\"standalone\",\"questions\":[{\"text\":\"What's this?\",\"about\":\"here\",\"know\":true,\"focus\":true}],\"yes_no\":false}",
+              "at": 569
+            },
+            {
+              "kind": "tool",
+              "tool": "view_grounding",
+              "text": "{\"looking\":\"ATLAS labs booklet\",\"score\":null,\"referent\":null,\"reference\":\"standalone\",\"questions\":[{\"text\":\"What's this?\",\"focus\":true,\"about\":\"North corridor · 2F\"}]}",
+              "at": 584
+            },
+            {
+              "kind": "tool",
+              "tool": "view_live",
+              "text": "{\"final\":false,\"pause\":false,\"shown\":[]}",
+              "at": 599
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_mods",
+              "text": "[]",
+              "at": 628
+            },
+            {
+              "kind": "tool",
+              "tool": "view_mods",
+              "text": "{\"options\":[[\"Agenda\",0.03],[\"BookCompanion\",0.02],[\"FindMy\",0.15],[\"IoTControl\",0.16],[\"LiveCoach\",0.02],[\"ObjectStatus\",0.14],[\"Reminder\",0.03],[\"Send\",0.03],[\"StepGuide\",0.13],[\"Wayfinding\",0.15],[\"Weather\",0.03]],\"skipped\":[\"WorldInfo\",\"LabInfo\"],\"chosen\":[]}",
+              "at": 644
+            },
+            {
+              "kind": "tool",
+              "tool": "view_context_info",
+              "text": "[{\"mod\":null,\"from\":[\"North corridor · 2F and the things in it\"],\"items\":[\"directory:2f\",\"Poster of Anastasia's Talk\",\"ATLAS labs booklet\"]}]",
+              "at": 658
+            },
+            {
+              "kind": "tool",
+              "tool": "view_text",
+              "text": "{\"mod\":null,\"use\":\"situated-text\",\"voice\":null}",
+              "at": 676
+            },
+            {
+              "kind": "tool",
+              "tool": "view_live",
+              "text": "{\"text\":\"not yet: the intent or a fact is not clear\"}",
+              "at": 690
+            },
+            {
+              "kind": "tool",
+              "tool": "decisions",
+              "text": "{\"run\":{\"rev\":2,\"final\":false,\"pause\":false,\"routed\":1,\"of\":1,\"grounding_calls\":1},\"sentences\":[{\"id\":\"s0\",\"text\":\"What's this?\",\"span\":[0,12],\"routed\":true,\"request_type\":[\"information\"],\"into\":[\"t16\"],\"continuation\":null,\"also_uses\":[],\"ends\":null,\"adds\":true,\"know\":true,\"yesNo\":false,\"judged\":{\"request_type\":{\"information\":0.95,\"action\":0.18,\"stop_prev\":0.02,\"none\":0.36},\"earlier_or_new\":null,\"continuation\":null,\"context_anchor\":{\"referent\":0.37,\"here\":0.4,\"place:zone:lab-2f\":0.03,\"place:zone:kitchen-2f\":0,\"place:zone:stair-landing-2f\":0,\"place:zone:central-hall-2f\":0,\"place:zone:lab-hall-2f\":0,\"place:zone:south-hall-2f\":0,\"place:zone:west-hall-2f\":0,\"user\":0.01,\"world\":0,\"other\":0.19},\"also_uses\":{},\"answer_form\":0.06}}],\"themes\":[{\"id\":\"t16\",\"words\":\"What's this?\",\"about\":\"here\",\"referent\":null,\"items\":[],\"mods\":{},\"focus\":true,\"ended\":null,\"judged\":true,\"moved\":false,\"change\":\"new\",\"because\":[\"s0\"]}],\"mods\":[{\"id\":\"magenda\",\"name\":\"Agenda\",\"score\":0.03,\"state\":\"no\",\"serves\":[]},{\"id\":\"mbookcompanion\",\"name\":\"BookCompanion\",\"score\":0.02,\"state\":\"no\",\"serves\":[]},{\"id\":\"mfindmy\",\"name\":\"FindMy\",\"score\":0.15,\"state\":\"no\",\"serves\":[]},{\"id\":\"miotcontrol\",\"name\":\"IoTControl\",\"score\":0.16,\"state\":\"no\",\"serves\":[]},{\"id\":\"mlivecoach\",\"name\":\"LiveCoach\",\"score\":0.02,\"state\":\"no\",\"serves\":[]},{\"id\":\"mobjectstatus\",\"name\":\"ObjectStatus\",\"score\":0.14,\"state\":\"no\",\"serves\":[]},{\"id\":\"mreminder\",\"name\":\"Reminder\",\"score\":0.03,\"state\":\"no\",\"serves\":[]},{\"id\":\"msend\",\"name\":\"Send\",\"score\":0.03,\"state\":\"no\",\"serves\":[]},{\"id\":\"mstepguide\",\"name\":\"StepGuide\",\"score\":0.13,\"state\":\"no\",\"serves\":[]},{\"id\":\"mwayfinding\",\"name\":\"Wayfinding\",\"score\":0.15,\"state\":\"no\",\"serves\":[]},{\"id\":\"mweather\",\"name\":\"Weather\",\"score\":0.03,\"state\":\"no\",\"serves\":[]}],\"fills\":[],\"parts\":[],\"text\":{\"answers\":\"s0\",\"state\":\"not yet\",\"because\":[\"s0\"]},\"grounding\":{\"referent\":null,\"reference\":null}}",
+              "at": 705
+            }
+          ]
+        },
+        {
+          "rev": 3,
+          "at": 3.299,
+          "steps": [
+            {
+              "kind": "tool",
+              "tool": "view_context",
+              "text": "{\"places\":[\"North corridor · 2F\"],\"looking\":\"ATLAS labs booklet\",\"mods\":[\"Agenda\",\"BookCompanion\",\"FindMy\",\"IoTControl\",\"LiveCoach\",\"ObjectStatus\",\"Reminder\",\"Send\",\"StepGuide\",\"Wayfinding\",\"Weather\",\"WorldInfo\",\"LabInfo\"]}",
+              "at": 59
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_themes",
+              "text": "{\"routed\":[],\"themes\":[{\"id\":16,\"text\":\"What's this?\",\"about\":\"here\",\"focus\":true}],\"rejudged\":[],\"ended\":[]}",
+              "at": 81
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_request",
+              "text": "{\"referent\":null,\"reference\":\"standalone\",\"questions\":[{\"text\":\"What's this?\",\"about\":\"here\",\"know\":true,\"focus\":true}],\"yes_no\":false}",
+              "at": 107
+            },
+            {
+              "kind": "tool",
+              "tool": "view_grounding",
+              "text": "{\"looking\":\"ATLAS labs booklet\",\"score\":null,\"referent\":null,\"reference\":\"standalone\",\"questions\":[{\"text\":\"What's this?\",\"focus\":true,\"about\":\"North corridor · 2F\"}]}",
+              "at": 131
+            },
+            {
+              "kind": "tool",
+              "tool": "view_live",
+              "text": "{\"final\":false,\"pause\":true,\"shown\":[]}",
+              "at": 157
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_mods",
+              "text": "[]",
+              "at": 189
+            },
+            {
+              "kind": "tool",
+              "tool": "view_mods",
+              "text": "{\"options\":[[\"Agenda\",0.03],[\"BookCompanion\",0.02],[\"FindMy\",0.15],[\"IoTControl\",0.16],[\"LiveCoach\",0.02],[\"ObjectStatus\",0.14],[\"Reminder\",0.03],[\"Send\",0.03],[\"StepGuide\",0.13],[\"Wayfinding\",0.15],[\"Weather\",0.03]],\"skipped\":[\"WorldInfo\",\"LabInfo\"],\"chosen\":[]}",
+              "at": 205
+            },
+            {
+              "kind": "tool",
+              "tool": "view_context_info",
+              "text": "[{\"mod\":null,\"from\":[\"North corridor · 2F and the things in it\"],\"items\":[\"directory:2f\",\"Poster of Anastasia's Talk\",\"ATLAS labs booklet\"]}]",
+              "at": 221
+            },
+            {
+              "kind": "tool",
+              "tool": "view_text",
+              "text": "{\"mod\":null,\"use\":\"situated-text\",\"voice\":null}",
+              "at": 236
+            },
+            {
+              "kind": "tool",
+              "tool": "gemini_answer",
+              "text": "Started · gemini-3.5-flash-lite · minimal",
+              "at": 251
+            },
+            {
+              "kind": "tool",
+              "tool": "show_text",
+              "text": "Anastasia's ",
+              "at": 963
+            },
+            {
+              "kind": "tool",
+              "tool": "gemini_answer",
+              "text": "{\"elapsed_ms\":1021,\"first_text_ms\":824,\"streaming\":true,\"model\":\"gemini-3.5-flash-lite\",\"usage\":{\"total_tokens\":1211,\"total_input_tokens\":1139,\"total_output_tokens\":72,\"total_thought_tokens\":0}}",
+              "at": 1142
+            },
+            {
+              "kind": "tool",
+              "tool": "show_text",
+              "text": "Text stream complete",
+              "at": 1313
+            },
+            {
+              "kind": "tool",
+              "tool": "decisions",
+              "text": "{\"run\":{\"rev\":3,\"final\":false,\"pause\":true,\"routed\":0,\"of\":1,\"grounding_calls\":1},\"sentences\":[{\"id\":\"s0\",\"text\":\"What's this?\",\"span\":[0,12],\"routed\":false,\"request_type\":[\"information\"],\"into\":[\"t16\"],\"continuation\":null,\"also_uses\":[],\"ends\":null,\"adds\":true,\"know\":true,\"yesNo\":false,\"judged\":{\"request_type\":{\"information\":0.95,\"action\":0.18,\"stop_prev\":0.02,\"none\":0.36},\"earlier_or_new\":null,\"continuation\":null,\"context_anchor\":{\"referent\":0.37,\"here\":0.4,\"place:zone:lab-2f\":0.03,\"place:zone:kitchen-2f\":0,\"place:zone:stair-landing-2f\":0,\"place:zone:central-hall-2f\":0,\"place:zone:lab-hall-2f\":0,\"place:zone:south-hall-2f\":0,\"place:zone:west-hall-2f\":0,\"user\":0.01,\"world\":0,\"other\":0.19},\"also_uses\":{},\"answer_form\":0.06}}],\"themes\":[{\"id\":\"t16\",\"words\":\"What's this?\",\"about\":\"here\",\"referent\":null,\"items\":[],\"mods\":{},\"focus\":true,\"ended\":null,\"judged\":false,\"moved\":false,\"change\":null,\"because\":[]}],\"mods\":[{\"id\":\"magenda\",\"name\":\"Agenda\",\"score\":0.03,\"state\":\"no\",\"serves\":[]},{\"id\":\"mbookcompanion\",\"name\":\"BookCompanion\",\"score\":0.02,\"state\":\"no\",\"serves\":[]},{\"id\":\"mfindmy\",\"name\":\"FindMy\",\"score\":0.15,\"state\":\"no\",\"serves\":[]},{\"id\":\"miotcontrol\",\"name\":\"IoTControl\",\"score\":0.16,\"state\":\"no\",\"serves\":[]},{\"id\":\"mlivecoach\",\"name\":\"LiveCoach\",\"score\":0.02,\"state\":\"no\",\"serves\":[]},{\"id\":\"mobjectstatus\",\"name\":\"ObjectStatus\",\"score\":0.14,\"state\":\"no\",\"serves\":[]},{\"id\":\"mreminder\",\"name\":\"Reminder\",\"score\":0.03,\"state\":\"no\",\"serves\":[]},{\"id\":\"msend\",\"name\":\"Send\",\"score\":0.03,\"state\":\"no\",\"serves\":[]},{\"id\":\"mstepguide\",\"name\":\"StepGuide\",\"score\":0.13,\"state\":\"no\",\"serves\":[]},{\"id\":\"mwayfinding\",\"name\":\"Wayfinding\",\"score\":0.15,\"state\":\"no\",\"serves\":[]},{\"id\":\"mweather\",\"name\":\"Weather\",\"score\":0.03,\"state\":\"no\",\"serves\":[]}],\"fills\":[],\"parts\":[],\"text\":{\"answers\":\"s0\",\"state\":\"writing\",\"because\":[\"s0\"],\"title\":\"Anastasia's Talk Poster\",\"title_form\":\"a short title\"},\"grounding\":{\"referent\":null,\"reference\":null}}",
+              "at": 1499
+            }
+          ]
+        },
+        {
+          "rev": 4,
+          "at": 29.802,
+          "steps": [
+            {
+              "kind": "tool",
+              "tool": "view_context",
+              "text": "{\"places\":[\"North corridor · 2F\"],\"looking\":null,\"mods\":[\"Agenda\",\"BookCompanion\",\"FindMy\",\"IoTControl\",\"LiveCoach\",\"ObjectStatus\",\"Reminder\",\"Send\",\"StepGuide\",\"Wayfinding\",\"Weather\",\"WorldInfo\",\"LabInfo\"]}",
+              "at": 185
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_request_type",
+              "text": "Started",
+              "at": 201
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_request_type",
+              "text": "{\"elapsed_ms\":235,\"answers\":{\"request_type_information_s1\":{\"type\":\"noul\",\"noul\":0.97},\"request_type_action_s1\":{\"type\":\"noul\",\"noul\":0.52},\"request_type_stop_prev_s1\":{\"type\":\"noul\",\"noul\":0.02},\"request_type_none_s1\":{\"type\":\"noul\",\"noul\":0.38}},\"usage\":{\"input_tokens\":824,\"output_tokens\":85}}",
+              "at": 420
+            },
+            {
+              "kind": "tool",
+              "tool": "decision",
+              "text": "{\"engine\":\"jev\",\"stage\":\"modos_request_type\",\"elapsed_ms\":235}",
+              "at": 447
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_grounding",
+              "text": "Started",
+              "at": 469
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_grounding",
+              "text": "{\"elapsed_ms\":105,\"answers\":{\"earlier_or_new_s1\":{\"type\":\"choice\",\"choice\":\"new\",\"confidence\":0.16,\"probabilities\":{\"t16\":0.42,\"new\":0.58}},\"continuation_s1\":{\"type\":\"choice\",\"choice\":\"more\",\"confidence\":0.6,\"probabilities\":{\"more\":0.73,\"detail\":0.25,\"correct\":0.02}},\"also_uses_s1_t16\":{\"type\":\"noul\",\"noul\":0.23},\"context_anchor_s1\":{\"type\":\"choice\",\"choice\":\"other\",\"confidence\":0.43,\"probabilities\":{\"here\":0.47,\"place:zone:lab-2f\":0.02,\"place:zone:kitchen-2f\":0,\"place:zone:stair-landing-2f\":0,\"place:zone:central-hall-2f\":0,\"place:zone:lab-hall-2f\":0.01,\"place:zone:south-hall-2f\":0,\"place:zone:west-hall-2f\":0,\"user\":0.02,\"world\":0,\"other\":0.48}},\"answer_form_s1\":{\"type\":\"noul\",\"noul\":0.05}},\"usage\":{\"input_tokens\":1500,\"output_tokens\":277}}",
+              "at": 616
+            },
+            {
+              "kind": "tool",
+              "tool": "decision",
+              "text": "{\"engine\":\"jev\",\"stage\":\"modos_grounding\",\"elapsed_ms\":105}",
+              "at": 655
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_mod_need",
+              "text": "Started",
+              "at": 699
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_mod_need",
+              "text": "{\"elapsed_ms\":111,\"answers\":{\"mod_need_agenda__t17\":{\"type\":\"noul\",\"noul\":0.02},\"mod_need_bookcompanion__t17\":{\"type\":\"noul\",\"noul\":0.02},\"mod_need_findmy__t17\":{\"type\":\"noul\",\"noul\":0.06},\"mod_need_iotcontrol__t17\":{\"type\":\"noul\",\"noul\":0.02},\"mod_need_livecoach__t17\":{\"type\":\"noul\",\"noul\":0.02},\"mod_need_objectstatus__t17\":{\"type\":\"noul\",\"noul\":0.05},\"mod_need_reminder__t17\":{\"type\":\"noul\",\"noul\":0.03},\"mod_need_send__t17\":{\"type\":\"noul\",\"noul\":0.25},\"mod_need_stepguide__t17\":{\"type\":\"noul\",\"noul\":0.17},\"mod_need_wayfinding__t17\":{\"type\":\"noul\",\"noul\":0.57},\"mod_need_weather__t17\":{\"type\":\"noul\",\"noul\":0.02}},\"usage\":{\"input_tokens\":1644,\"output_tokens\":266}}",
+              "at": 732
+            },
+            {
+              "kind": "tool",
+              "tool": "decision",
+              "text": "{\"engine\":\"jev\",\"stage\":\"modos_mod_need\",\"elapsed_ms\":111}",
+              "at": 903
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_themes",
+              "text": "{\"routed\":[{\"text\":\"Uh, can you tell me how to.\",\"into\":[],\"refs\":[],\"adds\":true,\"know\":true,\"ends\":null}],\"themes\":[{\"id\":16,\"text\":\"What's this?\",\"about\":\"here\",\"focus\":false},{\"id\":17,\"text\":\"Uh, can you tell me how to.\",\"about\":\"other\",\"focus\":true}],\"rejudged\":[17],\"ended\":[]}",
+              "at": 927
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_request",
+              "text": "{\"referent\":null,\"reference\":\"standalone\",\"questions\":[{\"text\":\"What's this?\",\"about\":\"here\",\"know\":true,\"focus\":false},{\"text\":\"Uh, can you tell me how to.\",\"about\":\"other\",\"know\":true,\"focus\":true}],\"yes_no\":false}",
+              "at": 942
+            },
+            {
+              "kind": "tool",
+              "tool": "view_grounding",
+              "text": "{\"looking\":null,\"score\":null,\"referent\":null,\"reference\":\"standalone\",\"questions\":[{\"text\":\"What's this?\",\"focus\":false,\"about\":\"North corridor · 2F\"},{\"text\":\"Uh, can you tell me how to.\",\"focus\":true,\"about\":\"something else\"}]}",
+              "at": 957
+            },
+            {
+              "kind": "tool",
+              "tool": "view_live",
+              "text": "{\"final\":false,\"pause\":false,\"shown\":[]}",
+              "at": 972
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_mods",
+              "text": "[]",
+              "at": 987
+            },
+            {
+              "kind": "tool",
+              "tool": "view_mods",
+              "text": "{\"options\":[[\"Agenda\",0.03],[\"BookCompanion\",0.02],[\"FindMy\",0.15],[\"IoTControl\",0.16],[\"LiveCoach\",0.02],[\"ObjectStatus\",0.14],[\"Reminder\",0.03],[\"Send\",0.25],[\"StepGuide\",0.17],[\"Wayfinding\",0.57],[\"Weather\",0.03]],\"skipped\":[\"WorldInfo\",\"LabInfo\"],\"chosen\":[]}",
+              "at": 1001
+            },
+            {
+              "kind": "tool",
+              "tool": "view_context_info",
+              "text": "[{\"mod\":null,\"from\":[\"North corridor · 2F and the things in it\"],\"items\":[\"directory:2f\",\"Poster of Anastasia's Talk\",\"ATLAS labs booklet\"]}]",
+              "at": 1016
+            },
+            {
+              "kind": "tool",
+              "tool": "view_text",
+              "text": "{\"mod\":null,\"use\":\"situated-text\",\"voice\":null}",
+              "at": 1047
+            },
+            {
+              "kind": "tool",
+              "tool": "view_live",
+              "text": "{\"text\":\"dimmed: it no longer answers what is asked\"}",
+              "at": 1063
+            },
+            {
+              "kind": "tool",
+              "tool": "decisions",
+              "text": "{\"run\":{\"rev\":4,\"final\":false,\"pause\":false,\"routed\":1,\"of\":2,\"grounding_calls\":1},\"sentences\":[{\"id\":\"s0\",\"text\":\"What's this?\",\"span\":[0,12],\"routed\":false,\"request_type\":[\"information\"],\"into\":[\"t16\"],\"continuation\":null,\"also_uses\":[],\"ends\":null,\"adds\":true,\"know\":true,\"yesNo\":false,\"judged\":{\"request_type\":{\"information\":0.95,\"action\":0.18,\"stop_prev\":0.02,\"none\":0.36},\"earlier_or_new\":null,\"continuation\":null,\"context_anchor\":{\"referent\":0.37,\"here\":0.4,\"place:zone:lab-2f\":0.03,\"place:zone:kitchen-2f\":0,\"place:zone:stair-landing-2f\":0,\"place:zone:central-hall-2f\":0,\"place:zone:lab-hall-2f\":0,\"place:zone:south-hall-2f\":0,\"place:zone:west-hall-2f\":0,\"user\":0.01,\"world\":0,\"other\":0.19},\"also_uses\":{},\"answer_form\":0.06}},{\"id\":\"s1\",\"text\":\"Uh, can you tell me how to.\",\"span\":[13,40],\"routed\":true,\"request_type\":[\"information\",\"action\"],\"into\":[\"t17\"],\"continuation\":null,\"also_uses\":[],\"ends\":null,\"adds\":true,\"know\":true,\"yesNo\":false,\"judged\":{\"request_type\":{\"information\":0.97,\"action\":0.52,\"stop_prev\":0.02,\"none\":0.38},\"earlier_or_new\":{\"t16\":0.42,\"new\":0.58},\"continuation\":{\"more\":0.73,\"detail\":0.25,\"correct\":0.02},\"context_anchor\":{\"here\":0.47,\"place:zone:lab-2f\":0.02,\"place:zone:kitchen-2f\":0,\"place:zone:stair-landing-2f\":0,\"place:zone:central-hall-2f\":0,\"place:zone:lab-hall-2f\":0.01,\"place:zone:south-hall-2f\":0,\"place:zone:west-hall-2f\":0,\"user\":0.02,\"world\":0,\"other\":0.48},\"also_uses\":{\"t16\":0.23},\"answer_form\":0.05}}],\"themes\":[{\"id\":\"t16\",\"words\":\"What's this?\",\"about\":\"here\",\"referent\":null,\"items\":[],\"mods\":{},\"focus\":false,\"ended\":null,\"judged\":false,\"moved\":false,\"change\":null,\"because\":[]},{\"id\":\"t17\",\"words\":\"Uh, can you tell me how to.\",\"about\":\"other\",\"referent\":null,\"items\":[],\"mods\":{\"wayfinding\":0.57},\"focus\":true,\"ended\":null,\"judged\":true,\"moved\":false,\"change\":\"new\",\"because\":[\"s1\"]}],\"mods\":[{\"id\":\"magenda\",\"name\":\"Agenda\",\"score\":0.03,\"state\":\"no\",\"serves\":[]},{\"id\":\"mbookcompanion\",\"name\":\"BookCompanion\",\"score\":0.02,\"state\":\"no\",\"serves\":[]},{\"id\":\"mfindmy\",\"name\":\"FindMy\",\"score\":0.15,\"state\":\"no\",\"serves\":[]},{\"id\":\"miotcontrol\",\"name\":\"IoTControl\",\"score\":0.16,\"state\":\"no\",\"serves\":[]},{\"id\":\"mlivecoach\",\"name\":\"LiveCoach\",\"score\":0.02,\"state\":\"no\",\"serves\":[]},{\"id\":\"mobjectstatus\",\"name\":\"ObjectStatus\",\"score\":0.14,\"state\":\"no\",\"serves\":[]},{\"id\":\"mreminder\",\"name\":\"Reminder\",\"score\":0.03,\"state\":\"no\",\"serves\":[]},{\"id\":\"msend\",\"name\":\"Send\",\"score\":0.25,\"state\":\"no\",\"serves\":[]},{\"id\":\"mstepguide\",\"name\":\"StepGuide\",\"score\":0.17,\"state\":\"no\",\"serves\":[]},{\"id\":\"mwayfinding\",\"name\":\"Wayfinding\",\"score\":0.57,\"state\":\"no\",\"serves\":[\"t17\"]},{\"id\":\"mweather\",\"name\":\"Weather\",\"score\":0.03,\"state\":\"no\",\"serves\":[]}],\"fills\":[],\"parts\":[],\"text\":{\"answers\":\"s1\",\"state\":\"dimmed\",\"because\":[\"s1\"]},\"grounding\":{\"referent\":null,\"reference\":null}}",
+              "at": 1077
+            }
+          ]
+        },
+        {
+          "rev": 5,
+          "at": 31.433,
+          "steps": [
+            {
+              "kind": "tool",
+              "tool": "view_context",
+              "text": "{\"places\":[\"North corridor · 2F\"],\"looking\":null,\"mods\":[\"Agenda\",\"BookCompanion\",\"FindMy\",\"IoTControl\",\"LiveCoach\",\"ObjectStatus\",\"Reminder\",\"Send\",\"StepGuide\",\"Wayfinding\",\"Weather\",\"WorldInfo\",\"LabInfo\"]}",
+              "at": 38
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_request_type",
+              "text": "Started",
+              "at": 53
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_request_type",
+              "text": "{\"elapsed_ms\":142,\"answers\":{\"request_type_information_s1\":{\"type\":\"noul\",\"noul\":0.98},\"request_type_action_s1\":{\"type\":\"noul\",\"noul\":0.51},\"request_type_stop_prev_s1\":{\"type\":\"noul\",\"noul\":0.02},\"request_type_none_s1\":{\"type\":\"noul\",\"noul\":0.18}},\"usage\":{\"input_tokens\":834,\"output_tokens\":85}}",
+              "at": 180
+            },
+            {
+              "kind": "tool",
+              "tool": "decision",
+              "text": "{\"engine\":\"jev\",\"stage\":\"modos_request_type\",\"elapsed_ms\":142}",
+              "at": 199
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_grounding",
+              "text": "Started",
+              "at": 215
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_grounding",
+              "text": "{\"elapsed_ms\":115,\"answers\":{\"earlier_or_new_s1\":{\"type\":\"choice\",\"choice\":\"new\",\"confidence\":0.4,\"probabilities\":{\"t16\":0.3,\"new\":0.7}},\"continuation_s1\":{\"type\":\"choice\",\"choice\":\"more\",\"confidence\":0.62,\"probabilities\":{\"more\":0.75,\"detail\":0.21,\"correct\":0.04}},\"also_uses_s1_t16\":{\"type\":\"noul\",\"noul\":0.16},\"context_anchor_s1\":{\"type\":\"choice\",\"choice\":\"other\",\"confidence\":0.69,\"probabilities\":{\"here\":0.19,\"place:zone:lab-2f\":0.06,\"place:zone:kitchen-2f\":0,\"place:zone:stair-landing-2f\":0,\"place:zone:central-hall-2f\":0.01,\"place:zone:lab-hall-2f\":0.01,\"place:zone:south-hall-2f\":0.01,\"place:zone:west-hall-2f\":0,\"user\":0,\"world\":0,\"other\":0.72}},\"answer_form_s1\":{\"type\":\"noul\",\"noul\":0.06}},\"usage\":{\"input_tokens\":1512,\"output_tokens\":277}}",
+              "at": 295
+            },
+            {
+              "kind": "tool",
+              "tool": "decision",
+              "text": "{\"engine\":\"jev\",\"stage\":\"modos_grounding\",\"elapsed_ms\":116}",
+              "at": 311
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_mod_need",
+              "text": "Started",
+              "at": 327
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_mod_need",
+              "text": "{\"elapsed_ms\":116,\"answers\":{\"mod_need_agenda__t17\":{\"type\":\"noul\",\"noul\":0.02},\"mod_need_bookcompanion__t17\":{\"type\":\"noul\",\"noul\":0.01},\"mod_need_findmy__t17\":{\"type\":\"noul\",\"noul\":0.04},\"mod_need_iotcontrol__t17\":{\"type\":\"noul\",\"noul\":0.02},\"mod_need_livecoach__t17\":{\"type\":\"noul\",\"noul\":0.02},\"mod_need_objectstatus__t17\":{\"type\":\"noul\",\"noul\":0.04},\"mod_need_reminder__t17\":{\"type\":\"noul\",\"noul\":0.02},\"mod_need_send__t17\":{\"type\":\"noul\",\"noul\":0.07},\"mod_need_stepguide__t17\":{\"type\":\"noul\",\"noul\":0.1},\"mod_need_wayfinding__t17\":{\"type\":\"noul\",\"noul\":0.87},\"mod_need_weather__t17\":{\"type\":\"noul\",\"noul\":0.01}},\"usage\":{\"input_tokens\":1648,\"output_tokens\":266}}",
+              "at": 413
+            },
+            {
+              "kind": "tool",
+              "tool": "decision",
+              "text": "{\"engine\":\"jev\",\"stage\":\"modos_mod_need\",\"elapsed_ms\":117}",
+              "at": 440
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_themes",
+              "text": "{\"routed\":[{\"text\":\"Uh, can you tell me how to get to.\",\"into\":[],\"refs\":[],\"adds\":true,\"know\":true,\"ends\":null}],\"themes\":[{\"id\":16,\"text\":\"What's this?\",\"about\":\"here\",\"focus\":false},{\"id\":17,\"text\":\"Uh, can you tell me how to get to.\",\"about\":\"other\",\"focus\":true}],\"rejudged\":[17],\"ended\":[]}",
+              "at": 459
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_request",
+              "text": "{\"referent\":null,\"reference\":\"standalone\",\"questions\":[{\"text\":\"What's this?\",\"about\":\"here\",\"know\":true,\"focus\":false},{\"text\":\"Uh, can you tell me how to get to.\",\"about\":\"other\",\"know\":true,\"focus\":true}],\"yes_no\":false}",
+              "at": 475
+            },
+            {
+              "kind": "tool",
+              "tool": "view_grounding",
+              "text": "{\"looking\":null,\"score\":null,\"referent\":null,\"reference\":\"standalone\",\"questions\":[{\"text\":\"What's this?\",\"focus\":false,\"about\":\"North corridor · 2F\"},{\"text\":\"Uh, can you tell me how to get to.\",\"focus\":true,\"about\":\"something else\"}]}",
+              "at": 494
+            },
+            {
+              "kind": "tool",
+              "tool": "view_live",
+              "text": "{\"final\":false,\"pause\":false,\"shown\":[\"wayfinding\"]}",
+              "at": 522
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_mods",
+              "text": "[[\"wayfinding\",0.87]]",
+              "at": 545
+            },
+            {
+              "kind": "tool",
+              "tool": "view_mods",
+              "text": "{\"options\":[[\"Agenda\",0.03],[\"BookCompanion\",0.02],[\"FindMy\",0.15],[\"IoTControl\",0.16],[\"LiveCoach\",0.02],[\"ObjectStatus\",0.14],[\"Reminder\",0.03],[\"Send\",0.07],[\"StepGuide\",0.13],[\"Wayfinding\",0.87],[\"Weather\",0.03]],\"skipped\":[\"WorldInfo\",\"LabInfo\"],\"chosen\":[\"Wayfinding\"]}",
+              "at": 712
+            },
+            {
+              "kind": "tool",
+              "tool": "view_context_info",
+              "text": "[{\"mod\":\"Wayfinding\",\"from\":[\"8 places\"],\"items\":[\"directory:2f\",\"Programmable Reality Lab\",\"PRL research theme\",\"PRL philosophy\"]}]",
+              "at": 872
+            },
+            {
+              "kind": "tool",
+              "tool": "view_text",
+              "text": "{\"mod\":\"Wayfinding\",\"use\":\"situated-text\",\"voice\":null}",
+              "at": 925
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_fill_wayfinding",
+              "text": "Started",
+              "at": 944
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_fill_wayfinding",
+              "text": "{\"elapsed_ms\":110,\"answers\":{\"place\":{\"type\":\"choice\",\"choice\":\"p0\",\"confidence\":0.79,\"probabilities\":{\"none\":0.15,\"p0\":0.82,\"p1\":0,\"p2\":0,\"p3\":0.01,\"p4\":0.02,\"p5\":0,\"p6\":0}}},\"usage\":{\"input_tokens\":752,\"output_tokens\":81}}",
+              "at": 970
+            },
+            {
+              "kind": "tool",
+              "tool": "decision",
+              "text": "{\"engine\":\"jev\",\"stage\":\"modos_fill_wayfinding\",\"elapsed_ms\":110}",
+              "at": 1115
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_fill",
+              "text": "{\"mod\":\"wayfinding\",\"selection\":{\"place\":{\"kind\":\"place\",\"entity\":\"zone:lab-2f\"}}}",
+              "at": 1130
+            },
+            {
+              "kind": "tool",
+              "tool": "view_fill",
+              "text": "{\"mod\":\"Wayfinding\",\"selectors\":[{\"name\":\"place\",\"options\":[[\"Lab · 2F\",0.82],[\"none\",0.15],[\"Lab corridor · 2F\",0.02],[\"Central corridor · 2F\",0.01],[\"Kitchen · 2F\",0],[\"Stair landing · 2F\",0]],\"chosen\":\"Lab · 2F\"}]}",
+              "at": 1148
+            },
+            {
+              "kind": "tool",
+              "tool": "view_compose",
+              "text": "{\"mod\":\"Wayfinding\",\"parts\":[{\"slot\":\"door\",\"use\":\"highlight\",\"kind\":\"highlight\"},{\"slot\":\"direction\",\"use\":\"guidance\",\"kind\":\"highlight\"},{\"slot\":\"sign\",\"use\":\"label\",\"kind\":\"highlight\"}]}",
+              "at": 1164
+            },
+            {
+              "kind": "tool",
+              "tool": "show_ui",
+              "text": "UI ready",
+              "at": 1179
+            },
+            {
+              "kind": "tool",
+              "tool": "view_live",
+              "text": "{\"kept\":[],\"updated\":[\"highlight:wayfinding\"]}",
+              "at": 1194
+            },
+            {
+              "kind": "tool",
+              "tool": "decisions",
+              "text": "{\"run\":{\"rev\":5,\"final\":false,\"pause\":false,\"routed\":1,\"of\":2,\"grounding_calls\":1},\"sentences\":[{\"id\":\"s0\",\"text\":\"What's this?\",\"span\":[0,12],\"routed\":false,\"request_type\":[\"information\"],\"into\":[\"t16\"],\"continuation\":null,\"also_uses\":[],\"ends\":null,\"adds\":true,\"know\":true,\"yesNo\":false,\"judged\":{\"request_type\":{\"information\":0.95,\"action\":0.18,\"stop_prev\":0.02,\"none\":0.36},\"earlier_or_new\":null,\"continuation\":null,\"context_anchor\":{\"referent\":0.37,\"here\":0.4,\"place:zone:lab-2f\":0.03,\"place:zone:kitchen-2f\":0,\"place:zone:stair-landing-2f\":0,\"place:zone:central-hall-2f\":0,\"place:zone:lab-hall-2f\":0,\"place:zone:south-hall-2f\":0,\"place:zone:west-hall-2f\":0,\"user\":0.01,\"world\":0,\"other\":0.19},\"also_uses\":{},\"answer_form\":0.06}},{\"id\":\"s1\",\"text\":\"Uh, can you tell me how to get to.\",\"span\":[13,47],\"routed\":true,\"request_type\":[\"information\",\"action\"],\"into\":[\"t17\"],\"continuation\":null,\"also_uses\":[],\"ends\":null,\"adds\":true,\"know\":true,\"yesNo\":false,\"judged\":{\"request_type\":{\"information\":0.98,\"action\":0.51,\"stop_prev\":0.02,\"none\":0.18},\"earlier_or_new\":{\"t16\":0.3,\"new\":0.7},\"continuation\":{\"more\":0.75,\"detail\":0.21,\"correct\":0.04},\"context_anchor\":{\"here\":0.19,\"place:zone:lab-2f\":0.06,\"place:zone:kitchen-2f\":0,\"place:zone:stair-landing-2f\":0,\"place:zone:central-hall-2f\":0.01,\"place:zone:lab-hall-2f\":0.01,\"place:zone:south-hall-2f\":0.01,\"place:zone:west-hall-2f\":0,\"user\":0,\"world\":0,\"other\":0.72},\"also_uses\":{\"t16\":0.16},\"answer_form\":0.06}}],\"themes\":[{\"id\":\"t16\",\"words\":\"What's this?\",\"about\":\"here\",\"referent\":null,\"items\":[],\"mods\":{},\"focus\":false,\"ended\":null,\"judged\":false,\"moved\":false,\"change\":null,\"because\":[]},{\"id\":\"t17\",\"words\":\"Uh, can you tell me how to get to.\",\"about\":\"other\",\"referent\":null,\"items\":[],\"mods\":{\"wayfinding\":0.87},\"focus\":true,\"ended\":null,\"judged\":true,\"moved\":false,\"change\":\"new\",\"because\":[\"s1\"]}],\"mods\":[{\"id\":\"magenda\",\"name\":\"Agenda\",\"score\":0.03,\"state\":\"no\",\"serves\":[]},{\"id\":\"mbookcompanion\",\"name\":\"BookCompanion\",\"score\":0.02,\"state\":\"no\",\"serves\":[]},{\"id\":\"mfindmy\",\"name\":\"FindMy\",\"score\":0.15,\"state\":\"no\",\"serves\":[]},{\"id\":\"miotcontrol\",\"name\":\"IoTControl\",\"score\":0.16,\"state\":\"no\",\"serves\":[]},{\"id\":\"mlivecoach\",\"name\":\"LiveCoach\",\"score\":0.02,\"state\":\"no\",\"serves\":[]},{\"id\":\"mobjectstatus\",\"name\":\"ObjectStatus\",\"score\":0.14,\"state\":\"no\",\"serves\":[]},{\"id\":\"mreminder\",\"name\":\"Reminder\",\"score\":0.03,\"state\":\"no\",\"serves\":[]},{\"id\":\"msend\",\"name\":\"Send\",\"score\":0.07,\"state\":\"no\",\"serves\":[]},{\"id\":\"mstepguide\",\"name\":\"StepGuide\",\"score\":0.13,\"state\":\"no\",\"serves\":[]},{\"id\":\"mwayfinding\",\"name\":\"Wayfinding\",\"score\":0.87,\"state\":\"came\",\"serves\":[\"t17\"]},{\"id\":\"mweather\",\"name\":\"Weather\",\"score\":0.03,\"state\":\"no\",\"serves\":[]}],\"fills\":[{\"id\":\"fwayfinding\",\"mod\":\"mwayfinding\",\"answers\":[\"t17\"],\"context\":[],\"reused\":false,\"kept\":[],\"selectors\":[{\"name\":\"place\",\"options\":[[\"Lab · 2F\",0.82],[\"none\",0.15],[\"Lab corridor · 2F\",0.02],[\"Central corridor · 2F\",0.01],[\"Kitchen · 2F\",0],[\"Stair landing · 2F\",0]],\"chosen\":\"Lab · 2F\"}],\"because\":[\"t17\"]}],\"parts\":[{\"id\":\"phighlight:wayfinding\",\"mod\":\"mwayfinding\",\"change\":\"new\",\"because\":[\"fwayfinding\"]}],\"text\":{\"answers\":\"s1\",\"state\":\"dimmed\",\"because\":[\"s1\"]},\"grounding\":{\"referent\":null,\"reference\":null}}",
+              "at": 1209
+            }
+          ]
+        },
+        {
+          "rev": 8,
+          "at": 33.058,
+          "steps": [
+            {
+              "kind": "tool",
+              "tool": "view_context",
+              "text": "{\"places\":[\"North corridor · 2F\"],\"looking\":null,\"mods\":[\"Agenda\",\"BookCompanion\",\"FindMy\",\"IoTControl\",\"LiveCoach\",\"ObjectStatus\",\"Reminder\",\"Send\",\"StepGuide\",\"Wayfinding\",\"Weather\",\"WorldInfo\",\"LabInfo\"]}",
+              "at": 51
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_request_type",
+              "text": "Started",
+              "at": 68
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_request_type",
+              "text": "{\"elapsed_ms\":101,\"answers\":{\"request_type_information_s1\":{\"type\":\"noul\",\"noul\":0.99},\"request_type_action_s1\":{\"type\":\"noul\",\"noul\":0.56},\"request_type_stop_prev_s1\":{\"type\":\"noul\",\"noul\":0.03},\"request_type_none_s1\":{\"type\":\"noul\",\"noul\":0.15}},\"usage\":{\"input_tokens\":859,\"output_tokens\":85}}",
+              "at": 151
+            },
+            {
+              "kind": "tool",
+              "tool": "decision",
+              "text": "{\"engine\":\"jev\",\"stage\":\"modos_request_type\",\"elapsed_ms\":101}",
+              "at": 167
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_grounding",
+              "text": "Started",
+              "at": 181
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_grounding",
+              "text": "{\"elapsed_ms\":102,\"answers\":{\"earlier_or_new_s1\":{\"type\":\"choice\",\"choice\":\"new\",\"confidence\":0.6,\"probabilities\":{\"t16\":0.2,\"new\":0.8}},\"continuation_s1\":{\"type\":\"choice\",\"choice\":\"more\",\"confidence\":0.13,\"probabilities\":{\"more\":0.42,\"detail\":0.28,\"correct\":0.3}},\"also_uses_s1_t16\":{\"type\":\"noul\",\"noul\":0.15},\"context_anchor_s1\":{\"type\":\"choice\",\"choice\":\"other\",\"confidence\":0.78,\"probabilities\":{\"here\":0.08,\"place:zone:lab-2f\":0.11,\"place:zone:kitchen-2f\":0,\"place:zone:stair-landing-2f\":0,\"place:zone:central-hall-2f\":0,\"place:zone:lab-hall-2f\":0.01,\"place:zone:south-hall-2f\":0,\"place:zone:west-hall-2f\":0,\"user\":0,\"world\":0,\"other\":0.8}},\"answer_form_s1\":{\"type\":\"noul\",\"noul\":0.06}},\"usage\":{\"input_tokens\":1542,\"output_tokens\":277}}",
+              "at": 253
+            },
+            {
+              "kind": "tool",
+              "tool": "decision",
+              "text": "{\"engine\":\"jev\",\"stage\":\"modos_grounding\",\"elapsed_ms\":102}",
+              "at": 269
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_mod_need",
+              "text": "Started",
+              "at": 283
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_mod_need",
+              "text": "{\"elapsed_ms\":121,\"answers\":{\"mod_need_agenda__t17\":{\"type\":\"noul\",\"noul\":0.01},\"mod_need_bookcompanion__t17\":{\"type\":\"noul\",\"noul\":0.01},\"mod_need_findmy__t17\":{\"type\":\"noul\",\"noul\":0.03},\"mod_need_iotcontrol__t17\":{\"type\":\"noul\",\"noul\":0.01},\"mod_need_livecoach__t17\":{\"type\":\"noul\",\"noul\":0.01},\"mod_need_objectstatus__t17\":{\"type\":\"noul\",\"noul\":0.03},\"mod_need_reminder__t17\":{\"type\":\"noul\",\"noul\":0.02},\"mod_need_send__t17\":{\"type\":\"noul\",\"noul\":0.04},\"mod_need_stepguide__t17\":{\"type\":\"noul\",\"noul\":0.13},\"mod_need_wayfinding__t17\":{\"type\":\"noul\",\"noul\":0.97},\"mod_need_weather__t17\":{\"type\":\"noul\",\"noul\":0.01}},\"usage\":{\"input_tokens\":1658,\"output_tokens\":266}}",
+              "at": 375
+            },
+            {
+              "kind": "tool",
+              "tool": "decision",
+              "text": "{\"engine\":\"jev\",\"stage\":\"modos_mod_need\",\"elapsed_ms\":122}",
+              "at": 405
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_themes",
+              "text": "{\"routed\":[{\"text\":\"Uh, can you tell me how to get to the PRL from her\",\"into\":[],\"refs\":[],\"adds\":true,\"know\":true,\"ends\":null}],\"themes\":[{\"id\":16,\"text\":\"What's this?\",\"about\":\"here\",\"focus\":false},{\"id\":17,\"text\":\"…, can you tell me how to get to the PRL from here?\",\"about\":\"other\",\"focus\":true}],\"rejudged\":[17],\"ended\":[]}",
+              "at": 421
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_request",
+              "text": "{\"referent\":null,\"reference\":\"standalone\",\"questions\":[{\"text\":\"What's this?\",\"about\":\"here\",\"know\":true,\"focus\":false},{\"text\":\"Uh, can you tell me how to get to the PRL from here?\",\"about\":\"other\",\"know\":true,\"focus\":true}],\"yes_no\":false}",
+              "at": 438
+            },
+            {
+              "kind": "tool",
+              "tool": "view_grounding",
+              "text": "{\"looking\":null,\"score\":null,\"referent\":null,\"reference\":\"standalone\",\"questions\":[{\"text\":\"What's this?\",\"focus\":false,\"about\":\"North corridor · 2F\"},{\"text\":\"Uh, can you tell me how to get to the PRL from here?\",\"focus\":true,\"about\":\"something else\"}]}",
+              "at": 454
+            },
+            {
+              "kind": "tool",
+              "tool": "view_live",
+              "text": "{\"final\":false,\"pause\":false,\"shown\":[\"wayfinding\"]}",
+              "at": 471
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_mods",
+              "text": "[[\"wayfinding\",0.97]]",
+              "at": 486
+            },
+            {
+              "kind": "tool",
+              "tool": "view_mods",
+              "text": "{\"options\":[[\"Agenda\",0.03],[\"BookCompanion\",0.02],[\"FindMy\",0.15],[\"IoTControl\",0.16],[\"LiveCoach\",0.02],[\"ObjectStatus\",0.14],[\"Reminder\",0.03],[\"Send\",0.04],[\"StepGuide\",0.13],[\"Wayfinding\",0.97],[\"Weather\",0.03]],\"skipped\":[\"WorldInfo\",\"LabInfo\"],\"chosen\":[\"Wayfinding\"]}",
+              "at": 528
+            },
+            {
+              "kind": "tool",
+              "tool": "view_context_info",
+              "text": "[{\"mod\":\"Wayfinding\",\"from\":[\"8 places\"],\"items\":[\"directory:2f\",\"Programmable Reality Lab\",\"PRL research theme\",\"PRL philosophy\"]}]",
+              "at": 560
+            },
+            {
+              "kind": "tool",
+              "tool": "view_text",
+              "text": "{\"mod\":\"Wayfinding\",\"use\":\"situated-text\",\"voice\":null}",
+              "at": 575
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_fill_wayfinding",
+              "text": "Started",
+              "at": 590
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_fill_wayfinding",
+              "text": "{\"elapsed_ms\":103,\"answers\":{\"place\":{\"type\":\"choice\",\"choice\":\"p0\",\"confidence\":0.82,\"probabilities\":{\"none\":0,\"p0\":0.84,\"p1\":0,\"p2\":0,\"p3\":0,\"p4\":0.16,\"p5\":0,\"p6\":0}}},\"usage\":{\"input_tokens\":757,\"output_tokens\":81}}",
+              "at": 605
+            },
+            {
+              "kind": "tool",
+              "tool": "decision",
+              "text": "{\"engine\":\"jev\",\"stage\":\"modos_fill_wayfinding\",\"elapsed_ms\":103}",
+              "at": 620
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_fill",
+              "text": "{\"mod\":\"wayfinding\",\"selection\":{\"place\":{\"kind\":\"place\",\"entity\":\"zone:lab-2f\"}}}",
+              "at": 635
+            },
+            {
+              "kind": "tool",
+              "tool": "view_fill",
+              "text": "{\"mod\":\"Wayfinding\",\"selectors\":[{\"name\":\"place\",\"options\":[[\"Lab · 2F\",0.84],[\"Lab corridor · 2F\",0.16],[\"none\",0],[\"Kitchen · 2F\",0],[\"Stair landing · 2F\",0],[\"Central corridor · 2F\",0]],\"chosen\":\"Lab · 2F\"}]}",
+              "at": 651
+            },
+            {
+              "kind": "tool",
+              "tool": "view_compose",
+              "text": "{\"mod\":\"Wayfinding\",\"parts\":[{\"slot\":\"door\",\"use\":\"highlight\",\"kind\":\"highlight\"},{\"slot\":\"direction\",\"use\":\"guidance\",\"kind\":\"highlight\"},{\"slot\":\"sign\",\"use\":\"label\",\"kind\":\"highlight\"}]}",
+              "at": 666
+            },
+            {
+              "kind": "tool",
+              "tool": "view_live",
+              "text": "{\"kept\":[\"highlight:wayfinding\"],\"updated\":[]}",
+              "at": 681
+            },
+            {
+              "kind": "tool",
+              "tool": "decisions",
+              "text": "{\"run\":{\"rev\":8,\"final\":false,\"pause\":false,\"routed\":1,\"of\":2,\"grounding_calls\":1},\"sentences\":[{\"id\":\"s0\",\"text\":\"What's this?\",\"span\":[0,12],\"routed\":false,\"request_type\":[\"information\"],\"into\":[\"t16\"],\"continuation\":null,\"also_uses\":[],\"ends\":null,\"adds\":true,\"know\":true,\"yesNo\":false,\"judged\":{\"request_type\":{\"information\":0.95,\"action\":0.18,\"stop_prev\":0.02,\"none\":0.36},\"earlier_or_new\":null,\"continuation\":null,\"context_anchor\":{\"referent\":0.37,\"here\":0.4,\"place:zone:lab-2f\":0.03,\"place:zone:kitchen-2f\":0,\"place:zone:stair-landing-2f\":0,\"place:zone:central-hall-2f\":0,\"place:zone:lab-hall-2f\":0,\"place:zone:south-hall-2f\":0,\"place:zone:west-hall-2f\":0,\"user\":0.01,\"world\":0,\"other\":0.19},\"also_uses\":{},\"answer_form\":0.06}},{\"id\":\"s1\",\"text\":\"Uh, can you tell me how to get to the PRL from here?\",\"span\":[13,65],\"routed\":true,\"request_type\":[\"information\",\"action\"],\"into\":[\"t17\"],\"continuation\":null,\"also_uses\":[],\"ends\":null,\"adds\":true,\"know\":true,\"yesNo\":false,\"judged\":{\"request_type\":{\"information\":0.99,\"action\":0.56,\"stop_prev\":0.03,\"none\":0.15},\"earlier_or_new\":{\"t16\":0.2,\"new\":0.8},\"continuation\":{\"more\":0.42,\"detail\":0.28,\"correct\":0.3},\"context_anchor\":{\"here\":0.08,\"place:zone:lab-2f\":0.11,\"place:zone:kitchen-2f\":0,\"place:zone:stair-landing-2f\":0,\"place:zone:central-hall-2f\":0,\"place:zone:lab-hall-2f\":0.01,\"place:zone:south-hall-2f\":0,\"place:zone:west-hall-2f\":0,\"user\":0,\"world\":0,\"other\":0.8},\"also_uses\":{\"t16\":0.15},\"answer_form\":0.06}}],\"themes\":[{\"id\":\"t16\",\"words\":\"What's this?\",\"about\":\"here\",\"referent\":null,\"items\":[],\"mods\":{},\"focus\":false,\"ended\":null,\"judged\":false,\"moved\":false,\"change\":null,\"because\":[]},{\"id\":\"t17\",\"words\":\"Uh, can you tell me how to get to the PRL from here?\",\"about\":\"other\",\"referent\":null,\"items\":[],\"mods\":{\"wayfinding\":0.97},\"focus\":true,\"ended\":null,\"judged\":true,\"moved\":false,\"change\":\"new\",\"because\":[\"s1\"]}],\"mods\":[{\"id\":\"magenda\",\"name\":\"Agenda\",\"score\":0.03,\"state\":\"no\",\"serves\":[]},{\"id\":\"mbookcompanion\",\"name\":\"BookCompanion\",\"score\":0.02,\"state\":\"no\",\"serves\":[]},{\"id\":\"mfindmy\",\"name\":\"FindMy\",\"score\":0.15,\"state\":\"no\",\"serves\":[]},{\"id\":\"miotcontrol\",\"name\":\"IoTControl\",\"score\":0.16,\"state\":\"no\",\"serves\":[]},{\"id\":\"mlivecoach\",\"name\":\"LiveCoach\",\"score\":0.02,\"state\":\"no\",\"serves\":[]},{\"id\":\"mobjectstatus\",\"name\":\"ObjectStatus\",\"score\":0.14,\"state\":\"no\",\"serves\":[]},{\"id\":\"mreminder\",\"name\":\"Reminder\",\"score\":0.03,\"state\":\"no\",\"serves\":[]},{\"id\":\"msend\",\"name\":\"Send\",\"score\":0.04,\"state\":\"no\",\"serves\":[]},{\"id\":\"mstepguide\",\"name\":\"StepGuide\",\"score\":0.13,\"state\":\"no\",\"serves\":[]},{\"id\":\"mwayfinding\",\"name\":\"Wayfinding\",\"score\":0.97,\"state\":\"stays\",\"serves\":[\"t17\"]},{\"id\":\"mweather\",\"name\":\"Weather\",\"score\":0.03,\"state\":\"no\",\"serves\":[]}],\"fills\":[{\"id\":\"fwayfinding\",\"mod\":\"mwayfinding\",\"answers\":[\"t17\"],\"context\":[],\"reused\":false,\"kept\":[],\"selectors\":[{\"name\":\"place\",\"options\":[[\"Lab · 2F\",0.84],[\"Lab corridor · 2F\",0.16],[\"none\",0],[\"Kitchen · 2F\",0],[\"Stair landing · 2F\",0],[\"Central corridor · 2F\",0]],\"chosen\":\"Lab · 2F\"}],\"because\":[\"t17\"]}],\"parts\":[{\"id\":\"phighlight:wayfinding\",\"mod\":\"mwayfinding\",\"change\":\"kept\",\"because\":[\"fwayfinding\"]}],\"text\":{\"answers\":\"s1\",\"state\":\"dimmed\",\"because\":[\"s1\"]},\"grounding\":{\"referent\":null,\"reference\":null}}",
+              "at": 709
+            }
+          ]
+        },
+        {
+          "rev": 9,
+          "at": 34.682,
+          "steps": [
+            {
+              "kind": "tool",
+              "tool": "view_context",
+              "text": "{\"places\":[\"North corridor · 2F\"],\"looking\":null,\"mods\":[\"Agenda\",\"BookCompanion\",\"FindMy\",\"IoTControl\",\"LiveCoach\",\"ObjectStatus\",\"Reminder\",\"Send\",\"StepGuide\",\"Wayfinding\",\"Weather\",\"WorldInfo\",\"LabInfo\"]}",
+              "at": 51
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_request_type",
+              "text": "Started",
+              "at": 65
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_request_type",
+              "text": "{\"elapsed_ms\":115,\"answers\":{\"request_type_information_s1\":{\"type\":\"noul\",\"noul\":0.99},\"request_type_action_s1\":{\"type\":\"noul\",\"noul\":0.71},\"request_type_stop_prev_s1\":{\"type\":\"noul\",\"noul\":0.03},\"request_type_none_s1\":{\"type\":\"noul\",\"noul\":0.09}},\"usage\":{\"input_tokens\":874,\"output_tokens\":85}}",
+              "at": 166
+            },
+            {
+              "kind": "tool",
+              "tool": "decision",
+              "text": "{\"engine\":\"jev\",\"stage\":\"modos_request_type\",\"elapsed_ms\":115}",
+              "at": 184
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_grounding",
+              "text": "Started",
+              "at": 213
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_grounding",
+              "text": "{\"elapsed_ms\":105,\"answers\":{\"earlier_or_new_s1\":{\"type\":\"choice\",\"choice\":\"new\",\"confidence\":0.6,\"probabilities\":{\"t16\":0.2,\"new\":0.8}},\"continuation_s1\":{\"type\":\"choice\",\"choice\":\"more\",\"confidence\":0.46,\"probabilities\":{\"more\":0.64,\"detail\":0.31,\"correct\":0.05}},\"also_uses_s1_t16\":{\"type\":\"noul\",\"noul\":0.17},\"context_anchor_s1\":{\"type\":\"choice\",\"choice\":\"other\",\"confidence\":0.53,\"probabilities\":{\"here\":0.07,\"place:zone:lab-2f\":0.34,\"place:zone:kitchen-2f\":0,\"place:zone:stair-landing-2f\":0,\"place:zone:central-hall-2f\":0,\"place:zone:lab-hall-2f\":0.02,\"place:zone:south-hall-2f\":0,\"place:zone:west-hall-2f\":0,\"user\":0,\"world\":0,\"other\":0.57}},\"answer_form_s1\":{\"type\":\"noul\",\"noul\":0.08}},\"usage\":{\"input_tokens\":1560,\"output_tokens\":277}}",
+              "at": 271
+            },
+            {
+              "kind": "tool",
+              "tool": "decision",
+              "text": "{\"engine\":\"jev\",\"stage\":\"modos_grounding\",\"elapsed_ms\":105}",
+              "at": 287
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_mod_need",
+              "text": "Started",
+              "at": 302
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_mod_need",
+              "text": "{\"elapsed_ms\":116,\"answers\":{\"mod_need_agenda__t17\":{\"type\":\"noul\",\"noul\":0.02},\"mod_need_bookcompanion__t17\":{\"type\":\"noul\",\"noul\":0.01},\"mod_need_findmy__t17\":{\"type\":\"noul\",\"noul\":0.04},\"mod_need_iotcontrol__t17\":{\"type\":\"noul\",\"noul\":0.02},\"mod_need_livecoach__t17\":{\"type\":\"noul\",\"noul\":0.01},\"mod_need_objectstatus__t17\":{\"type\":\"noul\",\"noul\":0.03},\"mod_need_reminder__t17\":{\"type\":\"noul\",\"noul\":0.01},\"mod_need_send__t17\":{\"type\":\"noul\",\"noul\":0.09},\"mod_need_stepguide__t17\":{\"type\":\"noul\",\"noul\":0.06},\"mod_need_wayfinding__t17\":{\"type\":\"noul\",\"noul\":0.97},\"mod_need_weather__t17\":{\"type\":\"noul\",\"noul\":0.01}},\"usage\":{\"input_tokens\":1664,\"output_tokens\":266}}",
+              "at": 387
+            },
+            {
+              "kind": "tool",
+              "tool": "decision",
+              "text": "{\"engine\":\"jev\",\"stage\":\"modos_mod_need\",\"elapsed_ms\":117}",
+              "at": 404
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_themes",
+              "text": "{\"routed\":[{\"text\":\"Uh, Can you tell me how to get to the P, R, L from\",\"into\":[],\"refs\":[],\"adds\":true,\"know\":true,\"ends\":null}],\"themes\":[{\"id\":16,\"text\":\"What's this?\",\"about\":\"here\",\"focus\":false},{\"id\":17,\"text\":\"…n you tell me how to get to the P, R, L from here?\",\"about\":\"other\",\"focus\":true}],\"rejudged\":[17],\"ended\":[]}",
+              "at": 419
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_request",
+              "text": "{\"referent\":null,\"reference\":\"standalone\",\"questions\":[{\"text\":\"What's this?\",\"about\":\"here\",\"know\":true,\"focus\":false},{\"text\":\"Uh, Can you tell me how to get to the P, R, L from here?\",\"about\":\"other\",\"know\":true,\"focus\":true}],\"yes_no\":false}",
+              "at": 434
+            },
+            {
+              "kind": "tool",
+              "tool": "view_grounding",
+              "text": "{\"looking\":null,\"score\":null,\"referent\":null,\"reference\":\"standalone\",\"questions\":[{\"text\":\"What's this?\",\"focus\":false,\"about\":\"North corridor · 2F\"},{\"text\":\"Uh, Can you tell me how to get to the P, R, L from here?\",\"focus\":true,\"about\":\"something else\"}]}",
+              "at": 449
+            },
+            {
+              "kind": "tool",
+              "tool": "view_live",
+              "text": "{\"final\":false,\"pause\":true,\"shown\":[\"wayfinding\"]}",
+              "at": 464
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_mods",
+              "text": "[[\"wayfinding\",0.97]]",
+              "at": 480
+            },
+            {
+              "kind": "tool",
+              "tool": "view_mods",
+              "text": "{\"options\":[[\"Agenda\",0.03],[\"BookCompanion\",0.02],[\"FindMy\",0.15],[\"IoTControl\",0.16],[\"LiveCoach\",0.02],[\"ObjectStatus\",0.14],[\"Reminder\",0.03],[\"Send\",0.09],[\"StepGuide\",0.13],[\"Wayfinding\",0.97],[\"Weather\",0.03]],\"skipped\":[\"WorldInfo\",\"LabInfo\"],\"chosen\":[\"Wayfinding\"]}",
+              "at": 510
+            },
+            {
+              "kind": "tool",
+              "tool": "view_context_info",
+              "text": "[{\"mod\":\"Wayfinding\",\"from\":[\"8 places\"],\"items\":[\"directory:2f\",\"Programmable Reality Lab\",\"PRL research theme\",\"PRL philosophy\"]}]",
+              "at": 553
+            },
+            {
+              "kind": "tool",
+              "tool": "view_text",
+              "text": "{\"mod\":\"Wayfinding\",\"use\":\"situated-text\",\"voice\":null}",
+              "at": 714
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_fill_wayfinding",
+              "text": "Started",
+              "at": 754
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_fill_wayfinding",
+              "text": "{\"elapsed_ms\":109,\"answers\":{\"place\":{\"type\":\"choice\",\"choice\":\"p0\",\"confidence\":0.91,\"probabilities\":{\"none\":0,\"p0\":0.92,\"p1\":0,\"p2\":0,\"p3\":0.01,\"p4\":0.07,\"p5\":0,\"p6\":0}}},\"usage\":{\"input_tokens\":760,\"output_tokens\":81}}",
+              "at": 779
+            },
+            {
+              "kind": "tool",
+              "tool": "decision",
+              "text": "{\"engine\":\"jev\",\"stage\":\"modos_fill_wayfinding\",\"elapsed_ms\":109}",
+              "at": 794
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_fill",
+              "text": "{\"mod\":\"wayfinding\",\"selection\":{\"place\":{\"kind\":\"place\",\"entity\":\"zone:lab-2f\"}}}",
+              "at": 811
+            },
+            {
+              "kind": "tool",
+              "tool": "view_fill",
+              "text": "{\"mod\":\"Wayfinding\",\"selectors\":[{\"name\":\"place\",\"options\":[[\"Lab · 2F\",0.92],[\"Lab corridor · 2F\",0.07],[\"Central corridor · 2F\",0.01],[\"none\",0],[\"Kitchen · 2F\",0],[\"Stair landing · 2F\",0]],\"chosen\":\"Lab · 2F\"}]}",
+              "at": 826
+            },
+            {
+              "kind": "tool",
+              "tool": "view_compose",
+              "text": "{\"mod\":\"Wayfinding\",\"parts\":[{\"slot\":\"door\",\"use\":\"highlight\",\"kind\":\"highlight\"},{\"slot\":\"direction\",\"use\":\"guidance\",\"kind\":\"highlight\"},{\"slot\":\"sign\",\"use\":\"label\",\"kind\":\"highlight\"}]}",
+              "at": 842
+            },
+            {
+              "kind": "tool",
+              "tool": "view_live",
+              "text": "{\"kept\":[\"highlight:wayfinding\"],\"updated\":[]}",
+              "at": 860
+            },
+            {
+              "kind": "tool",
+              "tool": "gemini_answer",
+              "text": "Started · gemini-3.5-flash-lite · minimal",
+              "at": 885
+            },
+            {
+              "kind": "tool",
+              "tool": "show_text",
+              "text": "To PRL Lab",
+              "at": 1567
+            },
+            {
+              "kind": "tool",
+              "tool": "gemini_answer",
+              "text": "{\"elapsed_ms\":953,\"first_text_ms\":837,\"streaming\":true,\"model\":\"gemini-3.5-flash-lite\",\"usage\":{\"total_tokens\":1809,\"total_input_tokens\":1742,\"total_output_tokens\":67,\"total_thought_tokens\":0}}",
+              "at": 1700
+            },
+            {
+              "kind": "tool",
+              "tool": "show_text",
+              "text": "Text stream complete",
+              "at": 1771
+            },
+            {
+              "kind": "tool",
+              "tool": "decisions",
+              "text": "{\"run\":{\"rev\":9,\"final\":false,\"pause\":true,\"routed\":1,\"of\":2,\"grounding_calls\":1},\"sentences\":[{\"id\":\"s0\",\"text\":\"What's this?\",\"span\":[0,12],\"routed\":false,\"request_type\":[\"information\"],\"into\":[\"t16\"],\"continuation\":null,\"also_uses\":[],\"ends\":null,\"adds\":true,\"know\":true,\"yesNo\":false,\"judged\":{\"request_type\":{\"information\":0.95,\"action\":0.18,\"stop_prev\":0.02,\"none\":0.36},\"earlier_or_new\":null,\"continuation\":null,\"context_anchor\":{\"referent\":0.37,\"here\":0.4,\"place:zone:lab-2f\":0.03,\"place:zone:kitchen-2f\":0,\"place:zone:stair-landing-2f\":0,\"place:zone:central-hall-2f\":0,\"place:zone:lab-hall-2f\":0,\"place:zone:south-hall-2f\":0,\"place:zone:west-hall-2f\":0,\"user\":0.01,\"world\":0,\"other\":0.19},\"also_uses\":{},\"answer_form\":0.06}},{\"id\":\"s1\",\"text\":\"Uh, Can you tell me how to get to the P, R, L from here?\",\"span\":[13,69],\"routed\":true,\"request_type\":[\"information\",\"action\"],\"into\":[\"t17\"],\"continuation\":null,\"also_uses\":[],\"ends\":null,\"adds\":true,\"know\":true,\"yesNo\":false,\"judged\":{\"request_type\":{\"information\":0.99,\"action\":0.71,\"stop_prev\":0.03,\"none\":0.09},\"earlier_or_new\":{\"t16\":0.2,\"new\":0.8},\"continuation\":{\"more\":0.64,\"detail\":0.31,\"correct\":0.05},\"context_anchor\":{\"here\":0.07,\"place:zone:lab-2f\":0.34,\"place:zone:kitchen-2f\":0,\"place:zone:stair-landing-2f\":0,\"place:zone:central-hall-2f\":0,\"place:zone:lab-hall-2f\":0.02,\"place:zone:south-hall-2f\":0,\"place:zone:west-hall-2f\":0,\"user\":0,\"world\":0,\"other\":0.57},\"also_uses\":{\"t16\":0.17},\"answer_form\":0.08}}],\"themes\":[{\"id\":\"t16\",\"words\":\"What's this?\",\"about\":\"here\",\"referent\":null,\"items\":[],\"mods\":{},\"focus\":false,\"ended\":null,\"judged\":false,\"moved\":false,\"change\":null,\"because\":[]},{\"id\":\"t17\",\"words\":\"Uh, Can you tell me how to get to the P, R, L from here?\",\"about\":\"other\",\"referent\":null,\"items\":[],\"mods\":{\"wayfinding\":0.97},\"focus\":true,\"ended\":null,\"judged\":true,\"moved\":false,\"change\":\"new\",\"because\":[\"s1\"]}],\"mods\":[{\"id\":\"magenda\",\"name\":\"Agenda\",\"score\":0.03,\"state\":\"no\",\"serves\":[]},{\"id\":\"mbookcompanion\",\"name\":\"BookCompanion\",\"score\":0.02,\"state\":\"no\",\"serves\":[]},{\"id\":\"mfindmy\",\"name\":\"FindMy\",\"score\":0.15,\"state\":\"no\",\"serves\":[]},{\"id\":\"miotcontrol\",\"name\":\"IoTControl\",\"score\":0.16,\"state\":\"no\",\"serves\":[]},{\"id\":\"mlivecoach\",\"name\":\"LiveCoach\",\"score\":0.02,\"state\":\"no\",\"serves\":[]},{\"id\":\"mobjectstatus\",\"name\":\"ObjectStatus\",\"score\":0.14,\"state\":\"no\",\"serves\":[]},{\"id\":\"mreminder\",\"name\":\"Reminder\",\"score\":0.03,\"state\":\"no\",\"serves\":[]},{\"id\":\"msend\",\"name\":\"Send\",\"score\":0.09,\"state\":\"no\",\"serves\":[]},{\"id\":\"mstepguide\",\"name\":\"StepGuide\",\"score\":0.13,\"state\":\"no\",\"serves\":[]},{\"id\":\"mwayfinding\",\"name\":\"Wayfinding\",\"score\":0.97,\"state\":\"stays\",\"serves\":[\"t17\"]},{\"id\":\"mweather\",\"name\":\"Weather\",\"score\":0.03,\"state\":\"no\",\"serves\":[]}],\"fills\":[{\"id\":\"fwayfinding\",\"mod\":\"mwayfinding\",\"answers\":[\"t17\"],\"context\":[],\"reused\":false,\"kept\":[],\"selectors\":[{\"name\":\"place\",\"options\":[[\"Lab · 2F\",0.92],[\"Lab corridor · 2F\",0.07],[\"Central corridor · 2F\",0.01],[\"none\",0],[\"Kitchen · 2F\",0],[\"Stair landing · 2F\",0]],\"chosen\":\"Lab · 2F\"}],\"because\":[\"t17\"]}],\"parts\":[{\"id\":\"phighlight:wayfinding\",\"mod\":\"mwayfinding\",\"change\":\"kept\",\"because\":[\"fwayfinding\"]}],\"text\":{\"answers\":\"s1\",\"state\":\"writing\",\"because\":[\"s1\"],\"title\":\"To PRL Lab\",\"title_form\":\"a short title\"},\"grounding\":{\"referent\":null,\"reference\":null}}",
+              "at": 1929
+            }
+          ]
+        },
+        {
+          "rev": 10,
+          "at": 40.662,
+          "steps": [
+            {
+              "kind": "tool",
+              "tool": "view_context",
+              "text": "{\"places\":[\"North corridor · 2F\"],\"looking\":null,\"mods\":[\"Agenda\",\"BookCompanion\",\"FindMy\",\"IoTControl\",\"LiveCoach\",\"ObjectStatus\",\"Reminder\",\"Send\",\"StepGuide\",\"Wayfinding\",\"Weather\",\"WorldInfo\",\"LabInfo\"]}",
+              "at": 49
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_themes",
+              "text": "{\"routed\":[],\"themes\":[{\"id\":16,\"text\":\"What's this?\",\"about\":\"here\",\"focus\":false},{\"id\":17,\"text\":\"…n you tell me how to get to the P, R, L from here?\",\"about\":\"other\",\"focus\":true}],\"rejudged\":[],\"ended\":[]}",
+              "at": 76
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_request",
+              "text": "{\"referent\":null,\"reference\":\"standalone\",\"questions\":[{\"text\":\"What's this?\",\"about\":\"here\",\"know\":true,\"focus\":false},{\"text\":\"Uh, Can you tell me how to get to the P, R, L from here?\",\"about\":\"other\",\"know\":true,\"focus\":true}],\"yes_no\":false}",
+              "at": 104
+            },
+            {
+              "kind": "tool",
+              "tool": "view_grounding",
+              "text": "{\"looking\":null,\"score\":null,\"referent\":null,\"reference\":\"standalone\",\"questions\":[{\"text\":\"What's this?\",\"focus\":false,\"about\":\"North corridor · 2F\"},{\"text\":\"Uh, Can you tell me how to get to the P, R, L from here?\",\"focus\":true,\"about\":\"something else\"}]}",
+              "at": 119
+            },
+            {
+              "kind": "tool",
+              "tool": "view_live",
+              "text": "{\"final\":false,\"pause\":false,\"shown\":[\"wayfinding\"]}",
+              "at": 134
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_mods",
+              "text": "[[\"wayfinding\",0.97]]",
+              "at": 149
+            },
+            {
+              "kind": "tool",
+              "tool": "view_mods",
+              "text": "{\"options\":[[\"Agenda\",0.03],[\"BookCompanion\",0.02],[\"FindMy\",0.15],[\"IoTControl\",0.16],[\"LiveCoach\",0.02],[\"ObjectStatus\",0.14],[\"Reminder\",0.03],[\"Send\",0.09],[\"StepGuide\",0.13],[\"Wayfinding\",0.97],[\"Weather\",0.03]],\"skipped\":[\"WorldInfo\",\"LabInfo\"],\"chosen\":[\"Wayfinding\"]}",
+              "at": 176
+            },
+            {
+              "kind": "tool",
+              "tool": "view_context_info",
+              "text": "[{\"mod\":\"Wayfinding\",\"from\":[\"8 places\"],\"items\":[\"directory:2f\",\"Programmable Reality Lab\",\"PRL research theme\",\"PRL philosophy\"]}]",
+              "at": 191
+            },
+            {
+              "kind": "tool",
+              "tool": "view_text",
+              "text": "{\"mod\":\"Wayfinding\",\"use\":\"situated-text\",\"voice\":null}",
+              "at": 206
+            },
+            {
+              "kind": "tool",
+              "tool": "view_live",
+              "text": "{\"kept\":{\"fill\":\"wayfinding\"}}",
+              "at": 221
+            },
+            {
+              "kind": "tool",
+              "tool": "view_compose",
+              "text": "{\"mod\":\"Wayfinding\",\"parts\":[{\"slot\":\"door\",\"use\":\"highlight\",\"kind\":\"highlight\"},{\"slot\":\"direction\",\"use\":\"guidance\",\"kind\":\"highlight\"},{\"slot\":\"sign\",\"use\":\"label\",\"kind\":\"highlight\"}]}",
+              "at": 238
+            },
+            {
+              "kind": "tool",
+              "tool": "view_live",
+              "text": "{\"kept\":[\"highlight:wayfinding\"],\"updated\":[]}",
+              "at": 253
+            },
+            {
+              "kind": "tool",
+              "tool": "decisions",
+              "text": "{\"run\":{\"rev\":10,\"final\":false,\"pause\":false,\"routed\":0,\"of\":2,\"grounding_calls\":1},\"sentences\":[{\"id\":\"s0\",\"text\":\"What's this?\",\"span\":[0,12],\"routed\":false,\"request_type\":[\"information\"],\"into\":[\"t16\"],\"continuation\":null,\"also_uses\":[],\"ends\":null,\"adds\":true,\"know\":true,\"yesNo\":false,\"judged\":{\"request_type\":{\"information\":0.95,\"action\":0.18,\"stop_prev\":0.02,\"none\":0.36},\"earlier_or_new\":null,\"continuation\":null,\"context_anchor\":{\"referent\":0.37,\"here\":0.4,\"place:zone:lab-2f\":0.03,\"place:zone:kitchen-2f\":0,\"place:zone:stair-landing-2f\":0,\"place:zone:central-hall-2f\":0,\"place:zone:lab-hall-2f\":0,\"place:zone:south-hall-2f\":0,\"place:zone:west-hall-2f\":0,\"user\":0.01,\"world\":0,\"other\":0.19},\"also_uses\":{},\"answer_form\":0.06}},{\"id\":\"s1\",\"text\":\"Uh, Can you tell me how to get to the P, R, L from here?\",\"span\":[13,69],\"routed\":false,\"request_type\":[\"information\",\"action\"],\"into\":[\"t17\"],\"continuation\":null,\"also_uses\":[],\"ends\":null,\"adds\":true,\"know\":true,\"yesNo\":false,\"judged\":{\"request_type\":{\"information\":0.99,\"action\":0.71,\"stop_prev\":0.03,\"none\":0.09},\"earlier_or_new\":{\"t16\":0.2,\"new\":0.8},\"continuation\":{\"more\":0.64,\"detail\":0.31,\"correct\":0.05},\"context_anchor\":{\"here\":0.07,\"place:zone:lab-2f\":0.34,\"place:zone:kitchen-2f\":0,\"place:zone:stair-landing-2f\":0,\"place:zone:central-hall-2f\":0,\"place:zone:lab-hall-2f\":0.02,\"place:zone:south-hall-2f\":0,\"place:zone:west-hall-2f\":0,\"user\":0,\"world\":0,\"other\":0.57},\"also_uses\":{\"t16\":0.17},\"answer_form\":0.08}}],\"themes\":[{\"id\":\"t16\",\"words\":\"What's this?\",\"about\":\"here\",\"referent\":null,\"items\":[],\"mods\":{},\"focus\":false,\"ended\":null,\"judged\":false,\"moved\":false,\"change\":null,\"because\":[]},{\"id\":\"t17\",\"words\":\"Uh, Can you tell me how to get to the P, R, L from here?\",\"about\":\"other\",\"referent\":null,\"items\":[],\"mods\":{\"wayfinding\":0.97},\"focus\":true,\"ended\":null,\"judged\":false,\"moved\":false,\"change\":null,\"because\":[]}],\"mods\":[{\"id\":\"magenda\",\"name\":\"Agenda\",\"score\":0.03,\"state\":\"no\",\"serves\":[]},{\"id\":\"mbookcompanion\",\"name\":\"BookCompanion\",\"score\":0.02,\"state\":\"no\",\"serves\":[]},{\"id\":\"mfindmy\",\"name\":\"FindMy\",\"score\":0.15,\"state\":\"no\",\"serves\":[]},{\"id\":\"miotcontrol\",\"name\":\"IoTControl\",\"score\":0.16,\"state\":\"no\",\"serves\":[]},{\"id\":\"mlivecoach\",\"name\":\"LiveCoach\",\"score\":0.02,\"state\":\"no\",\"serves\":[]},{\"id\":\"mobjectstatus\",\"name\":\"ObjectStatus\",\"score\":0.14,\"state\":\"no\",\"serves\":[]},{\"id\":\"mreminder\",\"name\":\"Reminder\",\"score\":0.03,\"state\":\"no\",\"serves\":[]},{\"id\":\"msend\",\"name\":\"Send\",\"score\":0.09,\"state\":\"no\",\"serves\":[]},{\"id\":\"mstepguide\",\"name\":\"StepGuide\",\"score\":0.13,\"state\":\"no\",\"serves\":[]},{\"id\":\"mwayfinding\",\"name\":\"Wayfinding\",\"score\":0.97,\"state\":\"stays\",\"serves\":[\"t17\"]},{\"id\":\"mweather\",\"name\":\"Weather\",\"score\":0.03,\"state\":\"no\",\"serves\":[]}],\"fills\":[{\"id\":\"fwayfinding\",\"mod\":\"mwayfinding\",\"answers\":[\"t17\"],\"context\":[],\"reused\":true,\"kept\":[],\"selectors\":[],\"because\":[\"t17\"]}],\"parts\":[{\"id\":\"phighlight:wayfinding\",\"mod\":\"mwayfinding\",\"change\":\"kept\",\"because\":[\"fwayfinding\"]}],\"text\":{\"answers\":\"s1\",\"state\":\"kept\",\"because\":[\"s1\"]},\"grounding\":{\"referent\":null,\"reference\":null}}",
+              "at": 267
+            }
+          ]
+        },
+        {
+          "rev": 13,
+          "at": 42.373,
+          "steps": [
+            {
+              "kind": "tool",
+              "tool": "view_context",
+              "text": "{\"places\":[\"North corridor · 2F\"],\"looking\":null,\"mods\":[\"Agenda\",\"BookCompanion\",\"FindMy\",\"IoTControl\",\"LiveCoach\",\"ObjectStatus\",\"Reminder\",\"Send\",\"StepGuide\",\"Wayfinding\",\"Weather\",\"WorldInfo\",\"LabInfo\"]}",
+              "at": 40
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_request_type",
+              "text": "Started",
+              "at": 59
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_request_type",
+              "text": "{\"elapsed_ms\":201,\"answers\":{\"request_type_information_s2\":{\"type\":\"noul\",\"noul\":0.12},\"request_type_action_s2\":{\"type\":\"noul\",\"noul\":0.99},\"request_type_stop_prev_s2\":{\"type\":\"noul\",\"noul\":0.02},\"request_type_none_s2\":{\"type\":\"noul\",\"noul\":0.04}},\"usage\":{\"input_tokens\":893,\"output_tokens\":85}}",
+              "at": 241
+            },
+            {
+              "kind": "tool",
+              "tool": "decision",
+              "text": "{\"engine\":\"jev\",\"stage\":\"modos_request_type\",\"elapsed_ms\":201}",
+              "at": 268
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_grounding",
+              "text": "Started",
+              "at": 293
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_grounding",
+              "text": "{\"elapsed_ms\":138,\"answers\":{\"earlier_or_new_s2\":{\"type\":\"choice\",\"choice\":\"new\",\"confidence\":0.97,\"probabilities\":{\"t16\":0,\"t17\":0.02,\"new\":0.98}},\"continuation_s2\":{\"type\":\"choice\",\"choice\":\"more\",\"confidence\":0.67,\"probabilities\":{\"more\":0.78,\"detail\":0.21,\"correct\":0.01}},\"also_uses_s2_t16\":{\"type\":\"noul\",\"noul\":0.05},\"also_uses_s2_t17\":{\"type\":\"noul\",\"noul\":0.11},\"context_anchor_s2\":{\"type\":\"choice\",\"choice\":\"other\",\"confidence\":0.77,\"probabilities\":{\"here\":0.06,\"place:zone:lab-2f\":0,\"place:zone:kitchen-2f\":0,\"place:zone:stair-landing-2f\":0,\"place:zone:central-hall-2f\":0,\"place:zone:lab-hall-2f\":0,\"place:zone:south-hall-2f\":0,\"place:zone:west-hall-2f\":0,\"user\":0.15,\"world\":0,\"other\":0.79}}},\"usage\":{\"input_tokens\":1594,\"output_tokens\":289}}",
+              "at": 379
+            },
+            {
+              "kind": "tool",
+              "tool": "decision",
+              "text": "{\"engine\":\"jev\",\"stage\":\"modos_grounding\",\"elapsed_ms\":138}",
+              "at": 406
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_mod_need",
+              "text": "Started",
+              "at": 421
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_mod_need",
+              "text": "{\"elapsed_ms\":154,\"answers\":{\"mod_need_agenda__t18\":{\"type\":\"noul\",\"noul\":0.02},\"mod_need_bookcompanion__t18\":{\"type\":\"noul\",\"noul\":0.01},\"mod_need_findmy__t18\":{\"type\":\"noul\",\"noul\":0.02},\"mod_need_iotcontrol__t18\":{\"type\":\"noul\",\"noul\":0.01},\"mod_need_livecoach__t18\":{\"type\":\"noul\",\"noul\":0.01},\"mod_need_objectstatus__t18\":{\"type\":\"noul\",\"noul\":0.02},\"mod_need_reminder__t18\":{\"type\":\"noul\",\"noul\":0.03},\"mod_need_send__t18\":{\"type\":\"noul\",\"noul\":0.98},\"mod_need_stepguide__t18\":{\"type\":\"noul\",\"noul\":0.1},\"mod_need_wayfinding__t18\":{\"type\":\"noul\",\"noul\":0.04},\"mod_need_weather__t18\":{\"type\":\"noul\",\"noul\":0.01}},\"usage\":{\"input_tokens\":1659,\"output_tokens\":266}}",
+              "at": 533
+            },
+            {
+              "kind": "tool",
+              "tool": "decision",
+              "text": "{\"engine\":\"jev\",\"stage\":\"modos_mod_need\",\"elapsed_ms\":154}",
+              "at": 559
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_themes",
+              "text": "{\"routed\":[{\"text\":\"And send a message to Alice.\",\"into\":[],\"refs\":[],\"adds\":true,\"know\":false,\"ends\":null}],\"themes\":[{\"id\":16,\"text\":\"What's this?\",\"about\":\"here\",\"focus\":false},{\"id\":17,\"text\":\"…n you tell me how to get to the P, R, L from here?\",\"about\":\"other\",\"focus\":false},{\"id\":18,\"text\":\"And send a message to Alice.\",\"about\":\"other\",\"focus\":true}],\"rejudged\":[18],\"ended\":[]}",
+              "at": 610
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_request",
+              "text": "{\"referent\":null,\"reference\":\"standalone\",\"questions\":[{\"text\":\"What's this?\",\"about\":\"here\",\"know\":true,\"focus\":false},{\"text\":\"Uh, Can you tell me how to get to the P, R, L from here?\",\"about\":\"other\",\"know\":true,\"focus\":false},{\"text\":\"And send a message to Alice.\",\"about\":\"other\",\"know\":false,\"focus\":true}],\"yes_no\":false}",
+              "at": 754
+            },
+            {
+              "kind": "tool",
+              "tool": "view_grounding",
+              "text": "{\"looking\":null,\"score\":null,\"referent\":null,\"reference\":\"standalone\",\"questions\":[{\"text\":\"What's this?\",\"focus\":false,\"about\":\"North corridor · 2F\"},{\"text\":\"Uh, Can you tell me how to get to the P, R, L from here?\",\"focus\":false,\"about\":\"something else\"},{\"text\":\"And send a message to Alice.\",\"focus\":true,\"about\":\"something else\"}]}",
+              "at": 817
+            },
+            {
+              "kind": "tool",
+              "tool": "view_live",
+              "text": "{\"final\":false,\"pause\":false,\"shown\":[\"send\",\"wayfinding\"]}",
+              "at": 973
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_mods",
+              "text": "[[\"send\",0.98],[\"wayfinding\",0.97]]",
+              "at": 1165
+            },
+            {
+              "kind": "tool",
+              "tool": "view_mods",
+              "text": "{\"options\":[[\"Agenda\",0.03],[\"BookCompanion\",0.02],[\"FindMy\",0.15],[\"IoTControl\",0.16],[\"LiveCoach\",0.02],[\"ObjectStatus\",0.14],[\"Reminder\",0.03],[\"Send\",0.98],[\"StepGuide\",0.13],[\"Wayfinding\",0.97],[\"Weather\",0.03]],\"skipped\":[\"WorldInfo\",\"LabInfo\"],\"chosen\":[\"Send\",\"Wayfinding\"]}",
+              "at": 1211
+            },
+            {
+              "kind": "tool",
+              "tool": "view_context_info",
+              "text": "[{\"mod\":\"Send\",\"from\":[\"North corridor · 2F and the things in it\",\"user:me\"],\"items\":[\"contacts\",\"directory:2f\",\"Poster of Anastasia's Talk\",\"ATLAS labs booklet\"]},{\"mod\":\"Wayfinding\",\"from\":[\"8 places\"],\"items\":[\"directory:2f\",\"Programmable Reality Lab\",\"PRL research theme\",\"PRL philosophy\"]}]",
+              "at": 1228
+            },
+            {
+              "kind": "tool",
+              "tool": "view_text",
+              "text": "{\"mod\":\"Wayfinding\",\"use\":\"situated-text\",\"voice\":null}",
+              "at": 1243
+            },
+            {
+              "kind": "tool",
+              "tool": "view_live",
+              "text": "{\"kept\":{\"fill\":\"wayfinding\"}}",
+              "at": 1260
+            },
+            {
+              "kind": "tool",
+              "tool": "view_compose",
+              "text": "{\"mod\":\"Wayfinding\",\"parts\":[{\"slot\":\"door\",\"use\":\"highlight\",\"kind\":\"highlight\"},{\"slot\":\"direction\",\"use\":\"guidance\",\"kind\":\"highlight\"},{\"slot\":\"sign\",\"use\":\"label\",\"kind\":\"highlight\"}]}",
+              "at": 1278
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_fill_send",
+              "text": "Started",
+              "at": 1295
+            },
+            {
+              "kind": "tool",
+              "tool": "show_ui",
+              "text": "UI ready",
+              "at": 1311
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_fill_send",
+              "text": "{\"elapsed_ms\":148,\"answers\":{\"recipient_0\":{\"type\":\"noul\",\"noul\":0.55},\"recipient_1\":{\"type\":\"noul\",\"noul\":0.03},\"recipient_2\":{\"type\":\"noul\",\"noul\":0.04},\"recipient_3\":{\"type\":\"noul\",\"noul\":0.04},\"attachment\":{\"type\":\"choice\",\"choice\":\"none\",\"confidence\":1,\"probabilities\":{\"none\":1,\"t0\":0,\"t1\":0}},\"capture\":{\"type\":\"choice\",\"choice\":\"none\",\"confidence\":1,\"probabilities\":{\"thing\":0,\"photo\":0,\"none\":1}}},\"usage\":{\"input_tokens\":1035,\"output_tokens\":147}}",
+              "at": 1327
+            },
+            {
+              "kind": "tool",
+              "tool": "decision",
+              "text": "{\"engine\":\"jev\",\"stage\":\"modos_fill_send\",\"elapsed_ms\":148}",
+              "at": 1361
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_fill",
+              "text": "{\"mod\":\"send\",\"selection\":{\"recipient\":{\"kind\":\"contacts\",\"people\":[{\"id\":\"alice\",\"name\":\"Alice Chen\",\"email\":\"alice.chen@example.edu\"}]},\"attachment\":null,\"capture\":{\"kind\":\"allowed\",\"id\":\"none\"}}}",
+              "at": 1378
+            },
+            {
+              "kind": "tool",
+              "tool": "view_fill",
+              "text": "{\"mod\":\"Send\",\"selectors\":[{\"name\":\"attachment\",\"options\":[[\"none\",1],[\"Poster of Anastasia's Talk\",0],[\"ATLAS labs booklet\",0]],\"chosen\":\"none\"},{\"name\":\"capture\",\"options\":[[\"thing\",0],[\"photo\",0],[\"none\",1]],\"chosen\":\"none\"},{\"name\":\"recipient\",\"options\":[[\"Alice Chen\",0.55],[\"Ryo Suzuki\",0.03],[\"Ana Ruiz\",0.04],[\"PRL lab list\",0.04]],\"chosen\":[\"Alice Chen\"]}]}",
+              "at": 1398
+            },
+            {
+              "kind": "tool",
+              "tool": "view_compose",
+              "text": "{\"mod\":\"Send\",\"parts\":[{\"slot\":\"card\",\"use\":\"action-card\",\"kind\":\"action\"}]}",
+              "at": 1414
+            },
+            {
+              "kind": "tool",
+              "tool": "view_live",
+              "text": "{\"kept\":[],\"updated\":[\"highlight:wayfinding\",\"action:send\"]}",
+              "at": 1432
+            },
+            {
+              "kind": "tool",
+              "tool": "decisions",
+              "text": "{\"run\":{\"rev\":13,\"final\":false,\"pause\":false,\"routed\":1,\"of\":3,\"grounding_calls\":1},\"sentences\":[{\"id\":\"s0\",\"text\":\"What's this?\",\"span\":[0,12],\"routed\":false,\"request_type\":[\"information\"],\"into\":[\"t16\"],\"continuation\":null,\"also_uses\":[],\"ends\":null,\"adds\":true,\"know\":true,\"yesNo\":false,\"judged\":{\"request_type\":{\"information\":0.95,\"action\":0.18,\"stop_prev\":0.02,\"none\":0.36},\"earlier_or_new\":null,\"continuation\":null,\"context_anchor\":{\"referent\":0.37,\"here\":0.4,\"place:zone:lab-2f\":0.03,\"place:zone:kitchen-2f\":0,\"place:zone:stair-landing-2f\":0,\"place:zone:central-hall-2f\":0,\"place:zone:lab-hall-2f\":0,\"place:zone:south-hall-2f\":0,\"place:zone:west-hall-2f\":0,\"user\":0.01,\"world\":0,\"other\":0.19},\"also_uses\":{},\"answer_form\":0.06}},{\"id\":\"s1\",\"text\":\"Uh, Can you tell me how to get to the P, R, L from here?\",\"span\":[13,69],\"routed\":false,\"request_type\":[\"information\",\"action\"],\"into\":[\"t17\"],\"continuation\":null,\"also_uses\":[],\"ends\":null,\"adds\":true,\"know\":true,\"yesNo\":false,\"judged\":{\"request_type\":{\"information\":0.99,\"action\":0.71,\"stop_prev\":0.03,\"none\":0.09},\"earlier_or_new\":{\"t16\":0.2,\"new\":0.8},\"continuation\":{\"more\":0.64,\"detail\":0.31,\"correct\":0.05},\"context_anchor\":{\"here\":0.07,\"place:zone:lab-2f\":0.34,\"place:zone:kitchen-2f\":0,\"place:zone:stair-landing-2f\":0,\"place:zone:central-hall-2f\":0,\"place:zone:lab-hall-2f\":0.02,\"place:zone:south-hall-2f\":0,\"place:zone:west-hall-2f\":0,\"user\":0,\"world\":0,\"other\":0.57},\"also_uses\":{\"t16\":0.17},\"answer_form\":0.08}},{\"id\":\"s2\",\"text\":\"And send a message to Alice.\",\"span\":[70,98],\"routed\":true,\"request_type\":[\"action\"],\"into\":[\"t18\"],\"continuation\":null,\"also_uses\":[],\"ends\":null,\"adds\":true,\"know\":false,\"yesNo\":false,\"judged\":{\"request_type\":{\"information\":0.12,\"action\":0.99,\"stop_prev\":0.02,\"none\":0.04},\"earlier_or_new\":{\"t16\":0,\"t17\":0.02,\"new\":0.98},\"continuation\":{\"more\":0.78,\"detail\":0.21,\"correct\":0.01},\"context_anchor\":{\"here\":0.06,\"place:zone:lab-2f\":0,\"place:zone:kitchen-2f\":0,\"place:zone:stair-landing-2f\":0,\"place:zone:central-hall-2f\":0,\"place:zone:lab-hall-2f\":0,\"place:zone:south-hall-2f\":0,\"place:zone:west-hall-2f\":0,\"user\":0.15,\"world\":0,\"other\":0.79},\"also_uses\":{\"t16\":0.05,\"t17\":0.11},\"answer_form\":null}}],\"themes\":[{\"id\":\"t16\",\"words\":\"What's this?\",\"about\":\"here\",\"referent\":null,\"items\":[],\"mods\":{},\"focus\":false,\"ended\":null,\"judged\":false,\"moved\":false,\"change\":null,\"because\":[]},{\"id\":\"t17\",\"words\":\"Uh, Can you tell me how to get to the P, R, L from here?\",\"about\":\"other\",\"referent\":null,\"items\":[],\"mods\":{\"wayfinding\":0.97},\"focus\":false,\"ended\":null,\"judged\":false,\"moved\":false,\"change\":null,\"because\":[]},{\"id\":\"t18\",\"words\":\"And send a message to Alice.\",\"about\":\"other\",\"referent\":null,\"items\":[],\"mods\":{\"send\":0.98},\"focus\":true,\"ended\":null,\"judged\":true,\"moved\":false,\"change\":\"new\",\"because\":[\"s2\"]}],\"mods\":[{\"id\":\"magenda\",\"name\":\"Agenda\",\"score\":0.03,\"state\":\"no\",\"serves\":[]},{\"id\":\"mbookcompanion\",\"name\":\"BookCompanion\",\"score\":0.02,\"state\":\"no\",\"serves\":[]},{\"id\":\"mfindmy\",\"name\":\"FindMy\",\"score\":0.15,\"state\":\"no\",\"serves\":[]},{\"id\":\"miotcontrol\",\"name\":\"IoTControl\",\"score\":0.16,\"state\":\"no\",\"serves\":[]},{\"id\":\"mlivecoach\",\"name\":\"LiveCoach\",\"score\":0.02,\"state\":\"no\",\"serves\":[]},{\"id\":\"mobjectstatus\",\"name\":\"ObjectStatus\",\"score\":0.14,\"state\":\"no\",\"serves\":[]},{\"id\":\"mreminder\",\"name\":\"Reminder\",\"score\":0.03,\"state\":\"no\",\"serves\":[]},{\"id\":\"msend\",\"name\":\"Send\",\"score\":0.98,\"state\":\"came\",\"serves\":[\"t18\"]},{\"id\":\"mstepguide\",\"name\":\"StepGuide\",\"score\":0.13,\"state\":\"no\",\"serves\":[]},{\"id\":\"mwayfinding\",\"name\":\"Wayfinding\",\"score\":0.97,\"state\":\"stays\",\"serves\":[\"t17\"]},{\"id\":\"mweather\",\"name\":\"Weather\",\"score\":0.03,\"state\":\"no\",\"serves\":[]}],\"fills\":[{\"id\":\"fwayfinding\",\"mod\":\"mwayfinding\",\"answers\":[\"t17\"],\"context\":[],\"reused\":true,\"kept\":[],\"selectors\":[],\"because\":[\"t17\"]},{\"id\":\"fsend\",\"mod\":\"msend\",\"answers\":[\"t18\"],\"context\":[],\"reused\":false,\"kept\":[],\"selectors\":[{\"name\":\"attachment\",\"options\":[[\"none\",1],[\"Poster of Anastasia's Talk\",0],[\"ATLAS labs booklet\",0]],\"chosen\":\"none\"},{\"name\":\"capture\",\"options\":[[\"thing\",0],[\"photo\",0],[\"none\",1]],\"chosen\":\"none\"},{\"name\":\"recipient\",\"options\":[[\"Alice Chen\",0.55],[\"Ryo Suzuki\",0.03],[\"Ana Ruiz\",0.04],[\"PRL lab list\",0.04]],\"chosen\":[\"Alice Chen\"]}],\"because\":[\"t18\"]}],\"parts\":[{\"id\":\"phighlight:wayfinding\",\"mod\":\"mwayfinding\",\"change\":\"updated\",\"because\":[\"fwayfinding\"]},{\"id\":\"paction:send\",\"mod\":\"msend\",\"change\":\"new\",\"because\":[\"fsend\"]}],\"text\":{\"answers\":\"s1\",\"state\":\"kept\",\"because\":[\"s1\"]},\"grounding\":{\"referent\":null,\"reference\":null}}",
+              "at": 1448
+            }
+          ]
+        },
+        {
+          "rev": 14,
+          "at": 44.337,
+          "steps": [
+            {
+              "kind": "tool",
+              "tool": "view_context",
+              "text": "{\"places\":[\"North corridor · 2F\"],\"looking\":null,\"mods\":[\"Agenda\",\"BookCompanion\",\"FindMy\",\"IoTControl\",\"LiveCoach\",\"ObjectStatus\",\"Reminder\",\"Send\",\"StepGuide\",\"Wayfinding\",\"Weather\",\"WorldInfo\",\"LabInfo\"]}",
+              "at": 51
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_request_type",
+              "text": "Started",
+              "at": 67
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_request_type",
+              "text": "{\"elapsed_ms\":131,\"answers\":{\"request_type_information_s3\":{\"type\":\"noul\",\"noul\":0.18},\"request_type_action_s3\":{\"type\":\"noul\",\"noul\":0.85},\"request_type_stop_prev_s3\":{\"type\":\"noul\",\"noul\":0.03},\"request_type_none_s3\":{\"type\":\"noul\",\"noul\":0.39}},\"usage\":{\"input_tokens\":823,\"output_tokens\":85}}",
+              "at": 182
+            },
+            {
+              "kind": "tool",
+              "tool": "decision",
+              "text": "{\"engine\":\"jev\",\"stage\":\"modos_request_type\",\"elapsed_ms\":131}",
+              "at": 198
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_grounding",
+              "text": "Started",
+              "at": 214
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_grounding",
+              "text": "{\"elapsed_ms\":103,\"answers\":{\"earlier_or_new_s3\":{\"type\":\"choice\",\"choice\":\"t18\",\"confidence\":0.96,\"probabilities\":{\"t16\":0,\"t17\":0,\"t18\":0.97,\"new\":0.03}},\"continuation_s3\":{\"type\":\"choice\",\"choice\":\"detail\",\"confidence\":0.82,\"probabilities\":{\"more\":0.11,\"detail\":0.88,\"correct\":0.01}},\"also_uses_s3_t16\":{\"type\":\"noul\",\"noul\":0.11},\"also_uses_s3_t17\":{\"type\":\"noul\",\"noul\":0.14},\"also_uses_s3_t18\":{\"type\":\"noul\",\"noul\":0.83},\"context_anchor_s3\":{\"type\":\"choice\",\"choice\":\"user\",\"confidence\":0.44,\"probabilities\":{\"here\":0.06,\"place:zone:lab-2f\":0,\"place:zone:kitchen-2f\":0,\"place:zone:stair-landing-2f\":0,\"place:zone:central-hall-2f\":0,\"place:zone:lab-hall-2f\":0,\"place:zone:south-hall-2f\":0,\"place:zone:west-hall-2f\":0,\"user\":0.49,\"world\":0,\"other\":0.45}}},\"usage\":{\"input_tokens\":1609,\"output_tokens\":323}}",
+              "at": 285
+            },
+            {
+              "kind": "tool",
+              "tool": "decision",
+              "text": "{\"engine\":\"jev\",\"stage\":\"modos_grounding\",\"elapsed_ms\":103}",
+              "at": 307
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_mod_need",
+              "text": "Started",
+              "at": 322
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_mod_need",
+              "text": "{\"elapsed_ms\":99,\"answers\":{\"mod_need_agenda__t18\":{\"type\":\"noul\",\"noul\":0.02},\"mod_need_bookcompanion__t18\":{\"type\":\"noul\",\"noul\":0.01},\"mod_need_findmy__t18\":{\"type\":\"noul\",\"noul\":0.02},\"mod_need_iotcontrol__t18\":{\"type\":\"noul\",\"noul\":0.02},\"mod_need_livecoach__t18\":{\"type\":\"noul\",\"noul\":0.01},\"mod_need_objectstatus__t18\":{\"type\":\"noul\",\"noul\":0.02},\"mod_need_reminder__t18\":{\"type\":\"noul\",\"noul\":0.03},\"mod_need_send__t18\":{\"type\":\"noul\",\"noul\":0.97},\"mod_need_stepguide__t18\":{\"type\":\"noul\",\"noul\":0.08},\"mod_need_wayfinding__t18\":{\"type\":\"noul\",\"noul\":0.04},\"mod_need_weather__t18\":{\"type\":\"noul\",\"noul\":0.01}},\"usage\":{\"input_tokens\":1663,\"output_tokens\":266}}",
+              "at": 384
+            },
+            {
+              "kind": "tool",
+              "tool": "decision",
+              "text": "{\"engine\":\"jev\",\"stage\":\"modos_mod_need\",\"elapsed_ms\":99}",
+              "at": 424
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_themes",
+              "text": "{\"routed\":[{\"text\":\"Tell.\",\"into\":[18],\"refs\":[],\"adds\":true,\"know\":false,\"ends\":null}],\"themes\":[{\"id\":16,\"text\":\"What's this?\",\"about\":\"here\",\"focus\":false},{\"id\":17,\"text\":\"…n you tell me how to get to the P, R, L from here?\",\"about\":\"other\",\"focus\":false},{\"id\":18,\"text\":\"And send a message to Alice. Tell.\",\"about\":\"other\",\"focus\":true}],\"rejudged\":[18],\"ended\":[]}",
+              "at": 454
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_request",
+              "text": "{\"referent\":null,\"reference\":\"standalone\",\"questions\":[{\"text\":\"What's this?\",\"about\":\"here\",\"know\":true,\"focus\":false},{\"text\":\"Uh, Can you tell me how to get to the P, R, L from here?\",\"about\":\"other\",\"know\":true,\"focus\":false},{\"text\":\"And send a message to Alice. Tell.\",\"about\":\"other\",\"know\":false,\"focus\":true}],\"yes_no\":false}",
+              "at": 470
+            },
+            {
+              "kind": "tool",
+              "tool": "view_grounding",
+              "text": "{\"looking\":null,\"score\":null,\"referent\":null,\"reference\":\"standalone\",\"questions\":[{\"text\":\"What's this?\",\"focus\":false,\"about\":\"North corridor · 2F\"},{\"text\":\"Uh, Can you tell me how to get to the P, R, L from here?\",\"focus\":false,\"about\":\"something else\"},{\"text\":\"And send a message to Alice. Tell.\",\"focus\":true,\"about\":\"something else\"}]}",
+              "at": 484
+            },
+            {
+              "kind": "tool",
+              "tool": "view_live",
+              "text": "{\"final\":false,\"pause\":false,\"shown\":[\"send\",\"wayfinding\"]}",
+              "at": 516
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_mods",
+              "text": "[[\"send\",0.97],[\"wayfinding\",0.97]]",
+              "at": 539
+            },
+            {
+              "kind": "tool",
+              "tool": "view_mods",
+              "text": "{\"options\":[[\"Agenda\",0.03],[\"BookCompanion\",0.02],[\"FindMy\",0.15],[\"IoTControl\",0.16],[\"LiveCoach\",0.02],[\"ObjectStatus\",0.14],[\"Reminder\",0.03],[\"Send\",0.97],[\"StepGuide\",0.13],[\"Wayfinding\",0.97],[\"Weather\",0.03]],\"skipped\":[\"WorldInfo\",\"LabInfo\"],\"chosen\":[\"Send\",\"Wayfinding\"]}",
+              "at": 696
+            },
+            {
+              "kind": "tool",
+              "tool": "view_context_info",
+              "text": "[{\"mod\":\"Send\",\"from\":[\"North corridor · 2F and the things in it\",\"user:me\"],\"items\":[\"contacts\",\"directory:2f\",\"Poster of Anastasia's Talk\",\"ATLAS labs booklet\"]},{\"mod\":\"Wayfinding\",\"from\":[\"8 places\"],\"items\":[\"directory:2f\",\"Programmable Reality Lab\",\"PRL research theme\",\"PRL philosophy\"]}]",
+              "at": 723
+            },
+            {
+              "kind": "tool",
+              "tool": "view_text",
+              "text": "{\"mod\":\"Wayfinding\",\"use\":\"situated-text\",\"voice\":null}",
+              "at": 738
+            },
+            {
+              "kind": "tool",
+              "tool": "view_live",
+              "text": "{\"kept\":{\"fill\":\"wayfinding\"}}",
+              "at": 754
+            },
+            {
+              "kind": "tool",
+              "tool": "view_compose",
+              "text": "{\"mod\":\"Wayfinding\",\"parts\":[{\"slot\":\"door\",\"use\":\"highlight\",\"kind\":\"highlight\"},{\"slot\":\"direction\",\"use\":\"guidance\",\"kind\":\"highlight\"},{\"slot\":\"sign\",\"use\":\"label\",\"kind\":\"highlight\"}]}",
+              "at": 769
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_fill_send",
+              "text": "Started",
+              "at": 785
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_fill_send",
+              "text": "{\"elapsed_ms\":129,\"answers\":{\"attachment\":{\"type\":\"choice\",\"choice\":\"none\",\"confidence\":0.98,\"probabilities\":{\"none\":0.99,\"t0\":0.01,\"t1\":0}},\"capture\":{\"type\":\"choice\",\"choice\":\"none\",\"confidence\":1,\"probabilities\":{\"thing\":0,\"photo\":0,\"none\":1}}},\"usage\":{\"input_tokens\":905,\"output_tokens\":75}}",
+              "at": 800
+            },
+            {
+              "kind": "tool",
+              "tool": "decision",
+              "text": "{\"engine\":\"jev\",\"stage\":\"modos_fill_send\",\"elapsed_ms\":129}",
+              "at": 836
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_fill",
+              "text": "{\"mod\":\"send\",\"selection\":{\"recipient\":{\"kind\":\"contacts\",\"people\":[{\"id\":\"alice\",\"name\":\"Alice Chen\",\"email\":\"alice.chen@example.edu\"}]},\"attachment\":null,\"capture\":{\"kind\":\"allowed\",\"id\":\"none\"}},\"kept\":[\"recipient\"]}",
+              "at": 859
+            },
+            {
+              "kind": "tool",
+              "tool": "view_fill",
+              "text": "{\"mod\":\"Send\",\"selectors\":[{\"name\":\"attachment\",\"options\":[[\"none\",0.99],[\"Poster of Anastasia's Talk\",0.01],[\"ATLAS labs booklet\",0]],\"chosen\":\"none\"},{\"name\":\"capture\",\"options\":[[\"thing\",0],[\"photo\",0],[\"none\",1]],\"chosen\":\"none\"},{\"name\":\"recipient\",\"options\":[[\"Alice Chen\",0.55],[\"Ryo Suzuki\",0.03],[\"Ana Ruiz\",0.04],[\"PRL lab list\",0.04]],\"chosen\":[\"Alice Chen\"]}],\"kept\":[\"recipient\"]}",
+              "at": 1001
+            },
+            {
+              "kind": "tool",
+              "tool": "view_compose",
+              "text": "{\"mod\":\"Send\",\"parts\":[{\"slot\":\"card\",\"use\":\"action-card\",\"kind\":\"action\"}]}",
+              "at": 1017
+            },
+            {
+              "kind": "tool",
+              "tool": "view_live",
+              "text": "{\"kept\":[\"highlight:wayfinding\",\"action:send\"],\"updated\":[]}",
+              "at": 1032
+            },
+            {
+              "kind": "tool",
+              "tool": "decisions",
+              "text": "{\"run\":{\"rev\":14,\"final\":false,\"pause\":false,\"routed\":1,\"of\":4,\"grounding_calls\":1},\"sentences\":[{\"id\":\"s0\",\"text\":\"What's this?\",\"span\":[0,12],\"routed\":false,\"request_type\":[\"information\"],\"into\":[\"t16\"],\"continuation\":null,\"also_uses\":[],\"ends\":null,\"adds\":true,\"know\":true,\"yesNo\":false,\"judged\":{\"request_type\":{\"information\":0.95,\"action\":0.18,\"stop_prev\":0.02,\"none\":0.36},\"earlier_or_new\":null,\"continuation\":null,\"context_anchor\":{\"referent\":0.37,\"here\":0.4,\"place:zone:lab-2f\":0.03,\"place:zone:kitchen-2f\":0,\"place:zone:stair-landing-2f\":0,\"place:zone:central-hall-2f\":0,\"place:zone:lab-hall-2f\":0,\"place:zone:south-hall-2f\":0,\"place:zone:west-hall-2f\":0,\"user\":0.01,\"world\":0,\"other\":0.19},\"also_uses\":{},\"answer_form\":0.06}},{\"id\":\"s1\",\"text\":\"Uh, Can you tell me how to get to the P, R, L from here?\",\"span\":[13,69],\"routed\":false,\"request_type\":[\"information\",\"action\"],\"into\":[\"t17\"],\"continuation\":null,\"also_uses\":[],\"ends\":null,\"adds\":true,\"know\":true,\"yesNo\":false,\"judged\":{\"request_type\":{\"information\":0.99,\"action\":0.71,\"stop_prev\":0.03,\"none\":0.09},\"earlier_or_new\":{\"t16\":0.2,\"new\":0.8},\"continuation\":{\"more\":0.64,\"detail\":0.31,\"correct\":0.05},\"context_anchor\":{\"here\":0.07,\"place:zone:lab-2f\":0.34,\"place:zone:kitchen-2f\":0,\"place:zone:stair-landing-2f\":0,\"place:zone:central-hall-2f\":0,\"place:zone:lab-hall-2f\":0.02,\"place:zone:south-hall-2f\":0,\"place:zone:west-hall-2f\":0,\"user\":0,\"world\":0,\"other\":0.57},\"also_uses\":{\"t16\":0.17},\"answer_form\":0.08}},{\"id\":\"s2\",\"text\":\"And send a message to Alice.\",\"span\":[70,98],\"routed\":false,\"request_type\":[\"action\"],\"into\":[\"t18\"],\"continuation\":null,\"also_uses\":[],\"ends\":null,\"adds\":true,\"know\":false,\"yesNo\":false,\"judged\":{\"request_type\":{\"information\":0.12,\"action\":0.99,\"stop_prev\":0.02,\"none\":0.04},\"earlier_or_new\":{\"t16\":0,\"t17\":0.02,\"new\":0.98},\"continuation\":{\"more\":0.78,\"detail\":0.21,\"correct\":0.01},\"context_anchor\":{\"here\":0.06,\"place:zone:lab-2f\":0,\"place:zone:kitchen-2f\":0,\"place:zone:stair-landing-2f\":0,\"place:zone:central-hall-2f\":0,\"place:zone:lab-hall-2f\":0,\"place:zone:south-hall-2f\":0,\"place:zone:west-hall-2f\":0,\"user\":0.15,\"world\":0,\"other\":0.79},\"also_uses\":{\"t16\":0.05,\"t17\":0.11},\"answer_form\":null}},{\"id\":\"s3\",\"text\":\"Tell.\",\"span\":[99,104],\"routed\":true,\"request_type\":[\"action\"],\"into\":[\"t18\"],\"continuation\":\"detail\",\"also_uses\":[],\"ends\":null,\"adds\":true,\"know\":false,\"yesNo\":false,\"judged\":{\"request_type\":{\"information\":0.18,\"action\":0.85,\"stop_prev\":0.03,\"none\":0.39},\"earlier_or_new\":{\"t16\":0,\"t17\":0,\"t18\":0.97,\"new\":0.03},\"continuation\":{\"more\":0.11,\"detail\":0.88,\"correct\":0.01},\"context_anchor\":{\"here\":0.06,\"place:zone:lab-2f\":0,\"place:zone:kitchen-2f\":0,\"place:zone:stair-landing-2f\":0,\"place:zone:central-hall-2f\":0,\"place:zone:lab-hall-2f\":0,\"place:zone:south-hall-2f\":0,\"place:zone:west-hall-2f\":0,\"user\":0.49,\"world\":0,\"other\":0.45},\"also_uses\":{\"t16\":0.11,\"t17\":0.14,\"t18\":0.83},\"answer_form\":null}}],\"themes\":[{\"id\":\"t16\",\"words\":\"What's this?\",\"about\":\"here\",\"referent\":null,\"items\":[],\"mods\":{},\"focus\":false,\"ended\":null,\"judged\":false,\"moved\":false,\"change\":null,\"because\":[]},{\"id\":\"t17\",\"words\":\"Uh, Can you tell me how to get to the P, R, L from here?\",\"about\":\"other\",\"referent\":null,\"items\":[],\"mods\":{\"wayfinding\":0.97},\"focus\":false,\"ended\":null,\"judged\":false,\"moved\":false,\"change\":null,\"because\":[]},{\"id\":\"t18\",\"words\":\"And send a message to Alice. Tell.\",\"about\":\"other\",\"referent\":null,\"items\":[],\"mods\":{\"send\":0.97},\"focus\":true,\"ended\":null,\"judged\":true,\"moved\":false,\"change\":\"joined\",\"because\":[\"s3\"]}],\"mods\":[{\"id\":\"magenda\",\"name\":\"Agenda\",\"score\":0.03,\"state\":\"no\",\"serves\":[]},{\"id\":\"mbookcompanion\",\"name\":\"BookCompanion\",\"score\":0.02,\"state\":\"no\",\"serves\":[]},{\"id\":\"mfindmy\",\"name\":\"FindMy\",\"score\":0.15,\"state\":\"no\",\"serves\":[]},{\"id\":\"miotcontrol\",\"name\":\"IoTControl\",\"score\":0.16,\"state\":\"no\",\"serves\":[]},{\"id\":\"mlivecoach\",\"name\":\"LiveCoach\",\"score\":0.02,\"state\":\"no\",\"serves\":[]},{\"id\":\"mobjectstatus\",\"name\":\"ObjectStatus\",\"score\":0.14,\"state\":\"no\",\"serves\":[]},{\"id\":\"mreminder\",\"name\":\"Reminder\",\"score\":0.03,\"state\":\"no\",\"serves\":[]},{\"id\":\"msend\",\"name\":\"Send\",\"score\":0.97,\"state\":\"stays\",\"serves\":[\"t18\"]},{\"id\":\"mstepguide\",\"name\":\"StepGuide\",\"score\":0.13,\"state\":\"no\",\"serves\":[]},{\"id\":\"mwayfinding\",\"name\":\"Wayfinding\",\"score\":0.97,\"state\":\"stays\",\"serves\":[\"t17\"]},{\"id\":\"mweather\",\"name\":\"Weather\",\"score\":0.03,\"state\":\"no\",\"serves\":[]}],\"fills\":[{\"id\":\"fwayfinding\",\"mod\":\"mwayfinding\",\"answers\":[\"t17\"],\"context\":[],\"reused\":true,\"kept\":[],\"selectors\":[],\"because\":[\"t17\"]},{\"id\":\"fsend\",\"mod\":\"msend\",\"answers\":[\"t18\"],\"context\":[],\"reused\":false,\"kept\":[\"recipient\"],\"selectors\":[{\"name\":\"attachment\",\"options\":[[\"none\",0.99],[\"Poster of Anastasia's Talk\",0.01],[\"ATLAS labs booklet\",0]],\"chosen\":\"none\"},{\"name\":\"capture\",\"options\":[[\"thing\",0],[\"photo\",0],[\"none\",1]],\"chosen\":\"none\"},{\"name\":\"recipient\",\"options\":[[\"Alice Chen\",0.55],[\"Ryo Suzuki\",0.03],[\"Ana Ruiz\",0.04],[\"PRL lab list\",0.04]],\"chosen\":[\"Alice Chen\"]}],\"because\":[\"t18\"]}],\"parts\":[{\"id\":\"phighlight:wayfinding\",\"mod\":\"mwayfinding\",\"change\":\"kept\",\"because\":[\"fwayfinding\"]},{\"id\":\"paction:send\",\"mod\":\"msend\",\"change\":\"kept\",\"because\":[\"fsend\"]}],\"text\":{\"answers\":\"s1\",\"state\":\"kept\",\"because\":[\"s1\"]},\"grounding\":{\"referent\":null,\"reference\":null}}",
+              "at": 1048
+            }
+          ]
+        },
+        {
+          "rev": 16,
+          "at": 45.962,
+          "steps": [
+            {
+              "kind": "tool",
+              "tool": "view_context",
+              "text": "{\"places\":[\"North corridor · 2F\"],\"looking\":null,\"mods\":[\"Agenda\",\"BookCompanion\",\"FindMy\",\"IoTControl\",\"LiveCoach\",\"ObjectStatus\",\"Reminder\",\"Send\",\"StepGuide\",\"Wayfinding\",\"Weather\",\"WorldInfo\",\"LabInfo\"]}",
+              "at": 191
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_request_type",
+              "text": "Started",
+              "at": 215
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_request_type",
+              "text": "{\"elapsed_ms\":99,\"answers\":{\"request_type_information_s3\":{\"type\":\"noul\",\"noul\":0.18},\"request_type_action_s3\":{\"type\":\"noul\",\"noul\":0.93},\"request_type_stop_prev_s3\":{\"type\":\"noul\",\"noul\":0.02},\"request_type_none_s3\":{\"type\":\"noul\",\"noul\":0.14}},\"usage\":{\"input_tokens\":838,\"output_tokens\":85}}",
+              "at": 290
+            },
+            {
+              "kind": "tool",
+              "tool": "decision",
+              "text": "{\"engine\":\"jev\",\"stage\":\"modos_request_type\",\"elapsed_ms\":99}",
+              "at": 307
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_grounding",
+              "text": "Started",
+              "at": 324
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_grounding",
+              "text": "{\"elapsed_ms\":103,\"answers\":{\"earlier_or_new_s3\":{\"type\":\"choice\",\"choice\":\"t18\",\"confidence\":0.92,\"probabilities\":{\"t16\":0,\"t17\":0.01,\"t18\":0.94,\"new\":0.05}},\"continuation_s3\":{\"type\":\"choice\",\"choice\":\"detail\",\"confidence\":0.76,\"probabilities\":{\"more\":0.15,\"detail\":0.84,\"correct\":0.01}},\"also_uses_s3_t16\":{\"type\":\"noul\",\"noul\":0.05},\"also_uses_s3_t17\":{\"type\":\"noul\",\"noul\":0.05},\"also_uses_s3_t18\":{\"type\":\"noul\",\"noul\":0.88},\"context_anchor_s3\":{\"type\":\"choice\",\"choice\":\"user\",\"confidence\":0.94,\"probabilities\":{\"here\":0.02,\"place:zone:lab-2f\":0,\"place:zone:kitchen-2f\":0,\"place:zone:stair-landing-2f\":0,\"place:zone:central-hall-2f\":0,\"place:zone:lab-hall-2f\":0,\"place:zone:south-hall-2f\":0,\"place:zone:west-hall-2f\":0,\"user\":0.95,\"world\":0,\"other\":0.03}}},\"usage\":{\"input_tokens\":1630,\"output_tokens\":323}}",
+              "at": 394
+            },
+            {
+              "kind": "tool",
+              "tool": "decision",
+              "text": "{\"engine\":\"jev\",\"stage\":\"modos_grounding\",\"elapsed_ms\":103}",
+              "at": 411
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_mod_need",
+              "text": "Started",
+              "at": 427
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_mod_need",
+              "text": "{\"elapsed_ms\":132,\"answers\":{\"mod_need_agenda__t18\":{\"type\":\"noul\",\"noul\":0.02},\"mod_need_bookcompanion__t18\":{\"type\":\"noul\",\"noul\":0.01},\"mod_need_findmy__t18\":{\"type\":\"noul\",\"noul\":0.02},\"mod_need_iotcontrol__t18\":{\"type\":\"noul\",\"noul\":0.01},\"mod_need_livecoach__t18\":{\"type\":\"noul\",\"noul\":0.01},\"mod_need_objectstatus__t18\":{\"type\":\"noul\",\"noul\":0.02},\"mod_need_reminder__t18\":{\"type\":\"noul\",\"noul\":0.03},\"mod_need_send__t18\":{\"type\":\"noul\",\"noul\":0.97},\"mod_need_stepguide__t18\":{\"type\":\"noul\",\"noul\":0.06},\"mod_need_wayfinding__t18\":{\"type\":\"noul\",\"noul\":0.04},\"mod_need_weather__t18\":{\"type\":\"noul\",\"noul\":0.01}},\"usage\":{\"input_tokens\":1669,\"output_tokens\":266}}",
+              "at": 527
+            },
+            {
+              "kind": "tool",
+              "tool": "decision",
+              "text": "{\"engine\":\"jev\",\"stage\":\"modos_mod_need\",\"elapsed_ms\":133}",
+              "at": 553
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_themes",
+              "text": "{\"routed\":[{\"text\":\"Tell her that I.\",\"into\":[18],\"refs\":[],\"adds\":true,\"know\":false,\"ends\":null}],\"themes\":[{\"id\":16,\"text\":\"What's this?\",\"about\":\"here\",\"focus\":false},{\"id\":17,\"text\":\"…n you tell me how to get to the P, R, L from here?\",\"about\":\"other\",\"focus\":false},{\"id\":18,\"text\":\"And send a message to Alice. Tell her that I.\",\"about\":\"other\",\"focus\":true}],\"rejudged\":[18],\"ended\":[]}",
+              "at": 579
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_request",
+              "text": "{\"referent\":null,\"reference\":\"standalone\",\"questions\":[{\"text\":\"What's this?\",\"about\":\"here\",\"know\":true,\"focus\":false},{\"text\":\"Uh, Can you tell me how to get to the P, R, L from here?\",\"about\":\"other\",\"know\":true,\"focus\":false},{\"text\":\"And send a message to Alice. Tell her that I.\",\"about\":\"other\",\"know\":false,\"focus\":true}],\"yes_no\":false}",
+              "at": 597
+            },
+            {
+              "kind": "tool",
+              "tool": "view_grounding",
+              "text": "{\"looking\":null,\"score\":null,\"referent\":null,\"reference\":\"standalone\",\"questions\":[{\"text\":\"What's this?\",\"focus\":false,\"about\":\"North corridor · 2F\"},{\"text\":\"Uh, Can you tell me how to get to the P, R, L from here?\",\"focus\":false,\"about\":\"something else\"},{\"text\":\"And send a message to Alice. Tell her that I.\",\"focus\":true,\"about\":\"something else\"}]}",
+              "at": 613
+            },
+            {
+              "kind": "tool",
+              "tool": "view_live",
+              "text": "{\"final\":false,\"pause\":false,\"shown\":[\"send\",\"wayfinding\"]}",
+              "at": 651
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_mods",
+              "text": "[[\"send\",0.97],[\"wayfinding\",0.97]]",
+              "at": 667
+            },
+            {
+              "kind": "tool",
+              "tool": "view_mods",
+              "text": "{\"options\":[[\"Agenda\",0.03],[\"BookCompanion\",0.02],[\"FindMy\",0.15],[\"IoTControl\",0.16],[\"LiveCoach\",0.02],[\"ObjectStatus\",0.14],[\"Reminder\",0.03],[\"Send\",0.97],[\"StepGuide\",0.13],[\"Wayfinding\",0.97],[\"Weather\",0.03]],\"skipped\":[\"WorldInfo\",\"LabInfo\"],\"chosen\":[\"Send\",\"Wayfinding\"]}",
+              "at": 696
+            },
+            {
+              "kind": "tool",
+              "tool": "view_context_info",
+              "text": "[{\"mod\":\"Send\",\"from\":[\"North corridor · 2F and the things in it\",\"user:me\"],\"items\":[\"contacts\",\"directory:2f\",\"Poster of Anastasia's Talk\",\"ATLAS labs booklet\"]},{\"mod\":\"Wayfinding\",\"from\":[\"8 places\"],\"items\":[\"directory:2f\",\"Programmable Reality Lab\",\"PRL research theme\",\"PRL philosophy\"]}]",
+              "at": 712
+            },
+            {
+              "kind": "tool",
+              "tool": "view_text",
+              "text": "{\"mod\":\"Wayfinding\",\"use\":\"situated-text\",\"voice\":null}",
+              "at": 727
+            },
+            {
+              "kind": "tool",
+              "tool": "view_live",
+              "text": "{\"kept\":{\"fill\":\"wayfinding\"}}",
+              "at": 743
+            },
+            {
+              "kind": "tool",
+              "tool": "view_compose",
+              "text": "{\"mod\":\"Wayfinding\",\"parts\":[{\"slot\":\"door\",\"use\":\"highlight\",\"kind\":\"highlight\"},{\"slot\":\"direction\",\"use\":\"guidance\",\"kind\":\"highlight\"},{\"slot\":\"sign\",\"use\":\"label\",\"kind\":\"highlight\"}]}",
+              "at": 761
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_fill_send",
+              "text": "Started",
+              "at": 791
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_fill_send",
+              "text": "{\"elapsed_ms\":110,\"answers\":{\"attachment\":{\"type\":\"choice\",\"choice\":\"none\",\"confidence\":0.98,\"probabilities\":{\"none\":0.99,\"t0\":0.01,\"t1\":0}},\"capture\":{\"type\":\"choice\",\"choice\":\"none\",\"confidence\":1,\"probabilities\":{\"thing\":0,\"photo\":0,\"none\":1}}},\"usage\":{\"input_tokens\":908,\"output_tokens\":75}}",
+              "at": 806
+            },
+            {
+              "kind": "tool",
+              "tool": "decision",
+              "text": "{\"engine\":\"jev\",\"stage\":\"modos_fill_send\",\"elapsed_ms\":110}",
+              "at": 823
+            },
+            {
+              "kind": "tool",
+              "tool": "modos_fill",
+              "text": "{\"mod\":\"send\",\"selection\":{\"recipient\":{\"kind\":\"contacts\",\"people\":[{\"id\":\"alice\",\"name\":\"Alice Chen\",\"email\":\"alice.chen@example.edu\"}]},\"attachment\":null,\"capture\":{\"kind\":\"allowed\",\"id\":\"none\"}},\"kept\":[\"recipient\"]}",
+              "at": 839
+            },
+            {
+              "kind": "tool",
+              "tool": "view_fill",
+              "text": "{\"mod\":\"Send\",\"selectors\":[{\"name\":\"attachment\",\"options\":[[\"none\",0.99],[\"Poster of Anastasia's Talk\",0.01],[\"ATLAS labs booklet\",0]],\"chosen\":\"none\"},{\"name\":\"capture\",\"options\":[[\"thing\",0],[\"photo\",0],[\"none\",1]],\"chosen\":\"none\"},{\"name\":\"recipient\",\"options\":[[\"Alice Chen\",0.55],[\"Ryo Suzuki\",0.03],[\"Ana Ruiz\",0.04],[\"PRL lab list\",0.04]],\"chosen\":[\"Alice Chen\"]}],\"kept\":[\"recipient\"]}",
+              "at": 856
+            },
+            {
+              "kind": "tool",
+              "tool": "view_compose",
+              "text": "{\"mod\":\"Send\",\"parts\":[{\"slot\":\"card\",\"use\":\"action-card\",\"kind\":\"action\"}]}",
+              "at": 872
+            },
+            {
+              "kind": "tool",
+              "tool": "view_live",
+              "text": "{\"kept\":[\"highlight:wayfinding\",\"action:send\"],\"updated\":[]}",
+              "at": 888
+            },
+            {
+              "kind": "tool",
+              "tool": "decisions",
+              "text": "{\"run\":{\"rev\":16,\"final\":false,\"pause\":false,\"routed\":1,\"of\":4,\"grounding_calls\":1},\"sentences\":[{\"id\":\"s0\",\"text\":\"What's this?\",\"span\":[0,12],\"routed\":false,\"request_type\":[\"information\"],\"into\":[\"t16\"],\"continuation\":null,\"also_uses\":[],\"ends\":null,\"adds\":true,\"know\":true,\"yesNo\":false,\"judged\":{\"request_type\":{\"information\":0.95,\"action\":0.18,\"stop_prev\":0.02,\"none\":0.36},\"earlier_or_new\":null,\"continuation\":null,\"context_anchor\":{\"referent\":0.37,\"here\":0.4,\"place:zone:lab-2f\":0.03,\"place:zone:kitchen-2f\":0,\"place:zone:stair-landing-2f\":0,\"place:zone:central-hall-2f\":0,\"place:zone:lab-hall-2f\":0,\"place:zone:south-hall-2f\":0,\"place:zone:west-hall-2f\":0,\"user\":0.01,\"world\":0,\"other\":0.19},\"also_uses\":{},\"answer_form\":0.06}},{\"id\":\"s1\",\"text\":\"Uh, Can you tell me how to get to the P, R, L from here?\",\"span\":[13,69],\"routed\":false,\"request_type\":[\"information\",\"action\"],\"into\":[\"t17\"],\"continuation\":null,\"also_uses\":[],\"ends\":null,\"adds\":true,\"know\":true,\"yesNo\":false,\"judged\":{\"request_type\":{\"information\":0.99,\"action\":0.71,\"stop_prev\":0.03,\"none\":0.09},\"earlier_or_new\":{\"t16\":0.2,\"new\":0.8},\"continuation\":{\"more\":0.64,\"detail\":0.31,\"correct\":0.05},\"context_anchor\":{\"here\":0.07,\"place:zone:lab-2f\":0.34,\"place:zone:kitchen-2f\":0,\"place:zone:stair-landing-2f\":0,\"place:zone:central-hall-2f\":0,\"place:zone:lab-hall-2f\":0.02,\"place:zone:south-hall-2f\":0,\"place:zone:west-hall-2f\":0,\"user\":0,\"world\":0,\"other\":0.57},\"also_uses\":{\"t16\":0.17},\"answer_form\":0.08}},{\"id\":\"s2\",\"text\":\"And send a message to Alice.\",\"span\":[70,98],\"routed\":false,\"request_type\":[\"action\"],\"into\":[\"t18\"],\"continuation\":null,\"also_uses\":[],\"ends\":null,\"adds\":true,\"know\":false,\"yesNo\":false,\"judged\":{\"request_type\":{\"information\":0.12,\"action\":0.99,\"stop_prev\":0.02,\"none\":0.04},\"earlier_or_new\":{\"t16\":0,\"t17\":0.02,\"new\":0.98},\"continuation\":{\"more\":0.78,\"detail\":0.21,\"correct\":0.01},\"context_anchor\":{\"here\":0.06,\"place:zone:lab-2f\":0,\"place:zone:kitchen-2f\":0,\"place:zone:stair-landing-2f\":0,\"place:zone:central-hall-2f\":0,\"place:zone:lab-hall-2f\":0,\"place:zone:south-hall-2f\":0,\"place:zone:west-hall-2f\":0,\"user\":0.15,\"world\":0,\"other\":0.79},\"also_uses\":{\"t16\":0.05,\"t17\":0.11},\"answer_form\":null}},{\"id\":\"s3\",\"text\":\"Tell her that I.\",\"span\":[99,115],\"routed\":true,\"request_type\":[\"action\"],\"into\":[\"t18\"],\"continuation\":\"detail\",\"also_uses\":[],\"ends\":null,\"adds\":true,\"know\":false,\"yesNo\":false,\"judged\":{\"request_type\":{\"information\":0.18,\"action\":0.93,\"stop_prev\":0.02,\"none\":0.14},\"earlier_or_new\":{\"t16\":0,\"t17\":0.01,\"t18\":0.94,\"new\":0.05},\"continuation\":{\"more\":0.15,\"detail\":0.84,\"correct\":0.01},\"context_anchor\":{\"here\":0.02,\"place:zone:lab-2f\":0,\"place:zone:kitchen-2f\":0,\"place:zone:stair-landing-2f\":0,\"place:zone:central-hall-2f\":0,\"place:zone:lab-hall-2f\":0,\"place:zone:south-hall-2f\":0,\"place:zone:west-hall-2f\":0,\"user\":0.95,\"world\":0,\"other\":0.03},\"also_uses\":{\"t16\":0.05,\"t17\":0.05,\"t18\":0.88},\"answer_form\":null}}],\"themes\":[{\"id\":\"t16\",\"words\":\"What's this?\",\"about\":\"here\",\"referent\":null,\"items\":[],\"mods\":{},\"focus\":false,\"ended\":null,\"judged\":false,\"moved\":false,\"change\":null,\"because\":[]},{\"id\":\"t17\",\"words\":\"Uh, Can you tell me how to get to the P, R, L from here?\",\"about\":\"other\",\"referent\":null,\"items\":[],\"mods\":{\"wayfinding\":0.97},\"focus\":false,\"ended\":null,\"judged\":false,\"moved\":false,\"change\":null,\"because\":[]},{\"id\":\"t18\",\"words\":\"And send a message to Alice. Tell her that I.\",\"about\":\"other\",\"referent\":null,\"items\":[],\"mods\":{\"send\":0.97},\"focus\":true,\"ended\":null,\"judged\":true,\"moved\":false,\"change\":\"joined\",\"because\":[\"s3\"]}],\"mods\":[{\"id\":\"magenda\",\"name\":\"Agenda\",\"score\":0.03,\"state\":\"no\",\"serves\":[]},{\"id\":\"mbookcompanion\",\"name\":\"BookCompanion\",\"score\":0.02,\"state\":\"no\",\"serves\":[]},{\"id\":\"mfindmy\",\"name\":\"FindMy\",\"score\":0.15,\"state\":\"no\",\"serves\":[]},{\"id\":\"miotcontrol\",\"name\":\"IoTControl\",\"score\":0.16,\"state\":\"no\",\"serves\":[]},{\"id\":\"mlivecoach\",\"name\":\"LiveCoach\",\"score\":0.02,\"state\":\"no\",\"serves\":[]},{\"id\":\"mobjectstatus\",\"name\":\"ObjectStatus\",\"score\":0.14,\"state\":\"no\",\"serves\":[]},{\"id\":\"mreminder\",\"name\":\"Reminder\",\"score\":0.03,\"state\":\"no\",\"serves\":[]},{\"id\":\"msend\",\"name\":\"Send\",\"score\":0.97,\"state\":\"stays\",\"serves\":[\"t18\"]},{\"id\":\"mstepguide\",\"name\":\"StepGuide\",\"score\":0.13,\"state\":\"no\",\"serves\":[]},{\"id\":\"mwayfinding\",\"name\":\"Wayfinding\",\"score\":0.97,\"state\":\"stays\",\"serves\":[\"t17\"]},{\"id\":\"mweather\",\"name\":\"Weather\",\"score\":0.03,\"state\":\"no\",\"serves\":[]}],\"fills\":[{\"id\":\"fwayfinding\",\"mod\":\"mwayfinding\",\"answers\":[\"t17\"],\"context\":[],\"reused\":true,\"kept\":[],\"selectors\":[],\"because\":[\"t17\"]},{\"id\":\"fsend\",\"mod\":\"msend\",\"answers\":[\"t18\"],\"context\":[],\"reused\":false,\"kept\":[\"recipient\"],\"selectors\":[{\"name\":\"attachment\",\"options\":[[\"none\",0.99],[\"Poster of Anastasia's Talk\",0.01],[\"ATLAS labs booklet\",0]],\"chosen\":\"none\"},{\"name\":\"capture\",\"options\":[[\"thing\",0],[\"photo\",0],[\"none\",1]],\"chosen\":\"none\"},{\"name\":\"recipient\",\"options\":[[\"Alice Chen\",0.55],[\"Ryo Suzuki\",0.03],[\"Ana Ruiz\",0.04],[\"PRL lab list\",0.04]],\"chosen\":[\"Alice Chen\"]}],\"because\":[\"t18\"]}],\"parts\":[{\"id\":\"phighlight:wayfinding\",\"mod\":\"mwayfinding\",\"change\":\"kept\",\"because\":[\"fwayfinding\"]},{\"id\":\"paction:send\",\"mod\":\"msend\",\"change\":\"kept\",\"because\":[\"fsend\"]}],\"text\":{\"answers\":\"s1\",\"state\":\"kept\",\"because\":[\"s1\"]},\"grounding\":{\"referent\":null,\"reference\":null}}",
+              "at": 906
+            }
+          ]
+        }
+      ],
+      "parts": {
+        "text": {
+          "response": 13,
+          "latency": 4.217,
+          "status": "complete"
+        },
+        "ui": {
+          "response": 14,
+          "latency": 32.06
+        }
+      },
+      "response": 15,
+      "latency": 2.25,
+      "mod_parts": {
+        "highlight": {
+          "response": 15,
+          "latency": 42.91
+        },
+        "action": {
+          "response": 16,
+          "latency": 2.01
+        }
+      },
+      "withdrawn": [
+        {
+          "id": 13,
+          "created": 1796287853.297777,
+          "frame": 1198,
+          "t": 19.979220749999513,
+          "question": "What's this?",
+          "question_id": 107,
+          "part": "text",
+          "layout_slot": 0,
+          "latency": 4.217,
+          "stream": {
+            "updates": [
+              {
+                "seq": 1,
+                "status": "streaming",
+                "at": 4.217,
+                "created": 1796287853.297777,
+                "title": "Anastasia's ",
+                "body": "",
+                "anchor": null,
+                "referenced_entities": []
+              },
+              {
+                "seq": 2,
+                "status": "streaming",
+                "at": 4.396,
+                "created": 1796287853.476877,
+                "title": "Anastasia's Talk Poster",
+                "body": "This poster describes Anastasia Kouvaras Ostrowski and her research focus.",
+                "anchor": null,
+                "referenced_entities": []
+              },
+              {
+                "seq": 3,
+                "status": "complete",
+                "at": 4.552,
+                "created": 1796287853.633067,
+                "title": "Anastasia's Talk Poster",
+                "body": "This poster describes Anastasia Kouvaras Ostrowski and her research focus.",
+                "anchor": {
+                  "object": "wall",
+                  "relation": "beside"
+                },
+                "referenced_entities": []
+              }
+            ],
+            "seq": 3,
+            "status": "complete"
+          },
+          "title": "Anastasia's Talk Poster",
+          "body": "This poster describes Anastasia Kouvaras Ostrowski and her research focus.",
+          "items": [],
+          "anchor": {
+            "object": "wall",
+            "relation": "beside"
+          },
+          "referenced_entities": [],
+          "reserve_text": true,
+          "theme": {
+            "ids": [
+              16
+            ],
+            "focus": true
+          },
+          "focus_log": [
+            [
+              1796287853.298,
+              true
+            ]
+          ],
+          "writing": {
+            "from": 1796287884.253
+          },
+          "stale_at": 1796287879.553,
+          "withdrawn_at": 1796287885.285
+        },
+        {
+          "id": 14,
+          "created": 1796287881.142679,
+          "frame": 2104,
+          "t": 35.088670415992965,
+          "question": "What's this? Uh, can you tell me how to get to the PR?",
+          "question_id": 107,
+          "title": "",
+          "body": "",
+          "items": [],
+          "anchor": null,
+          "reserve_text": true,
+          "mod": {
+            "id": "wayfinding",
+            "variant": "guide",
+            "slot": "door",
+            "settings": {},
+            "ui": {
+              "door": {
+                "use": "highlight",
+                "ui": {
+                  "fixed": [],
+                  "flexible": [
+                    {
+                      "cue": "doorwayGlow",
+                      "when": "target.door_in_view & !user.in_target"
+                    },
+                    {
+                      "cue": "floorArea",
+                      "when": "user.in_target"
+                    }
+                  ]
+                }
+              },
+              "direction": {
+                "use": "guidance",
+                "ui": {
+                  "fixed": [],
+                  "flexible": [
+                    {
+                      "cue": "arrowAhead",
+                      "when": "target.out_of_view & !target.other_room"
+                    },
+                    {
+                      "cue": "arrowAhead",
+                      "when": "target.other_room & !path.in_view"
+                    },
+                    {
+                      "cue": "floorPath",
+                      "when": "target.other_room"
+                    }
+                  ]
+                }
+              },
+              "sign": {
+                "use": "label",
+                "ui": {
+                  "fixed": [
+                    "floatingText"
+                  ],
+                  "flexible": []
+                }
+              }
+            },
+            "facts": {
+              "target.pointed": false,
+              "request.second_person": false,
+              "question.about": "other"
+            }
+          },
+          "theme": {
+            "ids": [
+              17
+            ],
+            "focus": true
+          },
+          "highlight": {
+            "version": 1,
+            "targets": [
+              {
+                "id": "layout:lab-entry",
+                "label": "Lab · 2F",
+                "of": "zone:lab-2f",
+                "center": [
+                  3.555,
+                  6.7,
+                  15.98
+                ],
+                "size": [
+                  0.96,
+                  2.26,
+                  0.1
+                ],
+                "yaw": 90.0,
+                "tone": "attention"
+              }
+            ],
+            "guidance": true,
+            "label": true
+          },
+          "referenced_entities": [],
+          "part": "ui",
+          "layout_slot": 0,
+          "latency": 32.06,
+          "key": "highlight:wayfinding",
+          "withdrawn_at": 1796287891.995
+        },
+        {
+          "id": 15,
+          "created": 1796287892.1968782,
+          "frame": 2260,
+          "t": 37.690293665989884,
+          "question": "What's this? Uh, Can you tell me how to get to the P, R, L from here? And send a message to Alice.",
+          "question_id": 107,
+          "title": "",
+          "body": "",
+          "items": [],
+          "anchor": null,
+          "reserve_text": true,
+          "mod": {
+            "id": "send",
+            "variant": "confirm",
+            "slot": "card",
+            "settings": {},
+            "ui": {
+              "card": {
+                "use": "action-card",
+                "ui": {
+                  "fixed": [
+                    "choice",
+                    "textInput",
+                    "iconButton:send"
+                  ],
+                  "flexible": [
+                    {
+                      "cue": "cornerBrackets",
+                      "when": "attachment.kind=thing|photo & target.has_content"
+                    },
+                    {
+                      "cue": "breathingBox",
+                      "when": "attachment.kind=thing|photo & !target.has_content"
+                    },
+                    {
+                      "cue": "arPhoto",
+                      "when": "attachment.kind=photo"
+                    }
+                  ]
+                }
+              }
+            },
+            "facts": {
+              "target.pointed": false,
+              "request.second_person": false,
+              "question.about": "other",
+              "attachment.kind": "none"
+            }
+          },
+          "theme": {
+            "ids": [
+              18
+            ],
+            "focus": true
+          },
+          "action": {
+            "version": 1,
+            "kind": "send",
+            "to": [
+              {
+                "id": "alice",
+                "name": "Alice Chen",
+                "email": "alice.chen@example.edu"
+              }
+            ],
+            "pick": "many",
+            "status": "draft",
+            "capture": "none",
+            "contacts": [
+              {
+                "id": "alice",
+                "name": "Alice Chen"
+              },
+              {
+                "id": "ryo",
+                "name": "Ryo Suzuki"
+              },
+              {
+                "id": "ana",
+                "name": "Ana Ruiz"
+              },
+              {
+                "id": "prl-list",
+                "name": "PRL lab list"
+              }
+            ]
+          },
+          "referenced_entities": [],
+          "part": "ui",
+          "layout_slot": 0,
+          "latency": 43.12,
+          "key": "action:send",
+          "withdrawn_at": 1796287898.326
+        }
+      ],
+      "asked": 1796287896.275518,
+      "live": {
+        "read_s": 5.0
+      },
+      "audio": {
+        "file": "agent/audio/102.wav",
+        "at": -2.706,
+        "duration": 49.341,
+        "video": {
+          "t": 18.095,
+          "at": -2.106,
+          "t_end": 37.69,
+          "at_end": 46.636,
+          "rate": 0.0
+        },
+        "asr": {
+          "split": "silence",
+          "fillers": "kept",
+          "compute": "live"
+        }
+      },
+      "message": "Text kept.",
+      "finished": 1796287898.5730639,
+      "duration": 2.2,
+      "replay_of": 102,
+      "how": "replay-audio"
     }
   ],
   "responses": [
@@ -5508,10 +7786,303 @@
       "latency": 42.75,
       "key": "action:send",
       "updated_at": 1795750402.128
+    },
+    {
+      "id": 13,
+      "created": 1796287853.297777,
+      "frame": 1198,
+      "t": 19.979220749999513,
+      "question": "What's this?",
+      "question_id": 107,
+      "part": "text",
+      "layout_slot": 0,
+      "latency": 4.217,
+      "stream": {
+        "updates": [
+          {
+            "seq": 1,
+            "status": "streaming",
+            "at": 36.204,
+            "created": 1796287885.284866,
+            "title": "To PRL Lab",
+            "body": "Walk down the north corridor and join the central corridor south.",
+            "anchor": null,
+            "referenced_entities": []
+          },
+          {
+            "seq": 2,
+            "status": "complete",
+            "at": 36.377,
+            "created": 1796287885.457919,
+            "title": "To PRL Lab",
+            "body": "Walk down the north corridor and join the central corridor south.",
+            "anchor": {
+              "object": "north corridor",
+              "relation": "on"
+            },
+            "referenced_entities": []
+          }
+        ],
+        "seq": 2,
+        "status": "complete"
+      },
+      "title": "To PRL Lab",
+      "body": "Walk down the north corridor and join the central corridor south.",
+      "items": [],
+      "anchor": {
+        "object": "north corridor",
+        "relation": "on"
+      },
+      "referenced_entities": [],
+      "reserve_text": true,
+      "theme": {
+        "ids": [
+          17
+        ],
+        "focus": false
+      },
+      "focus_log": [
+        [
+          1796287885.285,
+          true
+        ],
+        [
+          1796287892.366,
+          false
+        ]
+      ],
+      "writing": {
+        "from": 1796287884.253,
+        "to": 1796287885.458
+      },
+      "updated_at": 1796287885.285,
+      "text_ui": {
+        "fixed": [
+          "floatingText"
+        ],
+        "flexible": [
+          {
+            "cue": "embeddedText",
+            "when": "surface.score>=0.5",
+            "instead_of": "floatingText"
+          }
+        ]
+      },
+      "text_mod": {
+        "id": "wayfinding",
+        "settings": {
+          "duration": "stay"
+        }
+      }
+    },
+    {
+      "id": 14,
+      "created": 1796287881.142679,
+      "frame": 2260,
+      "t": 37.690293665989884,
+      "question": "What's this? Uh, Can you tell me how to get to the P, R, L from here? And send a message to Alice.",
+      "question_id": 107,
+      "title": "",
+      "body": "",
+      "items": [],
+      "anchor": null,
+      "reserve_text": true,
+      "mod": {
+        "id": "wayfinding",
+        "variant": "guide",
+        "slot": "door",
+        "settings": {},
+        "ui": {
+          "door": {
+            "use": "highlight",
+            "ui": {
+              "fixed": [],
+              "flexible": [
+                {
+                  "cue": "doorwayGlow",
+                  "when": "target.door_in_view & !user.in_target"
+                },
+                {
+                  "cue": "floorArea",
+                  "when": "user.in_target"
+                }
+              ]
+            }
+          },
+          "direction": {
+            "use": "guidance",
+            "ui": {
+              "fixed": [],
+              "flexible": [
+                {
+                  "cue": "arrowAhead",
+                  "when": "target.out_of_view & !target.other_room"
+                },
+                {
+                  "cue": "arrowAhead",
+                  "when": "target.other_room & !path.in_view"
+                },
+                {
+                  "cue": "floorPath",
+                  "when": "target.other_room"
+                }
+              ]
+            }
+          },
+          "sign": {
+            "use": "label",
+            "ui": {
+              "fixed": [
+                "floatingText"
+              ],
+              "flexible": []
+            }
+          }
+        },
+        "facts": {
+          "target.pointed": false,
+          "request.second_person": false,
+          "question.about": "other"
+        }
+      },
+      "theme": {
+        "ids": [
+          17
+        ],
+        "focus": false
+      },
+      "highlight": {
+        "version": 1,
+        "targets": [
+          {
+            "id": "layout:lab-entry",
+            "label": "Lab · 2F",
+            "of": "zone:lab-2f",
+            "center": [
+              3.555,
+              6.7,
+              15.98
+            ],
+            "size": [
+              0.96,
+              2.26,
+              0.1
+            ],
+            "yaw": 90.0,
+            "tone": "attention"
+          }
+        ],
+        "guidance": true,
+        "label": true
+      },
+      "referenced_entities": [],
+      "part": "ui",
+      "layout_slot": 0,
+      "latency": 32.06,
+      "key": "highlight:wayfinding",
+      "updated_at": 1796287891.995
+    },
+    {
+      "id": 15,
+      "created": 1796287892.1968782,
+      "frame": 2260,
+      "t": 37.690293665989884,
+      "question": "What's this? Uh, Can you tell me how to get to the P, R, L from here? And send a message to Alice. Tell her that I'll be late.",
+      "question_id": 107,
+      "title": "",
+      "body": "",
+      "items": [],
+      "anchor": null,
+      "reserve_text": true,
+      "mod": {
+        "id": "send",
+        "variant": "confirm",
+        "slot": "card",
+        "settings": {},
+        "ui": {
+          "card": {
+            "use": "action-card",
+            "ui": {
+              "fixed": [
+                "choice",
+                "textInput",
+                "iconButton:send"
+              ],
+              "flexible": [
+                {
+                  "cue": "cornerBrackets",
+                  "when": "attachment.kind=thing|photo & target.has_content"
+                },
+                {
+                  "cue": "breathingBox",
+                  "when": "attachment.kind=thing|photo & !target.has_content"
+                },
+                {
+                  "cue": "arPhoto",
+                  "when": "attachment.kind=photo"
+                }
+              ]
+            }
+          }
+        },
+        "facts": {
+          "target.pointed": false,
+          "request.second_person": false,
+          "question.about": "other",
+          "attachment.kind": "none"
+        }
+      },
+      "theme": {
+        "ids": [
+          18
+        ],
+        "focus": true
+      },
+      "action": {
+        "version": 1,
+        "kind": "send",
+        "to": [
+          {
+            "id": "alice",
+            "name": "Alice Chen",
+            "email": "alice.chen@example.edu"
+          }
+        ],
+        "pick": "many",
+        "status": "draft",
+        "capture": "none",
+        "draft": {
+          "body": "I'll be late."
+        },
+        "contacts": [
+          {
+            "id": "alice",
+            "name": "Alice Chen"
+          },
+          {
+            "id": "ryo",
+            "name": "Ryo Suzuki"
+          },
+          {
+            "id": "ana",
+            "name": "Ana Ruiz"
+          },
+          {
+            "id": "prl-list",
+            "name": "PRL lab list"
+          }
+        ]
+      },
+      "referenced_entities": [],
+      "part": "ui",
+      "layout_slot": 0,
+      "latency": 43.12,
+      "key": "action:send",
+      "updated_at": 1796287898.326
     }
   ],
   "themes": {
-    "next": 16,
+    "next": 19,
     "asked": 4,
     "themes": [
       {
@@ -5547,7 +8118,11 @@
         "key": "what s this",
         "created_q": 105,
         "last_q": 4,
-        "last_at": 1795750401092
+        "last_at": 1795750401092,
+        "ended": {
+          "at": 1796287849268,
+          "why": "cooled"
+        }
       },
       {
         "id": 14,
@@ -5581,7 +8156,11 @@
         "key": "can you tell me how to get to the p r l from here",
         "created_q": 105,
         "last_q": 4,
-        "last_at": 1795750401092
+        "last_at": 1795750401092,
+        "ended": {
+          "at": 1796287849268,
+          "why": "cooled"
+        }
       },
       {
         "id": 15,
@@ -5623,9 +8202,125 @@
         "key": "and send a message to alice tell her that i ll be late",
         "created_q": 105,
         "last_q": 4,
-        "last_at": 1795750401092
+        "last_at": 1795750401092,
+        "ended": {
+          "at": 1796287849268,
+          "why": "cooled"
+        }
+      },
+      {
+        "id": 16,
+        "sentences": [
+          {
+            "q": 107,
+            "i": 0,
+            "text": "What's this?",
+            "know": true,
+            "yesNo": false,
+            "how": null
+          }
+        ],
+        "about": "here",
+        "abouts": [
+          "here",
+          "referent"
+        ],
+        "mods": {
+          "agenda": 0.03,
+          "bookcompanion": 0.02,
+          "findmy": 0.15,
+          "iotcontrol": 0.16,
+          "livecoach": 0.02,
+          "objectstatus": 0.14,
+          "reminder": 0.03,
+          "send": 0.03,
+          "stepguide": 0.13,
+          "wayfinding": 0.15,
+          "weather": 0.03
+        },
+        "key": "what s this",
+        "created_q": 107,
+        "last_q": 3,
+        "last_at": 1796287896603
+      },
+      {
+        "id": 17,
+        "sentences": [
+          {
+            "q": 107,
+            "i": 1,
+            "text": "Uh, Can you tell me how to get to the P, R, L from here?",
+            "know": true,
+            "yesNo": false,
+            "how": null
+          }
+        ],
+        "about": "other",
+        "abouts": [
+          "other",
+          "place:zone:lab-2f"
+        ],
+        "mods": {
+          "agenda": 0.02,
+          "bookcompanion": 0.01,
+          "findmy": 0.04,
+          "iotcontrol": 0.02,
+          "livecoach": 0.01,
+          "objectstatus": 0.03,
+          "reminder": 0.01,
+          "send": 0.09,
+          "stepguide": 0.06,
+          "wayfinding": 0.97,
+          "weather": 0.01
+        },
+        "key": "can you tell me how to get to the p r l from here",
+        "created_q": 107,
+        "last_q": 3,
+        "last_at": 1796287896603
+      },
+      {
+        "id": 18,
+        "sentences": [
+          {
+            "q": 107,
+            "i": 2,
+            "text": "And send a message to Alice.",
+            "know": false,
+            "yesNo": false,
+            "how": null
+          },
+          {
+            "q": 107,
+            "i": 3,
+            "text": "Tell her that I'll be late.",
+            "know": false,
+            "yesNo": false,
+            "how": "detail"
+          }
+        ],
+        "about": "other",
+        "abouts": [
+          "other"
+        ],
+        "mods": {
+          "agenda": 0.03,
+          "bookcompanion": 0.01,
+          "findmy": 0.02,
+          "iotcontrol": 0.01,
+          "livecoach": 0.01,
+          "objectstatus": 0.02,
+          "reminder": 0.03,
+          "send": 0.98,
+          "stepguide": 0.07,
+          "wayfinding": 0.03,
+          "weather": 0.01
+        },
+        "key": "and send a message to alice tell her that i ll be late",
+        "created_q": 107,
+        "last_q": 3,
+        "last_at": 1796287896603
       }
     ]
   },
-  "updated": 1795750402.388986
+  "updated": 1796287898.654887
 }

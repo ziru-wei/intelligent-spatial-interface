@@ -5065,7 +5065,7 @@
     }
   ],
   "themes": {
-    "next": 19,
+    "next": 21,
     "asked": 4,
     "themes": [
       {
@@ -5100,7 +5100,11 @@
         "key": "what do we have in the kitchen",
         "created_q": 55,
         "last_q": 4,
-        "last_at": 1795750535667
+        "last_at": 1795750535667,
+        "ended": {
+          "at": 1796287926541,
+          "why": "cooled"
+        }
       },
       {
         "id": 16,
@@ -5134,7 +5138,11 @@
         "key": "can i eat you",
         "created_q": 55,
         "last_q": 4,
-        "last_at": 1795750535667
+        "last_at": 1795750535667,
+        "ended": {
+          "at": 1796287926541,
+          "why": "cooled"
+        }
       },
       {
         "id": 17,
@@ -5168,7 +5176,11 @@
         "key": "what s this poster about",
         "created_q": 55,
         "last_q": 4,
-        "last_at": 1795750535667
+        "last_at": 1795750535667,
+        "ended": {
+          "at": 1796287926541,
+          "why": "cooled"
+        }
       },
       {
         "id": 18,
@@ -5202,7 +5214,11 @@
         "key": "can you send it to alice",
         "created_q": 55,
         "last_q": 4,
-        "last_at": 1795750535667
+        "last_at": 1795750535667,
+        "ended": {
+          "at": 1796287926541,
+          "why": "cooled"
+        }
       }
     ]
   },

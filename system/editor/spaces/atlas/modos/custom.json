@@ -5,10 +5,14 @@
     "sky": {
      "lock": "lock"
     },
+    "controls": {
+     "style": "arc"
+    },
     "answer": {
      "duration": "stay"
     }
-   }
+   },
+   "variant": "full"
   }
  },
  "forks": []
