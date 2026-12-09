@@ -438,23 +438,23 @@
    "question": "Hey, what's the weather?  This weekend. um, Can you send a message to Alice?  Asking about if there's any update on our hiking plan based on the weather condition.",
    "answer": {
     "title": "Weekend Weather Forecast",
-    "body": "This weekend features snow, overcast skies, and clear starlit conditions with temperatures ranging from -1.7°C to 19.6°C."
+    "body": "This weekend features snow, overcast skies, and clear starlit conditions."
    },
    "questions": [
     "Hey, what's the weather?  This weekend. um, Can you send a message to Alice?  Asking about if there's any update on our hiking plan based on the weather condition."
    ],
-   "first_question_id": 30,
-   "first_t": 2.167638333994546,
+   "first_question_id": 122,
+   "first_t": 1.8174889169895323,
    "session": "./spaces/atlas/scenarios/atlas_rec_1/session.json",
    "conversation": "20261119-143602-1795124162223880000",
-   "question_id": 30,
+   "question_id": 122,
    "question_ids": [
-    30
+    122
    ],
-   "frame": 812,
+   "frame": 775,
    "t": 13.540170541993575,
-   "latency": 1.44,
-   "since": 1795127720.716316,
+   "latency": 2.5,
+   "since": 1796287793.968801,
    "still": "answer-while-hey-what-s-the-weather-this.jpg",
    "still_at": 1795733676
   },
@@ -523,18 +523,18 @@
    "questions": [
     "What's this? Uh, can you tell me how to get to the PRL from here? And send a message to Alice. Tell her that I'll be late."
    ],
-   "first_question_id": 105,
+   "first_question_id": 107,
    "first_t": 19.1286876249942,
    "session": "./spaces/atlas/scenarios/atlas_rec_2/session.json",
    "conversation": "20261126-142348-1795728228793140000",
-   "question_id": 105,
+   "question_id": 107,
    "question_ids": [
-    105
+    107
    ],
    "frame": 2260,
    "t": 37.690293665989884,
-   "latency": 1.31,
-   "since": 1795750349.908892,
+   "latency": 2.25,
+   "since": 1796287849.03542,
    "still": "answer-while-what-s-this-uh-can-you-tell.jpg",
    "still_at": 1795733839
   },
@@ -695,5 +695,5 @@
    "still_at": 1795632577
   }
  ],
- "updated": 1795793850
+ "updated": 1796287899
 }
